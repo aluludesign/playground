@@ -2163,6 +2163,18 @@
 
     /* ===== 編輯行程(11-29 Lulu)=====
        整頁、底色＝對話框的底;由下往上滑進來。日子切換跟行程頁同一個 date list */
+    #m-bell-all{position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:var(--ds-comp-dialog-container);
+      transform:translateX(100%); transition:transform .32s cubic-bezier(.2,.9,.3,1); overflow:hidden;}
+    #m-bell-all.is-open{transform:none;}
+    #m-bell-all .m-pe-head{display:flex; align-items:center; justify-content:space-between; gap:var(--ds-sys-spacing-md);
+      padding:calc(var(--ds-sys-spacing-xl) + env(safe-area-inset-top)) var(--ds-sys-spacing-4xl) var(--ds-sys-spacing-md);}
+    #m-bell-all .m-pe-title{margin:0; font-family:var(--ds-sys-font-family-headline); font-weight:900; font-size:var(--ds-sys-font-size-headline-xs); line-height:28px; letter-spacing:.05em; color:var(--ds-sys-color-text-100);}
+    #m-ba-list{position:static; flex:1 1 auto; min-width:0; max-width:none; max-height:none; overflow-y:auto; border:0; border-radius:0; box-shadow:none; background:none;
+      padding:0 var(--ds-sys-spacing-4xl) calc(var(--ds-sys-spacing-5xl) + env(safe-area-inset-bottom));}
+    #m-ba-list li{color:var(--ds-sys-color-text-100); font-family:var(--ds-sys-font-family-body);}
+    #m-ba-list li small, #m-ba-list .empty{color:var(--ds-sys-color-text-200);}
+    #m-ba-list li.new span::before{background:var(--ds-sys-color-primary);}
+    #m-me-ops .m-me-bell [data-bell-all]{align-self:flex-start;}
     #m-pe{position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:var(--ds-comp-dialog-container);
       transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.9,.3,1); overflow:hidden;}
     #m-pe.is-open{transform:none;}
@@ -2227,6 +2239,11 @@
   <div id="m-nav"></div>
   <div id="m-photo"></div>
 </div>
+<!-- 全部通知(11-29 Lulu):「我」裡只露最新一則,點「全部通知」進來這一層(由右往左滑進來) -->
+<section id="m-bell-all" class="ds-app" aria-label="全部通知" hidden>
+  <div class="m-pe-head"><h2 class="m-pe-title">通知</h2><span id="m-ba-close"></span></div>
+  <div id="m-ba-list" class="bell-pop"></div>
+</section>
 <!-- 編輯行程(11-29 Lulu):整頁、由下往上進來;日子切換＋這天的點(左:編號＋時間、右:地點名＋筆＋移動) -->
 <section id="m-pe" class="ds-app" aria-label="編輯行程" hidden>
   <div class="m-pe-head"><h2 class="m-pe-title">編輯行程</h2><span id="m-pe-close"></span></div>
@@ -8081,6 +8098,51 @@
      **拖的是地點,時間留在原位**:左邊那一欄(編號、時間)不跟著走,放下後每個點拿到它新位置的時間 ——
      「拖移整條改時間順序」。航班推出來的報到/起飛/抵達、跨夜那筆不能拖,也不能被越過。
      筆 → 對話框:移到哪一天(下拉)＋刪除這個點。 */
+  /* ===== 全部通知(11-29 Lulu)===== 點進來＝看到了(跟以前打開鈴鐺同一條);關掉之後剛看過的不再是新的 */
+  function mBellGo(li) {
+    switchTab(li.dataset.bellGo);
+    renderMemberShell();
+    const day = li.dataset.bellDay;
+    if (li.dataset.bellGo === "plan" && day && state.day !== day) {
+      const d = document.querySelector('#days [data-day="' + day + '"]');
+      if (d) d.click();
+    }
+  }
+  let mBaShut = 0;
+  function mOpenBellAll() {
+    const pg = el("m-bell-all");
+    if (!pg._wired) {
+      pg._wired = true;
+      const tmp = document.createElement("div");
+      tmp.innerHTML = DS.dialogHTML({ title: "-", close: true });
+      const x = tmp.querySelector(".ds-dialog__close");
+      x.removeAttribute("data-dialog");
+      x.setAttribute("aria-label", "關閉通知");
+      el("m-ba-close").replaceWith(x);
+      x.addEventListener("click", () => mCloseBellAll());
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && !pg.hidden) mCloseBellAll(); });
+      /* 點一則＝關掉這一層,跳去那裡 */
+      el("m-ba-list").addEventListener("click", e => {
+        const li = e.target.closest("[data-bell-go]");
+        if (!li) return;
+        mCloseBellAll(true);
+        mBellGo(li);
+      });
+    }
+    clearTimeout(mBaShut);
+    el("m-ba-list").innerHTML = bellListHTML();
+    pg.hidden = false;
+    pg.offsetHeight;
+    requestAnimationFrame(() => pg.classList.add("is-open"));
+    if (unread() && !newcomersSeen) markNewcomersSeen();
+  }
+  function mCloseBellAll(now) {
+    const pg = el("m-bell-all");
+    if (pg.hidden) return;
+    pg.classList.remove("is-open");
+    if (now) pg.hidden = true; else mBaShut = setTimeout(() => { pg.hidden = true; }, 340);
+    if (myMember && myMember.seenAt) { bellSince = myMember.seenAt; newcomersSeen = false; paintBell(); }
+  }
   let mPeDay = null, mPeDrag = null, mPeShut = 0;
   const mPeMovable = (x, day) => state.stops.includes(x) && x.day === day;
   function mOpenPlanEdit() {
@@ -8521,17 +8583,9 @@
     el("m-photo").addEventListener("ds-photo-at", e => mPaintPhoto(e.detail.index));
     el("m-photo").addEventListener("ds-photo-close", () => { el("m-photo").innerHTML = ""; mPhotoState = null; });
     el("m-me-ops").addEventListener("click", e => {
+      if (e.target.closest("[data-bell-all]")) { mOpenBellAll(); return; }
       const li = e.target.closest("[data-bell-go]");
-      if (li) {
-        switchTab(li.dataset.bellGo);
-        renderMemberShell();
-        const day = li.dataset.bellDay;
-        if (li.dataset.bellGo === "plan" && day && state.day !== day) {
-          const d = document.querySelector('#days [data-day="' + day + '"]');
-          if (d) d.click();
-        }
-        return;
-      }
+      if (li) { mBellGo(li); return; }
       const b = e.target.closest("[data-for]");
       const orig = b && el(b.dataset.for);
       if (orig) orig.click();
@@ -8569,15 +8623,18 @@
     document.body.dataset.view = "me";
     renderCloudBar();
     renderMemberShell();
-    /* 打開「我」= 看到通知了:跟打開鈴鐺一樣,記下來;這一次沒看過的那幾則還是亮的 */
-    if (unread() && !newcomersSeen) markNewcomersSeen();
+    /* 11-29 起「我」只露最新一則,不算看過;點進「全部通知」那一層才記下來(mOpenBellAll) */
   }
   function mMeOps() {
     /* 跟漢堡選單同一份按鈕(renderCloudBar 決定有哪幾顆、各自做什麼),這裡只換成 Storybook 的按鈕畫一次 */
     const box = el("m-me-ops");
     if (!box || !DS) return;
     /* 通知(Lulu 11-27「先把通知移到我裡面」):一般團員沒有頂列的鈴鐺,清單放在「我」最上面;點一則一樣跳去那裡 */
-    const bell = '<section class="m-me-bell bell-pop" aria-label="通知">' + DS.sectionTitleHTML({ text: "通知", level: 2 }) + bellListHTML() + "</section>";
+    /* 11-29 Lulu:不要一進來就整份攤開;只露最新一則,下面一顆「全部通知」點進去一層才看全部 */
+    const items = bellItems();
+    const latest = items.length ? bellListHTML().replace(/<p class="empty">[^<]*<\/p>/, "").replace(/(<ul><li[\s\S]*?<\/li>)[\s\S]*<\/ul>/, "$1</ul>") : '<p class="empty">目前沒有新通知。</p>';
+    const more = items.length > 1 ? DS.buttonHTML({ label: "全部通知(" + items.length + ")", color: "primary", variant: "text", size: "sm", leadingIcon: false }).replace("<button ", "<button data-bell-all ") : "";
+    const bell = '<section class="m-me-bell bell-pop" aria-label="通知">' + DS.sectionTitleHTML({ text: "通知", level: 2 }) + latest + more + "</section>";
     box.innerHTML = bell + [].map.call(el("cloud-ops").children, b => {
       const html = DS.buttonHTML({ label: b.textContent.trim(), leadingIcon: false, size: "md",
         variant: b.classList.contains("btn-ghost") ? "outlined" : "filled", color: b.id === "cloud-out" ? "error" : "primary" });
