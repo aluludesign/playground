@@ -2160,6 +2160,30 @@
     #invite-overlay .inv-copy{flex:none; writing-mode:vertical-rl; text-orientation:upright; letter-spacing:.1em; padding:4px 2px; min-height:0;}
     #invite-overlay .ds-dialog__content .ops{justify-content:center;}
     #invite-overlay .ds-marker{--marker-color:#06C755; --marker-shade:rgba(0,90,30,.32); --marker-text:#fff;}
+
+    /* ===== 編輯行程(11-29 Lulu)=====
+       整頁、底色＝對話框的底;由下往上滑進來。日子切換跟行程頁同一個 date list */
+    #m-pe{position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:var(--ds-comp-dialog-container);
+      transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.9,.3,1); overflow:hidden;}
+    #m-pe.is-open{transform:none;}
+    #m-pe .m-pe-head{display:flex; align-items:center; justify-content:space-between; gap:var(--ds-sys-spacing-md);
+      padding:calc(var(--ds-sys-spacing-xl) + env(safe-area-inset-top)) var(--ds-sys-spacing-4xl) var(--ds-sys-spacing-md);}
+    #m-pe .m-pe-title{margin:0; font-family:var(--ds-sys-font-family-headline); font-weight:900; font-size:var(--ds-sys-font-size-headline-xs); line-height:28px; letter-spacing:.05em; color:var(--ds-sys-color-text-100);}
+    #m-pe-days{flex:none;}
+    #m-pe-list{position:relative; list-style:none; margin:0; padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-2xl) calc(var(--ds-sys-spacing-5xl) + env(safe-area-inset-bottom));
+      flex:1 1 auto; overflow-y:auto; display:flex; flex-direction:column; gap:var(--ds-sys-spacing-md);}
+    #m-pe-list .m-pe-row{display:flex; align-items:center; gap:var(--ds-sys-spacing-xl); padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-xl);
+      border-radius:var(--ds-sys-radius-sm); background:var(--ds-sys-color-surface, #fff); box-shadow:var(--ds-elevation-component-sm);
+      font-family:var(--ds-sys-font-family-label); color:var(--ds-sys-color-text-100); touch-action:pan-y; transition:transform .18s ease;}
+    #m-pe-list .m-pe-left{flex:none; display:flex; align-items:center; gap:var(--ds-sys-spacing-md); width:96px;}
+    #m-pe-list .m-pe-time{font-size:var(--ds-sys-font-size-label-lg); letter-spacing:.04em; color:var(--ds-sys-color-text-200); font-variant-numeric:tabular-nums;}
+    #m-pe-list .m-pe-name{flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--ds-sys-font-size-label-lg); font-weight:600; letter-spacing:.04em;}
+    #m-pe-list .m-pe-fixed{opacity:.6;}
+    #m-pe-list .m-pe-move{touch-action:none; cursor:grab;}
+    #m-pe-list .m-pe-row.is-lifting .m-pe-move{cursor:grabbing;}
+    #m-pe-list .m-pe-row.is-dragging{position:relative; z-index:2; transition:none; box-shadow:var(--ds-elevation-component-md); transform:scale(1.02);}
+    #m-pe-list .m-pe-empty{padding:var(--ds-sys-spacing-4xl) 0; text-align:center; color:var(--ds-sys-color-text-200); font-family:var(--ds-sys-font-family-label); background:none; box-shadow:none;}
+    #pe-del-box{display:flex; justify-content:center;}
   </style>
 </head>
 <body>
@@ -2202,6 +2226,23 @@
   <section id="m-me" aria-label="我" hidden><div id="m-me-ops"></div></section>
   <div id="m-nav"></div>
   <div id="m-photo"></div>
+</div>
+<!-- 編輯行程(11-29 Lulu):整頁、由下往上進來;日子切換＋這天的點(左:編號＋時間、右:地點名＋筆＋移動) -->
+<section id="m-pe" class="ds-app" aria-label="編輯行程" hidden>
+  <div class="m-pe-head"><h2 class="m-pe-title">編輯行程</h2><span id="m-pe-close"></span></div>
+  <div id="m-pe-days"></div>
+  <ol id="m-pe-list"></ol>
+</section>
+<div class="overlay" id="pe-overlay" hidden>
+  <form class="signin" id="pe-form">
+    <h2 id="pe-title">改這個點</h2>
+    <div class="fld"><label class="rm-label" for="pe-day">移到哪一天</label><select class="rm-input" id="pe-day"></select></div>
+    <div id="pe-del-box"></div>
+    <div class="ops">
+      <button type="submit" class="btn btn-main">存起來</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="pe-cancel">取消</button>
+    </div>
+  </form>
 </div>
 <div class="overlay" id="members-overlay" hidden>
   <div class="signin" role="dialog" aria-modal="true" aria-labelledby="mb-title">
@@ -7858,6 +7899,7 @@
   }
   function renderMemberShell() {
     const on = memberUI();
+    if (!el("m-pe").hidden) mPaintPlanEdit();
     document.body.classList.toggle("member-ui", on);
     /* 地圖上的點要吃得到 Storybook 的顏色變數(它們掛在 .ds-app 底下) */
     el("map-sheet").classList.toggle("ds-app", on);
@@ -7896,7 +7938,10 @@
        按它＝按原本那顆(權限、要打開哪張表都照舊)。沒有的頁(我、分帳、不能加的人)照舊是綠臉 */
     const addOrig = mMe ? null : el(M_PAGE_ADD[state.tab] || "");
     if (addOrig && !addOrig.hidden) {
-      const addBtn = DS.buttonHTML({ label: addOrig.textContent.trim(), color: "primary", variant: "filled", size: "sm" }).replace("<button ", '<button data-m-add="' + addOrig.id + '" ');
+      /* 11-29 Lulu:加行程、加交通、記一筆都改成只有 icon 的按鈕(Icon Filled primary sm),icon＝Figma icon/plus */
+      let addBtn = DS.buttonHTML({ label: addOrig.textContent.trim(), color: "primary", variant: "icon", size: "sm", icon: DS.ICON_PLUS }).replace("<button ", '<button data-m-add="' + addOrig.id + '" ');
+      /* 行程頁:＋ 旁邊再一顆筆＝編輯行程(改天、刪、拖順序) */
+      if (state.tab === "plan") addBtn += DS.buttonHTML({ label: "編輯行程", color: "primary", variant: "icon", size: "sm", icon: DS.ICON_PEN }).replace("<button ", '<button data-m-plan-edit ');
       /* 行程頁(Lulu 11-27 第二次):綠臉留著,右邊再加一顆;交通、費用照第一次說的,綠臉換成那一顆 */
       headHTML = headHTML.replace(/<button type="button" class="ds-trip-header__people"[\s\S]*?<\/button>/,
         m => state.tab === "plan" ? '<div class="m-head-acts">' + m + addBtn + "</div>" : addBtn);
@@ -8030,6 +8075,193 @@
   /* 換一天:點日期卡、或在行程表區左右滑(Lulu 11-23「行程表區左右滑也可以切換天」)。
      同一個元件換狀態一律位移漸變:舊的那天往滑的方向出去,新的那天從另一邊進來。
      from = 手指放開時行程表已經跟著手指移了多少(px),從那裡接著走,不會跳回 0 再出去 */
+  /* ===== 編輯行程(11-29 Lulu)=====
+     行程頁頂列的筆 → 整頁由下往上進來。上面日子切換(跟行程頁同一個 date list),下面這天的點:
+     左邊編號＋時間、右邊地點名＋筆＋移動。
+     **拖的是地點,時間留在原位**:左邊那一欄(編號、時間)不跟著走,放下後每個點拿到它新位置的時間 ——
+     「拖移整條改時間順序」。航班推出來的報到/起飛/抵達、跨夜那筆不能拖,也不能被越過。
+     筆 → 對話框:移到哪一天(下拉)＋刪除這個點。 */
+  let mPeDay = null, mPeDrag = null, mPeShut = 0;
+  const mPeMovable = (x, day) => state.stops.includes(x) && x.day === day;
+  function mOpenPlanEdit() {
+    if (!mayEdit("plan") || !DS) return;
+    mPeDay = state.day;
+    const pg = el("m-pe");
+    if (!pg._wired) mWirePlanEdit();
+    clearTimeout(mPeShut);
+    pg.hidden = false;
+    mPaintPlanEdit();
+    pg.offsetHeight;   /* 先排一次版,下一格才滑得起來 */
+    requestAnimationFrame(() => pg.classList.add("is-open"));
+  }
+  function mClosePlanEdit() {
+    const pg = el("m-pe");
+    if (pg.hidden) return;
+    pg.classList.remove("is-open");
+    mPeShut = setTimeout(() => { pg.hidden = true; }, 340);
+    /* 回到行程頁時停在剛剛編的那一天 */
+    if (mPeDay && state.day !== mPeDay) mGoDay(mPeDay);
+  }
+  function mPaintPlanEdit() {
+    const pg = el("m-pe");
+    if (pg.hidden || mPeDrag) return;
+    if (!DAYS.some(d => d.date === mPeDay)) mPeDay = state.day;
+    const t = todayISO();
+    const cards = DAYS.map(d => {
+      const c = wxCache[wxKey(CITY.lat, CITY.lon)];
+      const w = c && c.days[d.date];
+      return { key: d.date, day: d.date === t ? "Today" : "Day" + d.n, week: WEEK_EN[new Date(d.date + "T00:00:00").getDay()], date: d.date.slice(5).replace("-", "/"),
+        color: dayColorN(d.n), state: d.date === mPeDay ? "active" : d.date < t ? "past" : "default",
+        weather: w ? { icon: wxIconOf(w[3], w[0]), lo: w[2] != null ? Math.round(w[2]) : "", hi: Math.round(w[1]), rain: Math.round(w[0]) } : null };
+    });
+    const box = el("m-pe-days");
+    const prev = box.firstElementChild ? box.firstElementChild.scrollLeft : null;
+    box.innerHTML = DS.dateListHTML({ cards, label: "選擇日期" });
+    DS.wireDateList(box);
+    const dl = box.firstElementChild;
+    if (prev != null) dl.scrollLeft = prev;
+    requestAnimationFrame(() => DS.centerDateList(dl, prev != null));
+    const d = DAYS.find(x => x.date === mPeDay);
+    const color = d ? dayColorN(d.n) : 5;
+    const pen = DS.buttonHTML({ label: "改這個點", color: "secondary", variant: "icon-outlined", size: "xs", icon: DS.ICON_PEN }).replace("<button ", "<button data-pe-edit ");
+    const move = DS.buttonHTML({ label: "長按上下拖,換順序", color: "secondary", variant: "icon-outlined", size: "xs", icon: DS.ICON_MOVE }).replace("<button ", "<button data-pe-move ").replace('class="ds-btn', 'class="m-pe-move ds-btn');
+    const list = dayList(mPeDay);
+    el("m-pe-list").innerHTML = list.length ? list.map((x, i) => {
+      const ok = mPeMovable(x, mPeDay);
+      return '<li class="m-pe-row' + (ok ? "" : " m-pe-fixed") + '"' + (ok ? ' data-stop="' + esc(x.id) + '"' : "") + ">" +
+        '<span class="m-pe-left">' + DS.pinBadgeHTML({ number: i + 1, color }) +
+        '<span class="m-pe-time">' + esc((x.time || "") + (x.day === OVERNIGHT && mPeDay !== OVERNIGHT ? "+1" : "")) + "</span></span>" +
+        '<span class="m-pe-name">' + esc(x.title || "") + "</span>" + (ok ? pen + move : "") + "</li>";
+    }).join("") : '<li class="m-pe-row m-pe-empty">這天還沒有行程。</li>';
+  }
+  function mWirePlanEdit() {
+    const pg = el("m-pe");
+    pg._wired = true;
+    /* ✕ 跟對話框右上那顆同一個樣子 */
+    const tmp = document.createElement("div");
+    tmp.innerHTML = DS.dialogHTML({ title: "-", close: true });
+    const x = tmp.querySelector(".ds-dialog__close");
+    x.removeAttribute("data-dialog");
+    x.setAttribute("aria-label", "關閉編輯行程");
+    el("m-pe-close").replaceWith(x);
+    x.addEventListener("click", mClosePlanEdit);
+    el("m-pe-days").addEventListener("ds-date-select", e => { mPeDay = e.detail.key; mPaintPlanEdit(); });
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || pg.hidden || !el("pe-overlay").hidden || !el("confirm-overlay").hidden) return;
+      mClosePlanEdit();
+    });
+    const list = el("m-pe-list");
+    list.addEventListener("click", e => {
+      const b = e.target.closest("[data-pe-edit]");
+      if (b) mOpenStopEdit(b.closest("[data-stop]").dataset.stop);
+    });
+    /* 長按移動鈕 → 拿起來,上下拖;越過隔壁那一列的一半就換位置(隔壁那列滑過去) */
+    list.addEventListener("pointerdown", e => {
+      const h = e.target.closest("[data-pe-move]");
+      if (!h || mPeDrag) return;
+      const row = h.closest("[data-stop]");
+      const st = { row, id: e.pointerId, y: e.clientY, sy: e.clientY, live: false };
+      mPeDrag = st;
+      row.classList.add("is-lifting");
+      try { h.setPointerCapture(e.pointerId); } catch (_) {}
+      st.timer = setTimeout(() => {
+        st.live = true;
+        st.grab = st.y - row.getBoundingClientRect().top;
+        row.classList.add("is-dragging");
+        if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+      }, 280);
+      e.preventDefault();
+    });
+    const top = r => r.offsetTop;
+    const slide = (r, dy) => {   /* 隔壁那列從原本的位置滑到新位置 */
+      r.style.transition = "none"; r.style.transform = "translateY(" + dy + "px)";
+      r.offsetHeight; r.style.transition = ""; r.style.transform = "";
+    };
+    list.addEventListener("pointermove", e => {
+      const st = mPeDrag;
+      if (!st || e.pointerId !== st.id) return;
+      st.y = e.clientY;
+      if (!st.live) { if (Math.abs(st.y - st.sy) > 10) { clearTimeout(st.timer); st.row.classList.remove("is-lifting"); mPeDrag = null; } return; }
+      const row = st.row, lr = list.getBoundingClientRect();
+      const want = st.y - st.grab - lr.top + list.scrollTop;
+      for (let guard = 0; guard < 50; guard++) {
+        const mid = want + row.offsetHeight / 2;
+        const p = row.previousElementSibling, n = row.nextElementSibling;
+        if (p && p.dataset.stop && mid < top(p) + p.offsetHeight / 2) {
+          const was = top(p); list.insertBefore(row, p); slide(p, was - top(p));
+          const a = row.querySelector(".m-pe-left"), b = p.querySelector(".m-pe-left"); const t = a.innerHTML; a.innerHTML = b.innerHTML; b.innerHTML = t;
+        } else if (n && n.dataset.stop && mid > top(n) + n.offsetHeight / 2) {
+          const was = top(n); list.insertBefore(n, row); slide(n, was - top(n));
+          const a = row.querySelector(".m-pe-left"), b = n.querySelector(".m-pe-left"); const t = a.innerHTML; a.innerHTML = b.innerHTML; b.innerHTML = t;
+        } else break;
+      }
+      row.style.transform = "translateY(" + (want - top(row)) + "px) scale(1.02)";
+      /* 拖到上下緣自己捲 */
+      if (st.y < lr.top + 40) list.scrollTop -= 8; else if (st.y > lr.bottom - 40) list.scrollTop += 8;
+    });
+    const drop = e => {
+      const st = mPeDrag;
+      if (!st || e.pointerId !== st.id) return;
+      clearTimeout(st.timer);
+      mPeDrag = null;
+      const row = st.row;
+      row.classList.remove("is-lifting");
+      if (!st.live) return;
+      /* 放回自己的位置(滑回去),再存 */
+      const now = row.style.transform;
+      row.classList.remove("is-dragging");
+      row.style.transform = now.replace(/ scale\([^)]*\)/, "");
+      row.offsetHeight; row.style.transform = "";
+      const order = [...list.querySelectorAll("[data-stop]")].map(r => r.dataset.stop);
+      const was = dayList(mPeDay).filter(x => mPeMovable(x, mPeDay));
+      const times = was.map(x => x.time || "");
+      const changed = order.map((id, i) => ({ id, time: times[i] })).filter(o => (state.stops.find(s => s.id === o.id) || {}).time !== o.time);
+      if (!changed.length) return;
+      setTimeout(() => {
+        changed.forEach(o => updateStop(o.id, { time: o.time }));
+        mPaintPlanEdit();
+      }, 200);
+    };
+    list.addEventListener("pointerup", drop);
+    list.addEventListener("pointercancel", drop);
+  }
+  /* 筆 → 移到哪一天＋刪除這個點 */
+  let peEditing = null;
+  function mOpenStopEdit(id) {
+    const s = state.stops.find(x => x.id === id);
+    if (!s) return;
+    peEditing = id;
+    el("pe-title").textContent = s.title || "改這個點";
+    el("pe-day").innerHTML = DAYS.map(d => '<option value="' + d.date + '">Day' + d.n + " · " + mmdd(d.date) + " 週" + d.w + "</option>").join("") +
+      '<option value="' + OVERNIGHT + '">' + mmdd(OVERNIGHT) + " 凌晨(回程班機落地)</option>";
+    el("pe-day").value = s.day;
+    el("pe-day").dispatchEvent(new Event("change"));
+    if (!el("pe-del-box").firstElementChild) {
+      el("pe-del-box").innerHTML = DS.buttonHTML({ label: "刪除這個點", color: "error", variant: "outlined", size: "sm", leadingIcon: false });
+      el("pe-del-box").firstElementChild.addEventListener("click", () => {
+        const sid = peEditing, cur = state.stops.find(x => x.id === sid);
+        peEditing = null;
+        el("pe-overlay").hidden = true;
+        askConfirm("刪除這個點?", "「" + (cur ? cur.title : "") + "」會從" + (cur && cur.day ? " " + mmdd(cur.day) + " 的" : "") + "行程刪掉,刪掉後沒辦法復原。")
+          .then(yes => { if (yes) { removeStop(sid); mPaintPlanEdit(); } });
+      });
+    }
+    el("pe-overlay").hidden = false;
+  }
+  el("pe-cancel").addEventListener("click", () => { peEditing = null; el("pe-overlay").hidden = true; });
+  el("pe-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const id = peEditing, s = state.stops.find(x => x.id === id);
+    peEditing = null;
+    el("pe-overlay").hidden = true;
+    if (!s) return;
+    const day = el("pe-day").value;
+    if (day === s.day) return;
+    updateStop(id, { day });
+    mPaintPlanEdit();
+    flash("「" + s.title + "」移到 " + mmdd(day) + " 了");
+  });
+
   function mGoDay(key, from) {
     if (!key || key === state.day) return;
     const tl = el("m-tl"), keys = DAYS.map(d => d.date);
@@ -8306,6 +8538,7 @@
     });
     el("m-head").addEventListener("ds-header-people", () => bellBoss() ? openInvite() : openMembers());
     el("m-head").addEventListener("click", e => {
+      if (e.target.closest("[data-m-plan-edit]")) { mOpenPlanEdit(); return; }
       const b = e.target.closest("[data-m-add]");
       const orig = b && el(b.dataset.mAdd);
       if (orig) orig.click();
@@ -12579,7 +12812,7 @@
      開團/登入那張卡(home-overlay)不在這裡:它是要走完的一步,不是可以關掉的對話框。 */
   const DIALOG_CANCEL = {
     "settings-overlay": ["st-cancel"], "invite-overlay": ["inv-close"], "flight-overlay": ["fl-cancel"],
-    "exp-edit-overlay": ["xe-cancel"], "edit-overlay": ["se-cancel"], "stop-add-overlay": ["sf-cancel"],
+    "exp-edit-overlay": ["xe-cancel"], "edit-overlay": ["se-cancel"], "pe-overlay": ["pe-cancel"], "stop-add-overlay": ["sf-cancel"],
     "ai-overlay": ["ai-cancel", "ai-cancel2"], "wish-add-overlay": ["wf-cancel"], "wish-edit-overlay": ["we-cancel"],
     "time-overlay": ["tf-cancel"], "fund-top-overlay": ["ft-cancel"], "confirm-overlay": ["cf-cancel"], "members-overlay": ["mb-close"], "photo-overlay": ["ph-close"], "pick-overlay": ["pk-cancel"],
     /* 全螢幕地圖搜尋:沒有「外面」可以點,只有 Esc。改過 = 搜尋框改了字,或選起了一個地點 */
@@ -12627,7 +12860,7 @@
      輸入框換成外框輸入框(fieldHTML 的結構),input／select 本身沒換,id 和監聽都還在。
      照片放大、全螢幕地圖搜尋不是對話框,不換。開團/登入那張卡也換,但沒有 ✕ 和下面那排(它不能關)。 */
   const DS_DIALOGS = ["settings-overlay", "invite-overlay", "flight-overlay", "exp-edit-overlay", "edit-overlay", "stop-add-overlay",
-    "ai-overlay", "wish-add-overlay", "wish-edit-overlay", "time-overlay", "fund-top-overlay", "confirm-overlay", "members-overlay", "pick-overlay"];
+    "ai-overlay", "wish-add-overlay", "wish-edit-overlay", "time-overlay", "fund-top-overlay", "confirm-overlay", "members-overlay", "pick-overlay", "pe-overlay"];
   const FIXED_TYPES = ["select-one", "date", "time", "datetime-local", "month", "color"];
   function dsDressField(fld) {
     if (fld.dataset.dsField) return;

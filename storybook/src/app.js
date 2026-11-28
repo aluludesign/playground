@@ -33,3 +33,12 @@ export { progressBarHTML, progressItemHTML, progressColor } from "./components/p
 export { categoryBadgeHTML, CATEGORIES } from "./components/category-badge.js";
 export { dialogHTML, sectionTitleHTML, dialogSectionHTML, wireDialog, openDialog, closeDialog } from "./components/dialog.js";
 export { fieldHTML, wireField } from "./components/field.js";
+
+// App 頂列的圖示按鈕（11-29 Lulu）：＋ 用 Figma icon/plus（162381:12813，outlined）；筆、移動 Figma 還沒有，先用 Font Awesome
+import { faSVG } from "./fa.js";
+import { faPen } from "@fortawesome/free-solid-svg-icons/faPen";
+import { faGripLines } from "@fortawesome/free-solid-svg-icons/faGripLines";
+import plusRaw from "./icons/general/icon_plus_outlined.svg?raw";
+export const ICON_PLUS = plusRaw.replace("<svg ", '<svg class="ds-btn__icon" aria-hidden="true" ').replace(/fill="#[0-9A-Fa-f]{3,6}"/g, 'fill="currentColor"');
+export const ICON_PEN = faSVG(faPen, "ds-btn__icon");
+export const ICON_MOVE = faSVG(faGripLines, "ds-btn__icon");
