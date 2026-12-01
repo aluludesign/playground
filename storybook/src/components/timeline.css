@@ -1,0 +1,191 @@
+/* 時間軸 —— Figma「timeline set」（162075:11123）、「schedule/detail」（162075:10954）、「attraction photos」（162093:14097）
+ *
+ *   一個點一列（115 高）：照片組 ｜ pin_timeline（編號＋時間）｜ 行程小卡，左右交替；列跟列之間一段 30 高的點點線
+ *   行程小卡：名稱 Body/lg/hand-regular（全瀨體 20）＋螢光筆（那天的顏色）；地區‧類別 label/sm text 200；
+ *            維基摘要 label/md/regular text 200（最多 2 行）；留言泡泡 opacity primary 50、label/lg/hand-regular、底下抖動線、尖角朝時間軸
+ *   照片組：90×90、圓角 radius/sm、白框 outline 50、Elevation/component/sm；三張時 -5°／0°／5° 疊著
+ */
+
+.ds-tl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ds-sys-color-text-100);
+}
+.ds-tl__caret-icon { display: block; width: 16px; height: 16px; }
+/* 頭尾那兩個字（Scheduled／Day end）：Figma cap 20 高；不用 flex 的話 inline-flex 會吃到行高、變 22.4 */
+.ds-tl__cap { display: flex; justify-content: center; }
+.ds-tl__empty {
+  margin: var(--ds-sys-spacing-2xl) 0;
+  color: var(--ds-sys-color-text-200);
+  font-family: var(--ds-sys-font-family-zhtw-handwriting-zhtw);
+  font-size: var(--ds-sys-font-size-label-lg);
+}
+
+.ds-tl__set { width: 100%; }
+/* Figma「time point」（162617:14805）：照片 ｜ pin_timeline 75 ｜ 小卡，三個之間固定間距 2xl（16）；
+   兩邊欄是 Fill、撐滿剩下的空間（不是寫死 134），中間 pin 固定 75（Lulu 11-22：「兩邊的 134 是撐滿剩下的空間，不是寫死；但是三個物件的間距是固定的」）。
+   342 寬的列 → 117.5 ｜ 75 ｜ 117.5 */
+.ds-tl__point {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 75px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-sys-spacing-2xl);
+  min-height: 115px;
+}
+/* 點點線（divider/dot：線寬 border/md、每 6 一點）要從上一列一路連到下一列，中間不能斷（Lulu 11-21）：
+   編號那一欄撐滿整列，編號上下各一段點點線填滿，列跟列之間那段也是同一種點點 */
+.ds-tl__pin {
+  --tl-dots: radial-gradient(circle, var(--ds-comp-divider-color-strong) 0 calc(var(--ds-comp-divider-dot-size) / 2), transparent calc(var(--ds-comp-divider-dot-size) / 2 + 0.5px)) center top / var(--ds-comp-divider-dot-size) 6px repeat-y;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-comp-pin-timeline-gap);
+  min-width: 34px;
+}
+.ds-tl__pin::before,
+.ds-tl__pin::after {
+  content: "";
+  flex: 1 1 0;
+  min-height: 9px;
+  width: var(--ds-comp-divider-dot-size);
+  background: var(--tl-dots);
+}
+.ds-tl__side { display: flex; min-width: 0; }
+.ds-tl__point > .ds-tl__side:first-child { justify-content: flex-end; }
+.ds-tl__line {
+  width: var(--ds-comp-divider-dot-size);
+  height: 30px;
+  margin: 0 auto;
+  background: radial-gradient(circle, var(--ds-comp-divider-color-strong) 0 calc(var(--ds-comp-divider-dot-size) / 2), transparent calc(var(--ds-comp-divider-dot-size) / 2 + 0.5px)) center top / var(--ds-comp-divider-dot-size) 6px repeat-y;
+}
+
+/* 照片組 */
+.ds-photos {
+  position: relative;
+  flex: none;
+  width: 90px;
+  height: 90px;
+  margin: 0 var(--ds-sys-spacing-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-photos--empty { cursor: default; }
+/* Figma：陰影加在整組上（Elevation/component/sm，兩層），所以上面那張的影子不會落在下面那張上 → 用 filter 對整組合起來的形狀投影 */
+.ds-photos__stack {
+  position: absolute;
+  inset: 0;
+  filter:
+    drop-shadow(0 var(--ds-sys-border-xs) var(--ds-sys-blur-2xs) var(--ds-sys-shadow-md))
+    drop-shadow(0 var(--ds-sys-border-xs) var(--ds-sys-blur-2xs) var(--ds-sys-shadow-md));
+}
+/* 每張 90×90，位移和角度由 attractionPhotosHTML 照 Figma 的 variants 寫在 style 上 */
+.ds-photos__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-sizing: border-box;
+  border: var(--ds-sys-border-xs) solid var(--ds-sys-color-outline-50);
+  border-radius: var(--ds-sys-radius-sm);
+  background: var(--ds-sys-color-surface);
+}
+.ds-photos:focus-visible {
+  outline: var(--ds-comp-focus-ring-border) solid var(--ds-comp-focus-ring-color);
+  outline-offset: 6px;
+  border-radius: var(--ds-sys-radius-sm);
+}
+
+/* 行程小卡 */
+.ds-stop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-sys-spacing-md);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 196px;
+  margin: 0;
+  padding: var(--ds-sys-spacing-2xs) 0 var(--ds-sys-spacing-md);
+  border: 0;
+  border-radius: var(--ds-sys-radius-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-stop:focus-visible {
+  outline: var(--ds-comp-focus-ring-border) solid var(--ds-comp-focus-ring-color);
+  outline-offset: 4px;
+}
+.ds-stop__title {
+  max-width: 100%;
+  font-family: var(--ds-sys-font-family-zhtw-handwriting-zhtw);
+  font-size: var(--ds-sys-font-size-body-lg);
+  line-height: 22px;
+}
+.ds-stop__mark { position: relative; display: inline-block; max-width: 100%; }
+.ds-stop__mark > span:last-child { position: relative; overflow-wrap: anywhere; }
+.ds-stop__info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-sys-spacing-xs);
+  color: var(--ds-sys-color-text-200);
+  font-family: var(--ds-sys-font-family-label);
+  font-size: var(--ds-sys-font-size-label-sm);
+  line-height: 12px;
+}
+.ds-stop__wiki {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: var(--ds-sys-color-text-200);
+  font-family: var(--ds-sys-font-family-label);
+  font-size: var(--ds-sys-font-size-label-md);
+  line-height: 18px;
+}
+.ds-stop__note {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--ds-sys-spacing-sm) var(--ds-sys-spacing-md);
+  background: var(--ds-sys-color-opacity-opacity-primary-50);
+  font-family: var(--ds-sys-font-family-zhtw-handwriting-zhtw);
+  font-size: var(--ds-sys-font-size-label-lg);
+  line-height: 20px;
+}
+.ds-stop__note-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.ds-stop__note .ds-wiggle-line { position: absolute; left: 0; right: 0; bottom: -1px; }
+/* 泡泡的尖角（Figma dialogue/ind，8×5）：貼齊泡泡上緣、在泡泡外面朝時間軸，顏色和泡泡一樣（opacity primary 50）
+ * alignment=left（小卡在右欄）：尖角在右邊，M0 0 L8 0 L0 5
+ * alignment=right（小卡在左欄）：尖角在左邊，M0 0 L8 0 L8 5 */
+.ds-stop__tail {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 5px;
+  background: var(--ds-sys-color-opacity-opacity-primary-50);
+}
+.ds-stop--left .ds-stop__tail { left: 100%; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.ds-stop--right .ds-stop__tail { right: 100%; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.ds-stop--right { align-items: flex-end; text-align: right; }
+/* 時間軸裡：小卡撐滿它那一欄（Fill） */
+.ds-tl__side--card .ds-stop { flex: 1 1 0; min-width: 0; max-width: none; }
+.ds-tl__side--card .ds-stop--left { margin-left: auto; }
+.ds-tl__side--card .ds-stop--right { margin-right: auto; }
+.ds-stop--right .ds-stop__info { justify-content: flex-end; }

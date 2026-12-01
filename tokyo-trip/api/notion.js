@@ -72,6 +72,20 @@ async function hasCidCol() {
    沒有這一欄就寫進去的話,Notion 會把整筆拒絕,行程、願望都存不了 */
 let geoCol = { has: false, at: 0 };
 let hintCache = { rows: null, at: 0 };
+/* 「附圖」欄(2026-11-25,Lulu:許願可以放自己的照片,最多 3 張):行程表(願望也住這裡)的檔案欄。
+   沒有就第一次要掛照片時自動加上去 —— 舊的團不用先去 Notion 開欄位 */
+let attachCol = { has: false, at: 0 };
+async function ensureAttachCol() {
+  if (attachCol.has && Date.now() - attachCol.at < 10 * 60 * 1000) return true;
+  try {
+    const d = await notion("/databases/" + DB.itinerary);
+    if (!(d.properties && d.properties["附圖"])) {
+      await notion("/databases/" + DB.itinerary, { method: "PATCH", body: JSON.stringify({ properties: { "附圖": { files: {} } } }) });
+    }
+    attachCol = { has: true, at: Date.now() };
+    return true;
+  } catch (_) { return false; }
+}
 async function hasGeoCol() {
   if (Date.now() - geoCol.at < 10 * 60 * 1000) return geoCol.has;
   try {
@@ -185,19 +199,24 @@ const photoProp = v => ({ url: COMMONS.test(String(v || "")) ? String(v) : null 
 
 /* **地點資訊**(2026-11-02,Lulu:全站搜尋提示):從地圖(OpenStreetMap)選出來的地點才有 ——
    座標、國家、縣市、種類,存成一段 JSON。手打的地點沒有;有 Google 地點編號的也不存(Google 的條款不准把它的資料存起來給別人看)。
-   { la, lo, c: 國家, s: 縣市, k: 種類 } */
+   { la, lo, c: 國家, s: 縣市, k: 種類, ph: [第 2、3 張維基照片] }
+   ph(2026-11-25,Lulu:維基照片有的話最多 3 張):第 1 張照舊在「照片」欄,第 2、3 張放這裡(一樣只收 Commons 的照片頁網址)。
+   從 Google 選的地點只存 ph(照片是維基的,不是 Google 的;座標那些照舊不存) */
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, "").trim().slice(0, n);
+const morePh = v => (Array.isArray(v) ? v : []).map(String).filter(u => COMMONS.test(u)).slice(0, 2);
 function geoClean(v) {
   if (!v || typeof v !== "object") return null;
-  const la = Number(v.la), lo = Number(v.lo);
-  if (!Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return null;
-  return { la: Math.round(la * 1e5) / 1e5, lo: Math.round(lo * 1e5) / 1e5, c: clip(v.c, 40), s: clip(v.s, 40), k: clip(v.k, 20) };
+  const la = Number(v.la), lo = Number(v.lo), ph = morePh(v.ph);
+  if (!Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return ph.length ? { ph } : null;
+  const g = { la: Math.round(la * 1e5) / 1e5, lo: Math.round(lo * 1e5) / 1e5, c: clip(v.c, 40), s: clip(v.s, 40), k: clip(v.k, 20) };
+  if (ph.length) g.ph = ph;
+  return g;
 }
 const geoOut = p => { try { return geoClean(JSON.parse(txt(p) || "null")); } catch (_) { return null; } };
 /* 寫進去的值:`geo` 沒送 = 不動;送了空的、或這一筆有 Google 地點編號 = 清掉 */
 function geoProp(b) {
   if (b.geo === undefined && !b.placeId) return undefined;
-  const g = b.placeId ? null : geoClean(b.geo);
+  const g0 = geoClean(b.geo), g = !g0 ? null : b.placeId ? (g0.ph ? { ph: g0.ph } : null) : g0;
   return { rich_text: richText(g ? JSON.stringify(g) : "") };
 }
 
@@ -217,6 +236,7 @@ function stopOut(page) {
     placeId: p["地點編號"] ? txt(p["地點編號"]) : "",
     photo: photoUrl(p["照片"]),
     geo: geoOut(p["地點資訊"]),
+    pics: photosOut(p["附圖"]),   /* 從願望排進來的,團員放的照片跟著 */
   };
 }
 function stopIn(b) {
@@ -253,6 +273,8 @@ function wishOut(page) {
     placeId: p["地點編號"] ? txt(p["地點編號"]) : "",
     photo: photoUrl(p["照片"]),
     geo: geoOut(p["地點資訊"]),
+    /* 團員自己放的照片(「附圖」欄):Notion 的網址 1 小時後失效,重讀就有新的 */
+    pics: photosOut(p["附圖"]),
     createdAt: page.created_time,
   };
 }
@@ -268,6 +290,8 @@ function wishIn(b) {
     ...(b.placeId !== undefined ? { "地點編號": { rich_text: richText(String(b.placeId || "").slice(0, 200)) } } : {}),
     ...(b.photo !== undefined ? { "照片": photoProp(b.photo) } : {}),
     "票": { rich_text: richText(ids(b.votes).join(",")) },
+    /* 團員放的照片:上傳編號(resource=photo&for=wish 拿到的),最多 3 張;沒帶就不動 */
+    ...(Array.isArray(b.pics) && b.pics.length ? { "附圖": photoIn(photoIds({ photos: b.pics })) } : {}),
   };
 }
 
@@ -525,6 +549,8 @@ function memberOut(page) {
     role: sel(p["角色"]) || "成員",
     line: txt(p["人"]),
     invite: txt(p["邀請碼"]),
+    /* LINE 大頭貼(2026-11-21 Lulu:登入時存起來,許願人、按喜歡的人要顯示) */
+    avatar: (p["頭像"] && p["頭像"].url) || "",
     /* 什麼時候加入:用 Notion 自己的建立時間(「加入時間」那欄只有日期,同一天加入的人分不出先後) */
     joinedAt: page.created_time || "",
     /* 團主最後一次看過「有新成員加入」的通知是什麼時候(2026-09-29)。只有本人拿得到 */
@@ -532,7 +558,7 @@ function memberOut(page) {
   };
 }
 /* 給瀏覽器看的樣子:沒有 LINE ID、沒有 Notion 的頁面編號、沒有別人的邀請碼。 */
-const memberPublic = m => ({ id: m.id, name: m.name, color: m.color, role: m.role, joinedAt: m.joinedAt || "" });
+const memberPublic = m => ({ id: m.id, name: m.name, color: m.color, role: m.role, joinedAt: m.joinedAt || "", avatar: m.avatar || "" });
 
 async function findTrip(code) {
   const page = await notion("/databases/" + DB.trips + "/query", {
@@ -576,10 +602,14 @@ async function addMember(code, me, name, role, inviter, taken) {
       "邀請碼": { rich_text: richText(randomCode(6)) },
       "邀請人": { rich_text: richText(inviter || "") },
       "加入時間": { date: { start: new Date().toISOString().slice(0, 10) } },
+      "頭像": { url: cleanPic(me.pic) },
     },
   }) });
-  return { id, name, color, role };
+  return { id, name, color, role, avatar: cleanPic(me.pic) || "" };
 }
+
+/* 大頭貼只收 LINE 的 https 網址,其他一律當沒有 */
+const cleanPic = v => /^https:\/\/[a-z0-9.-]+\.line-scdn\.net\//i.test(String(v || "")) ? String(v).slice(0, 300) : null;
 
 /* 名字的規則:去頭尾空白、1 到 20 個字。**不驗是不是真名** —— 「媽」就是一個好名字。 */
 const cleanName = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 20);
@@ -640,6 +670,14 @@ module.exports = async (req, res) => {
     const members = await membersOf(code);
     const mine = members.find(m => m.line && m.line === me.sub);
     if (!mine) return { stop: { status: 403, why: "not_member", error: "你還不是這一團的人 —— 要有邀請碼才能加入" } };
+    /* 大頭貼:登入時拿到的跟存著的不一樣(第一次、或 LINE 換了)就存起來。失敗不擋這次請求 */
+    const pic = cleanPic(me.pic);
+    if (pic && pic !== mine.avatar && mine.page) {
+      try {
+        await notion("/pages/" + mine.page, { method: "PATCH", body: JSON.stringify({ properties: { "頭像": { url: pic } } }) });
+        mine.avatar = pic;
+      } catch (_) {}
+    }
     /* **測試環境的「用成員身分看」。** 開發時要看一般成員看到什麼、動得了什麼,
        團主在 preview 帶著 trip_as=member 這張 cookie,伺服器就把他當成成員(照三個開關算)。
        兩道保險:
@@ -907,7 +945,9 @@ module.exports = async (req, res) => {
     try {
       const c = await context(q.t);
       if (c.stop) return stop(c.stop);
-      if (!c.can("cost") && !c.can("seat")) return res.status(403).json({ error: "這一塊目前只有團主動得了" });
+      /* 許願附圖(2026-11-25):團裡每個人都能許願,所以都能傳;結束的團不能再許願 */
+      const forWish = q.for === "wish" || body.for === "wish";
+      if (forWish ? c.trip.ended : (!c.can("cost") && !c.can("seat"))) return res.status(403).json({ error: forWish ? "這一團已經結束了,不能再許願" : "這一塊目前只有團主動得了" });
       const b64 = typeof body.image === "string" ? body.image : "";
       if (!b64) return res.status(400).json({ error: "沒有照片" });
       if (b64.length > 3_000_000) return res.status(413).json({ error: "照片太大" });
@@ -1122,27 +1162,49 @@ module.exports = async (req, res) => {
     if (!me) return stop({ status: 401, why: "login", error: "請先用 LINE 登入" });
     try {
       if (!hintCache.rows || Date.now() - hintCache.at > 10 * 60 * 1000) {
-        if (!(await hasGeoCol())) hintCache = { rows: [], at: Date.now() };
-        else {
-          const seen = {}, rows = [];
-          let cursor;
-          do {
-            const page = await notion("/databases/" + DB.itinerary + "/query", { method: "POST", body: JSON.stringify({
-              page_size: 100, start_cursor: cursor, filter: { property: "地點資訊", rich_text: { is_not_empty: true } } }) });
-            page.results.forEach(r => {
-              const p = r.properties || {}, n = clip(txt(p["地點"]), 80), g = geoOut(p["地點資訊"]);
-              if (!n || !g || (p["地點編號"] && txt(p["地點編號"]))) return;
+        /* 11-25(Lulu:「人氣」要給整個資料庫有相關的,不是只有這一團):
+           除了從地圖選的(有座標),**Google 強力搜選的和手打的地點名字也收**。
+           這兩種沒有座標(Google 的不能存),只給名字,點了就填進搜尋框、照平常搜;
+           國家、城市用那一團開團設的(只給城市名,不給是哪一團)。
+           t = 有幾團選過這個地方(同一團選兩次算一次),手機拿來排「人氣」 */
+        const trips = {};
+        let cursor;
+        do {
+          const page = await notion("/databases/" + DB.trips + "/query", { method: "POST", body: JSON.stringify({ page_size: 100, start_cursor: cursor }) });
+          page.results.forEach(r => { const t = tripOut(r); if (t.code) trips[t.code] = { c: t.country || "", city: t.city || "" }; });
+          cursor = page.has_more ? page.next_cursor : null;
+        } while (cursor);
+        const geo = await hasGeoCol();
+        const seen = {}, named = {}, rows = [];
+        const bump = (row, trip) => { row._t = row._t || {}; row._t[trip || "?"] = 1; };
+        cursor = null;
+        do {
+          const page = await notion("/databases/" + DB.itinerary + "/query", { method: "POST", body: JSON.stringify({
+            page_size: 100, start_cursor: cursor, filter: { property: "地點", rich_text: { is_not_empty: true } } }) });
+          page.results.forEach(r => {
+            const p = r.properties || {}, n = clip(txt(p["地點"]), 80).trim();
+            if (!n) return;
+            const trip = txt(p["團"]), tc = trips[trip] || {};
+            const g = geo && !(p["地點編號"] && txt(p["地點編號"])) ? geoOut(p["地點資訊"]) : null;
+            if (g && Number.isFinite(g.la)) {
               const k = n.toLowerCase() + "@" + g.la.toFixed(3) + "," + g.lo.toFixed(3);
               const ph = photoUrl(p["照片"]);
-              if (seen[k]) { if (ph && !seen[k].ph) seen[k].ph = ph; return; }
+              if (seen[k]) { if (ph && !seen[k].ph) seen[k].ph = ph; bump(seen[k], trip); return; }
               const row = seen[k] = { n: n, la: g.la, lo: g.lo, c: g.c, s: g.s, k: g.k };
-              if (ph) row.ph = ph;
+              if (ph) { row.ph = ph; if (g.ph) row.more = g.ph; }
+              bump(row, trip);
               rows.push(row);
-            });
-            cursor = page.has_more ? page.next_cursor : null;
-          } while (cursor);
-          hintCache = { rows: rows, at: Date.now() };
-        }
+              return;
+            }
+            /* 沒座標的:同一個名字(不分大小寫)、同一個城市算同一個 */
+            const k = n.toLowerCase() + "|" + (tc.city || "");
+            if (!named[k]) { named[k] = { n: n, c: tc.c || "", s: tc.city || "", nc: 1 }; rows.push(named[k]); }
+            bump(named[k], trip);
+          });
+          cursor = page.has_more ? page.next_cursor : null;
+        } while (cursor);
+        rows.forEach(r => { r.t = Object.keys(r._t || {}).length || 1; delete r._t; });
+        hintCache = { rows: rows, at: Date.now() };
       }
       return res.status(200).json({ rows: hintCache.rows });
     } catch (e) { return fail(e); }
@@ -1161,7 +1223,7 @@ module.exports = async (req, res) => {
       let done = 0;
       for (const x of (Array.isArray(body.rows) ? body.rows : []).slice(0, 10)) {
         const g = geoClean(x && x.geo);
-        if (!g || !/^[0-9a-f-]{32,36}$/i.test(String(x.id || ""))) continue;
+        if (!g || !Number.isFinite(g.la) || !/^[0-9a-f-]{32,36}$/i.test(String(x.id || ""))) continue;
         let page;
         try { page = await notion("/pages/" + x.id); } catch (e) { if (e.status === 404) continue; throw e; }
         const db = String((page.parent && page.parent.database_id) || "").replace(/-/g, "");
@@ -1258,7 +1320,9 @@ module.exports = async (req, res) => {
       const mineId = c.mine.id;
       if (c.trip.ended) return res.status(403).json({ why: "ended", error: "這一團已經結束了,不能再許願或投票" });
       if (method === "POST") {
-        const props = await shapeIn({ ...body, by: mineId, votes: ids(body.votes).filter(v => v === mineId) });
+        /* 有附圖 → 先確定行程表有「附圖」欄;加不上去就不掛照片(願望照樣存) */
+        const wantPics = Array.isArray(body.pics) && body.pics.length && (await ensureAttachCol());
+        const props = await shapeIn({ ...body, pics: wantPics ? body.pics : undefined, by: mineId, votes: ids(body.votes).filter(v => v === mineId) });
         const page = await notion("/pages", { method: "POST",
           body: JSON.stringify({ parent: { database_id: shape.db }, properties: withTrip(props) }) });
         await log("許願", me2 + " 許願:" + said(body.title || "想去的地方"));

@@ -335,6 +335,11 @@ FAKE_JS = r"""(function(){
     if (method === "GET") return reply({ rows: rows });
     if (method === "POST") { var row = Object.assign({ id: "new" + (++seq) }, body); rows.push(row); return reply({ row: row }); }
     var hit = rows.filter(function(x){ return x.id === id; })[0];
+    /* 願望排進行程 = 同一列補上日期:真的後端是同一張表,這裡要從願望搬過來 */
+    if (!hit && r === "itinerary" && method === "PATCH" && body.day) {
+      var wh = ROWS.wishes.filter(function(x){ return x.id === id; })[0];
+      if (wh) { ROWS.wishes.splice(ROWS.wishes.indexOf(wh), 1); rows.push(wh); hit = wh; }
+    }
     if (!hit) return reply({ error: "這一團沒有這一筆" }, 404);
     if (method === "PATCH") {
       Object.assign(hit, body);

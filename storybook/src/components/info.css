@@ -105,7 +105,7 @@
   max-width: 100%;
 }
 .ds-info--default .ds-info__bg {
-  background: var(--ds-sys-color-surface);
+  background: var(--ds-sys-color-surface-bright); /* Figma 162201:23111 state=default：active_bg 是 surface bright */
 }
 .ds-info--default .ds-info__body {
   --wiggle-color: var(--ds-sys-color-outline-300);
@@ -118,4 +118,36 @@
 .ds-info--default .ds-info__text {
   line-height: 19px;
   letter-spacing: 0.15em;
+}
+/* 字距 15% 在 CSS 會多加在最後一個字後面，Figma 不算那一截（Figma 223 寬 vs 多出 2.1）：扣回來 */
+.ds-info--default .ds-info__text {
+  margin-right: -0.15em;
+}
+
+/* 關閉鈕（button="close"）：叉叉圓鈕，靠上 */
+.ds-info__close {
+  flex: none;
+  align-self: center;
+}
+
+/* 標題後面的「i」：icon/xs 16、tertiary（Figma info） */
+.ds-info-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--ds-sys-icon-xs, 16px);
+  height: var(--ds-sys-icon-xs, 16px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-sys-color-tertiary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-info-icon__svg { display: block; width: 100%; height: 100%; }
+.ds-info-icon:focus-visible {
+  outline: var(--ds-comp-focus-ring-border) solid var(--ds-comp-focus-ring-color);
+  outline-offset: 2px;
+  border-radius: var(--ds-sys-radius-full);
 }

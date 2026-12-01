@@ -7,6 +7,7 @@ const USAGE = `import { segmentedHTML, wireSegmented } from "./components/segmen
 
 el.innerHTML = segmentedHTML({
   selected: "none",
+  bg: "surface", // 放在對話框裡用 "bright"（選中那格跟對話框的底一樣白）
   items: [
     { key: "none", label: "不選地點" },
     { key: "any", label: "不指定地點" },
@@ -46,6 +47,14 @@ export const 全部 = {
 <div class="sg-stage">${segmentedHTML({ selected: "none" })}</div>
 </section>
 
+<section class="tk"><h2>背景 bg</h2>
+<p class="note">選中那格（和 sheet 的底）可以換背景：<code>bg: "surface"</code> 米白（預設，放在一般頁面上）、<code>bg: "bright"</code> 比較白，跟對話框的底一樣（放在對話框裡用這個，選中那格才會跟下面接成一張）。沒選的格子不管哪一種都是淡橘格。</p>
+<table><thead><tr><th>bg</th><th>預覽</th><th>用在</th></tr></thead><tbody>
+<tr><td class="nm">surface</td><td class="sg-cell"><div class="sg-bgdemo ds-pattern ds-pattern--surface">${segmentedHTML({ selected: "none" })}</div></td><td class="al">一般頁面（花費頁）</td></tr>
+<tr><td class="nm">bright</td><td class="sg-cell"><div class="sg-bgdemo ds-pattern ds-pattern--bright">${segmentedHTML({ selected: "none", bg: "bright" })}</div></td><td class="al">對話框裡（團的設定）</td></tr>
+</tbody></table>
+</section>
+
 <section class="tk"><h2>segmented sheet</h2>
 <p class="note">上面一排頁籤、下面一張放內容的底。內容可以自由替換（Figma 寫的 containt replaced）：清單、表單、地圖都可以放，超出的部分裁掉。下面用 Figma 裡的熱門地點清單當例子（每一列是「搜尋清單 Search list」元件）。</p>
 <div class="sg-sheet-stage">${segmentedSheetHTML({ selected: "hot", items: [{ key: "hot", label: "熱門地點" }, { key: "any", label: "不指定地點" }], content: PLACES })}</div>
@@ -67,7 +76,7 @@ export const 全部 = {
 <tr><td class="al">整排左右</td><td>左 <code class="var">--ds-sys-spacing-xl</code>・右 <code class="var">--ds-sys-spacing-4xl</code></td></tr>
 <tr><td class="al">一格的內距</td><td>上 <code class="var">--ds-sys-spacing-xl</code>・左右 <code class="var">--ds-sys-spacing-2xl</code>・下 <code class="var">--ds-sys-spacing-lg</code></td></tr>
 <tr><td class="al">文字</td><td>Body/sm/semi-bold <code class="var">--ds-sys-font-size-body-sm</code>・<code class="var">--ds-sys-color-text-200</code>／選中 <code class="var">--ds-sys-color-text-100</code></td></tr>
-<tr><td class="al">底紋</td><td><code class="var">ds-pattern--primary-soft</code>／hover、選中 <code class="var">ds-pattern--surface</code></td></tr>
+<tr><td class="al">底紋</td><td><code class="var">ds-pattern--primary-soft</code>／hover <code class="var">ds-pattern--surface</code>／選中 <code class="var">ds-pattern--surface</code>（<code>bg: "bright"</code> 時 <code class="var">ds-pattern--bright</code>）</td></tr>
 <tr><td class="al">hover 蓋的那層</td><td><code class="var">--ds-sys-color-opacity-opacity-primary-50</code></td></tr>
 <tr><td class="al">sheet 的底</td><td><code class="var">ds-pattern--surface</code>・四角 <code class="var">--ds-comp-segmented-sheet-radius</code></td></tr>
 <tr><td class="al">sheet 內容區內距</td><td><code class="var">--ds-sys-spacing-4xl</code></td></tr>
@@ -82,6 +91,7 @@ export const 全部 = {
 .sg-sheet-stage .ds-segmented-sheet { width: 358px; height: 599px; }
 @media (hover: hover) { .sg-empty { margin: 0; font: 400 var(--ds-sys-font-size-label-md)/1.5 var(--ds-sys-font-family-label); color: var(--ds-sys-color-text-200); }
 .sg-cell { padding: 16px 12px; }
+.sg-bgdemo { padding-top: 16px; }
 .sg-bare { padding: 0; }
 .wg-code { background: #f6f2f0; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 12px; line-height: 1.6; }
 </style>`;
