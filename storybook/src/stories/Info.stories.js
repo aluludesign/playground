@@ -43,6 +43,7 @@ export const 全部 = {
 <table><thead><tr><th></th><th>預覽</th></tr></thead><tbody>
 <tr><td class="nm">沒有 leading icon</td><td class="if-cell">${infoHTML({ leadingIcon: false })}</td></tr>
 <tr><td class="nm">沒有收合箭頭</td><td class="if-cell">${infoHTML({ collapseIcon: false, expanded: true })}</td></tr>
+<tr><td class="nm">實心按鈕 <code>button: "filled"</code></td><td class="if-cell">${infoHTML({ type: "default", expanded: true, collapseIcon: false, button: "filled", buttonLabel: "許願", text: "不選地點也能許願淺草寺，願望地圖上不會出現地點指標。" })}</td></tr>
 <tr><td class="nm">沒有按鈕</td><td class="if-cell">${infoHTML({ button: false })}</td></tr>
 <tr><td class="nm">都沒有</td><td class="if-cell">${infoHTML({ leadingIcon: false, collapseIcon: false, button: false, expanded: true })}</td></tr>
 </tbody></table></section>
@@ -55,7 +56,7 @@ export const 全部 = {
 <tr><td class="al">icon</td><td><code class="var">--ds-comp-info-icon</code>（info 用 <code class="var">--ds-sys-color-tertiary</code>，箭頭用 on tertiary container）</td></tr>
 <tr><td class="al">字</td><td><code class="var">--ds-sys-color-on-tertiary-container</code>・label/md/regular，重點字 label/md/semi-bold</td></tr>
 <tr><td class="al">內距／間距</td><td>左 <code class="var">--ds-sys-spacing-3xl</code>、其他 <code class="var">--ds-sys-spacing-xl</code>；間距 <code class="var">--ds-sys-spacing-xl</code></td></tr>
-<tr><td class="al">按鈕</td><td>Button Tertiary・Text・xs</td></tr>
+<tr><td class="al">按鈕</td><td>Button Tertiary・Text・xs；<code>button: "filled"</code> 是 Button Primary・Filled・sm（點了發出 <code>ds-info-action</code>）</td></tr>
 <tr><td class="al">type=default</td><td>底色 <code class="var">--ds-sys-color-surface</code>、外框 <code class="var">--ds-sys-color-outline-300</code>、字和 icon <code class="var">--ds-sys-color-text-100</code>（字距 15%、行高 19）、按鈕 Secondary・Text・xs</td></tr>
 </tbody></table></section>
 

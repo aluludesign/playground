@@ -28,10 +28,10 @@ function V3(C, { frequency: e = 10, amount: t = 1.5, smoothen: n = 0.5, seed: s 
   return f2(r, n, !1);
 }
 function B3(C, e, t, { frequency: n = 10, amount: s = 0.3, smoothen: o = 0.5, seed: i = 1 } = {}) {
-  const L = w2(i), r = 100 / Math.max(1, n), l = (Array.isArray(t) ? t : [t, t, t, t]).map((_) => Math.max(0, _ || 0)), h = Math.min(1, C / (l[0] + l[1] || 1), e / (l[1] + l[2] || 1), C / (l[2] + l[3] || 1), e / (l[3] + l[0] || 1)), [a, p, c, d] = l.map((_) => _ * h), u = (_) => _ * Math.PI / 180, M = (_, f, b, j) => ({
+  const L = w2(i), r = 100 / Math.max(1, n), l = (Array.isArray(t) ? t : [t, t, t, t]).map((_) => Math.max(0, _ || 0)), h = Math.min(1, C / (l[0] + l[1] || 1), e / (l[1] + l[2] || 1), C / (l[2] + l[3] || 1), e / (l[3] + l[0] || 1)), [a, p, c, d] = l.map((_) => _ * h), u = (_) => _ * Math.PI / 180, M = (_, f, b, F) => ({
     len: Math.PI * b / 2,
-    pt: (F) => [_ + b * Math.cos(u(j + 90 * F)), f + b * Math.sin(u(j + 90 * F))],
-    nm: (F) => [Math.cos(u(j + 90 * F)), Math.sin(u(j + 90 * F))]
+    pt: (H) => [_ + b * Math.cos(u(F + 90 * H)), f + b * Math.sin(u(F + 90 * H))],
+    nm: (H) => [Math.cos(u(F + 90 * H)), Math.sin(u(F + 90 * H))]
   }), g = [
     { len: C - a - p, pt: (_) => [a + _ * (C - a - p), 0], nm: () => [0, -1] },
     M(C - p, p, p, -90),
@@ -46,8 +46,8 @@ function B3(C, e, t, { frequency: n = 10, amount: s = 0.3, smoothen: o = 0.5, se
     if (_.len <= 0.01) continue;
     const f = Math.max(1, Math.round(_.len / r));
     for (let b = 0; b < f; b++) {
-      const j = b / f, [F, H3] = _.pt(j), [E3, A3] = _.nm(j), R1 = (L() * 2 - 1) * s;
-      Z.push([F + E3 * R1, H3 + A3 * R1]);
+      const F = b / f, [H, H3] = _.pt(F), [E3, A3] = _.nm(F), R1 = (L() * 2 - 1) * s;
+      Z.push([H + E3 * R1, H3 + A3 * R1]);
     }
   }
   return f2(Z, o, !0);
@@ -785,12 +785,12 @@ function R3() {
   })(e1)), e1;
 }
 var d3 = /* @__PURE__ */ R3();
-function H(C, e = "") {
+function E(C, e = "") {
   const [t, n, , , s] = C.icon, o = Array.isArray(s) ? s.join(" ") : s;
   return `<svg class="${e}" viewBox="0 0 ${t} ${n}" aria-hidden="true"><path fill="currentColor" d="${o}"/></svg>`;
 }
-const X1 = '<svg class="ds-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>', J4 = H(d3.faLocationDot, "ds-btn__icon"), C9 = '<svg class="ds-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path style="fill:var(--ds-sys-color-secondary)" d="M6.66634 13.3333V9.33333H9.33301V13.3333H12.6663V8H14.6663L7.99967 2L1.33301 8H3.33301V13.3333H6.66634Z"/></svg>', K1 = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]);
-function E({
+const X1 = '<svg class="ds-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>', J4 = E(d3.faLocationDot, "ds-btn__icon"), C9 = '<svg class="ds-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path style="fill:var(--ds-sys-color-secondary)" d="M6.66634 13.3333V9.33333H9.33301V13.3333H12.6663V8H14.6663L7.99967 2L1.33301 8H3.33301V13.3333H6.66634Z"/></svg>', K1 = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]);
+function j({
   label: C = "記一筆",
   color: e = "primary",
   variant: t = "filled",
@@ -824,7 +824,7 @@ function n9({
   button: o = !0,
   buttonLabel: i = "不再提醒"
 } = {}) {
-  const L = s ? `<button type="button" class="ds-info__toggle" aria-expanded="${e}" aria-label="${e ? "收合" : "展開"}">${e ? u3 : p3}</button>` : "", r = o === "close" ? E({ label: i === "不再提醒" ? "關閉提示" : i, color: t === "default" ? "secondary" : "tertiary", variant: "icon-outlined", size: "xs", icon: z3 }).replace('class="ds-btn', 'class="ds-info__close ds-btn') : o ? E({ label: i, color: t === "default" ? "secondary" : "tertiary", variant: "text", size: "xs", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-info__btn ds-btn') : "";
+  const L = s ? `<button type="button" class="ds-info__toggle" aria-expanded="${e}" aria-label="${e ? "收合" : "展開"}">${e ? u3 : p3}</button>` : "", r = o === "close" ? j({ label: i === "不再提醒" ? "關閉提示" : i, color: t === "default" ? "secondary" : "tertiary", variant: "icon-outlined", size: "xs", icon: z3 }).replace('class="ds-btn', 'class="ds-info__close ds-btn') : o === "filled" ? j({ label: i, color: "primary", variant: "filled", size: "sm", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-info__action ds-btn') : o ? j({ label: i, color: t === "default" ? "secondary" : "tertiary", variant: "text", size: "xs", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-info__btn ds-btn') : "";
   return `<div class="ds-info${t === "default" ? " ds-info--default" : ""}${e ? " is-expanded" : ""}" role="note"><span class="ds-info__bg" aria-hidden="true"></span><div class="ds-info__body ds-wiggle-border">${n ? c3 : ""}<p class="ds-info__text">${I3(C)}</p>${L}${r}</div></div>`;
 }
 function s9(C = document) {
@@ -834,6 +834,10 @@ function s9(C = document) {
       if (n) {
         const s = !e.classList.contains("is-expanded");
         e.classList.toggle("is-expanded", s), n.setAttribute("aria-expanded", String(s)), n.setAttribute("aria-label", s ? "收合" : "展開"), n.innerHTML = s ? u3 : p3, e.dispatchEvent(new CustomEvent("ds-info-toggle", { bubbles: !0, detail: { expanded: s } }));
+        return;
+      }
+      if (t.target.closest(".ds-info__action")) {
+        e.dispatchEvent(new CustomEvent("ds-info-action", { bubbles: !0 }));
         return;
       }
       t.target.closest(".ds-info__btn, .ds-info__close") && e.dispatchEvent(new CustomEvent("ds-info-dismiss", { bubbles: !0 }));
@@ -1003,7 +1007,7 @@ var a5 = /* @__PURE__ */ r5();
 const s2 = { history: L5.faClockRotateLeft, search: a5.faMagnifyingGlass, place: d3.faLocationDot }, o1 = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]);
 function d9({ photo: C = "", icon: e = "place", name: t = "", info: n = [], state: s } = {}) {
   const o = n.map((i) => `<span>${o1(i)}</span>`).join('<span class="ds-search-item__dot" aria-hidden="true"></span>');
-  return `<button type="button" class="ds-search-item${s ? " is-" + s : ""}">${C ? `<img class="ds-search-item__photo" src="${o1(C)}" alt="">` : `<span class="ds-search-item__photo ds-search-item__photo--none" aria-hidden="true">${H(s2[e] || s2.place, "ds-search-item__icon")}</span>`}<span class="ds-search-item__text"><span class="ds-search-item__name">${o1(t)}</span><span class="ds-search-item__info">${o}</span></span></button>`;
+  return `<button type="button" class="ds-search-item${s ? " is-" + s : ""}">${C ? `<img class="ds-search-item__photo" src="${o1(C)}" alt="">` : `<span class="ds-search-item__photo ds-search-item__photo--none" aria-hidden="true">${E(s2[e] || s2.place, "ds-search-item__icon")}</span>`}<span class="ds-search-item__text"><span class="ds-search-item__name">${o1(t)}</span><span class="ds-search-item__info">${o}</span></span></button>`;
 }
 const l5 = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]);
 function Z3(C) {
@@ -1689,7 +1693,7 @@ const D3 = /* @__PURE__ */ Object.assign({ "../icons/weather/weather_clear_night
 function i4(C = {}) {
   const { state: e = "default", key: t = "", day: n = "Day1", week: s = "TUE", date: o = "10/06", color: i = 5, weather: L = null, title: r = "正在倒數", value: l = "38 天", count: h = null, today: a = null, todayLabel: p = "今天" } = C, c = ["ds-date", `ds-date--${e}`], d = ` style="--date-color:var(--ds-sys-color-customs-custom-${i});--date-on:var(--ds-sys-color-customs-on-custom-${i})"`;
   if (e === "status") {
-    const M = a instanceof Date ? a : /* @__PURE__ */ new Date(), g = C.week ? s : o4[M.getDay()], Z = C.date ? o : `${M.getMonth() + 1}/${M.getDate()}`, _ = h == null && /^\s*(\d+)\s*天\s*$/.exec(String(l || "")), f = h ?? (_ ? +_[1] : null), b = f != null ? `<span class="ds-date__count">${H(s4.faStopwatch, "ds-date__count-icon")}<span class="ds-date__count-text"><span>倒數</span><span class="ds-date__count-n">${v(f)}</span><span>天</span></span></span>` : r ? `<span class="ds-date__count"><span class="ds-date__count-text"><span>${v(r)}</span></span></span>` : "";
+    const M = a instanceof Date ? a : /* @__PURE__ */ new Date(), g = C.week ? s : o4[M.getDay()], Z = C.date ? o : `${M.getMonth() + 1}/${M.getDate()}`, _ = h == null && /^\s*(\d+)\s*天\s*$/.exec(String(l || "")), f = h ?? (_ ? +_[1] : null), b = f != null ? `<span class="ds-date__count">${E(s4.faStopwatch, "ds-date__count-icon")}<span class="ds-date__count-text"><span>倒數</span><span class="ds-date__count-n">${v(f)}</span><span>天</span></span></span>` : r ? `<span class="ds-date__count"><span class="ds-date__count-text"><span>${v(r)}</span></span></span>` : "";
     return `<div class="${c.join(" ")} ds-wiggle-border"${d}>
 <span class="ds-date__head"><span>${v(p)}</span><b aria-hidden="true">‧</b><span>${v(g)}</span><span class="ds-date__rule ds-wiggle-line ds-wiggle--outline-300" aria-hidden="true"></span></span>
 <span class="ds-date__big"><span class="ds-date__mark" data-pen="status-${v(Z)}">${B({ color: "primary" })}<span>${v(Z)}</span></span></span>
@@ -1735,7 +1739,7 @@ function f9({ photos: C = [], at: e = 0, title: t = "", credit: n = "", creditUR
 <img class="ds-photo__big" src="${y(i.src)}" alt="${y(t)}">
 ${t ? `<h2 class="ds-photo__title">${y(t)}</h2>` : ""}
 ${L}
-<div class="ds-photo__info">${r}${E({ label: "關閉", variant: "icon", size: "sm", icon: a4 }).replace("<button ", '<button data-close="1" ')}</div>
+<div class="ds-photo__info">${r}${j({ label: "關閉", variant: "icon", size: "sm", icon: a4 }).replace("<button ", '<button data-close="1" ')}</div>
 </div>
 </div>`;
 }
@@ -1782,7 +1786,7 @@ const r2 = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt
 function $9({ title: C = "想去東京哪? ", content: e = "", closeLabel: t = "關閉", tone: n = "" } = {}) {
   const s = n === "primary";
   return `<section class="ds-search-frame ds-pattern${s ? " ds-search-frame--primary" : ""}" aria-label="${r2(C)}">
-<div class="ds-search-frame__head"><h2 class="ds-search-frame__title">${r2(C)}</h2>${E({ label: t, color: s ? "white" : "secondary", variant: "icon-outlined", size: "xs", icon: l4 }).replace("<button ", '<button data-close="1" ')}</div>
+<div class="ds-search-frame__head"><h2 class="ds-search-frame__title">${r2(C)}</h2>${j({ label: t, color: s ? "white" : "secondary", variant: "icon-outlined", size: "xs", icon: l4 }).replace("<button ", '<button data-close="1" ')}</div>
 <div class="ds-search-frame__body">${e}</div>
 </section>`;
 }
@@ -1821,7 +1825,7 @@ function y9({
   t && u.push("is-filled"), c === "focused" && u.push("is-focused", "is-demo-focus");
   const M = c === "focused" ? `<span class="ds-text-area__caret" aria-hidden="true"><span>${O(t)}</span></span>` : "";
   L = L.slice(0, l);
-  const g = r || L.length ? `<div class="ds-text-area__add" data-max="${l}">${r ? Y({ label: r, color: "secondary", size: "md", disabled: L.length >= l }).replace('class="ds-marker', 'class="ds-text-area__photo-btn ds-marker') + '<input class="ds-text-area__file" type="file" accept="image/*" multiple hidden>' : ""}<div class="ds-text-area__photos">${L.map((_) => y3({ src: _ })).join("")}</div></div>` : "", Z = h || a ? `<div class="ds-text-area__actions">${h ? E({ label: h, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-text-area__cancel ds-btn') : ""}${a ? Y({ label: a, size: "lg" }).replace('class="ds-marker', 'class="ds-text-area__submit ds-marker') : ""}</div>` : "";
+  const g = r || L.length ? `<div class="ds-text-area__add" data-max="${l}">${r ? Y({ label: r, color: "secondary", size: "md", disabled: L.length >= l }).replace('class="ds-marker', 'class="ds-text-area__photo-btn ds-marker') + '<input class="ds-text-area__file" type="file" accept="image/*" multiple hidden>' : ""}<div class="ds-text-area__photos">${L.map((_) => y3({ src: _ })).join("")}</div></div>` : "", Z = h || a ? `<div class="ds-text-area__actions">${h ? j({ label: h, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-text-area__cancel ds-btn') : ""}${a ? Y({ label: a, size: "lg" }).replace('class="ds-marker', 'class="ds-text-area__submit ds-marker') : ""}</div>` : "";
   return `<div class="${u.join(" ")}">${C ? `<label class="ds-text-area__label" for="${d}">${O(C)}</label>` : ""}<div class="ds-text-area__field">${o ? `<span class="ds-text-area__avatar ds-text-area__avatar--icon">${c4(o, i)}</span>` : n ? `<span class="ds-text-area__avatar">${w1({ src: n, alt: s })}</span>` : ""}<div class="ds-text-area__content"><textarea class="ds-text-area__input" id="${d}" rows="1" enterkeyhint="enter" placeholder="${O(e)}"${C ? "" : ` aria-label="${O(e)}"`}>${O(t)}</textarea>${M}${p ? `<button type="button" class="ds-text-area__clear" aria-label="清除">${h4}</button>` : ""}${g}</div><div class="ds-text-area__line ds-text-area__line--rest ds-wiggle-line" aria-hidden="true"></div><div class="ds-text-area__line ds-text-area__line--focus ds-wiggle-line" aria-hidden="true"></div></div>${Z}</div>`;
 }
 function x9(C = document) {
@@ -2130,7 +2134,7 @@ const Z2 = {
 };
 function T9({ key: C = "other", label: e, look: t = "draw" } = {}) {
   const n = Z2[C] || Z2.other, s = e || n.name, o = `--cat-color:${F3(n.color)}`;
-  return t === "solid" ? `<span class="ds-cat-badge" style="${o}" role="img" aria-label="${s}" title="${s}">${H(n.icon, "ds-cat-badge__icon")}</span>` : `<span class="ds-cat-badge ds-cat-badge--draw" style="${o}" role="img" aria-label="${s}" title="${s}"><svg class="ds-cat-badge__bg" viewBox="0 0 25.15 24.95" preserveAspectRatio="none" aria-hidden="true"><path d="${g3}"/></svg>${H(n.icon, "ds-cat-badge__icon")}</span>`;
+  return t === "solid" ? `<span class="ds-cat-badge" style="${o}" role="img" aria-label="${s}" title="${s}">${E(n.icon, "ds-cat-badge__icon")}</span>` : `<span class="ds-cat-badge ds-cat-badge--draw" style="${o}" role="img" aria-label="${s}" title="${s}"><svg class="ds-cat-badge__bg" viewBox="0 0 25.15 24.95" preserveAspectRatio="none" aria-hidden="true"><path d="${g3}"/></svg>${E(n.icon, "ds-cat-badge__icon")}</span>`;
 }
 const q4 = `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12 4L10.59 5.41L16.17 11H4V13H16.17L10.59 18.59L12 20L20 12L12 4Z"/></svg>
 `, G = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]), T4 = S.replace("<svg", '<svg class="ds-btn__icon" aria-hidden="true"');
@@ -2145,10 +2149,10 @@ function P9({
   drawn: i = !0,
   label: L = ""
 } = {}) {
-  const r = `ds-dialog-${++P4}`, l = n || s ? `<div class="ds-dialog__actions">${n ? E({ label: n, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'data-dialog="cancel" class="ds-btn') : ""}${s ? Y({ label: s, size: "lg" }).replace('class="ds-marker', 'data-dialog="confirm" class="ds-marker') : ""}</div>` : "";
+  const r = `ds-dialog-${++P4}`, l = n || s ? `<div class="ds-dialog__actions">${n ? j({ label: n, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'data-dialog="cancel" class="ds-btn') : ""}${s ? Y({ label: s, size: "lg" }).replace('class="ds-marker', 'data-dialog="confirm" class="ds-marker') : ""}</div>` : "";
   return `<div class="ds-dialog${(t ? " ds-dialog--closable" : "") + (e ? " ds-dialog--has-desc" : "") + (l ? " ds-dialog--has-actions" : "")}" role="dialog" aria-modal="true" aria-labelledby="${r}-title"${e ? ` aria-describedby="${r}-desc"` : ""}${L ? ` aria-label="${G(L)}"` : ""}>
 <div class="ds-dialog__body ds-pattern ds-pattern--bright ds-wiggle-border"><div class="ds-dialog__inner">
-<div class="ds-dialog__header"><div class="ds-dialog__title-row"><div class="ds-dialog__title" role="heading" aria-level="2" id="${r}-title">${B({ drawn: i, color: "primary" })}<span class="ds-dialog__title-text">${G(C)}</span></div>${t ? E({ label: "關閉", color: "secondary", variant: "icon-outlined", size: "xs", icon: T4 }).replace('class="ds-btn', 'data-dialog="close" class="ds-dialog__close ds-btn') : ""}</div>${e ? `<div class="ds-dialog__desc-wrap"><p class="ds-dialog__desc" id="${r}-desc">${G(e)}</p></div>` : ""}</div>
+<div class="ds-dialog__header"><div class="ds-dialog__title-row"><div class="ds-dialog__title" role="heading" aria-level="2" id="${r}-title">${B({ drawn: i, color: "primary" })}<span class="ds-dialog__title-text">${G(C)}</span></div>${t ? j({ label: "關閉", color: "secondary", variant: "icon-outlined", size: "xs", icon: T4 }).replace('class="ds-btn', 'data-dialog="close" class="ds-dialog__close ds-btn') : ""}</div>${e ? `<div class="ds-dialog__desc-wrap"><p class="ds-dialog__desc" id="${r}-desc">${G(e)}</p></div>` : ""}</div>
 <div class="ds-dialog__scroll">${o ? `<div class="ds-dialog__content">${o}</div>` : ""}</div>
 ${l}
 </div></div></div>`;
@@ -2267,7 +2271,7 @@ function Y4() {
   })(M1)), M1;
 }
 var X4 = /* @__PURE__ */ Y4();
-const U9 = X.replace("<svg ", '<svg class="ds-btn__icon" aria-hidden="true" ').replace(/fill="#[0-9A-Fa-f]{3,6}"/g, 'fill="currentColor"'), G9 = H(W4.faPen, "ds-btn__icon"), W9 = H(X4.faGripLines, "ds-btn__icon");
+const U9 = X.replace("<svg ", '<svg class="ds-btn__icon" aria-hidden="true" ').replace(/fill="#[0-9A-Fa-f]{3,6}"/g, 'fill="currentColor"'), G9 = E(W4.faPen, "ds-btn__icon"), W9 = E(X4.faGripLines, "ds-btn__icon");
 export {
   X1 as ADD,
   O3 as BOTTOM_NAV_ITEMS,
@@ -2283,7 +2287,7 @@ export {
   w1 as avatarHTML,
   K4 as bottomNavHTML,
   j9 as bottomSheetHTML,
-  E as buttonHTML,
+  j as buttonHTML,
   T9 as categoryBadgeHTML,
   w9 as centerDateList,
   R9 as closeDialog,
