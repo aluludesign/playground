@@ -7988,7 +7988,8 @@
       /* 11-29 Lulu:加行程、加交通、記一筆都改成只有 icon 的按鈕(Icon Filled primary sm),icon＝Figma icon/plus */
       let addBtn = DS.buttonHTML({ label: addOrig.textContent.trim(), color: "primary", variant: "icon", size: "sm", icon: DS.ICON_PLUS }).replace("<button ", '<button data-m-add="' + addOrig.id + '" ');
       /* 行程頁:＋ 旁邊再一顆筆＝編輯行程(改天、刪、拖順序) */
-      if (state.tab === "plan") addBtn += DS.buttonHTML({ label: "編輯行程", color: "primary", variant: "icon", size: "sm", icon: DS.ICON_PEN }).replace("<button ", '<button data-m-plan-edit ');
+      /* 12-01 Lulu:行程頁的 ＋ 先藏起來(新增行程改從編輯行程裡的 ＋ 挑願望),只留筆 */
+      if (state.tab === "plan") addBtn = DS.buttonHTML({ label: "編輯行程", color: "primary", variant: "icon", size: "sm", icon: DS.ICON_PEN }).replace("<button ", '<button data-m-plan-edit ');
       /* 行程頁(Lulu 11-27 第二次):綠臉留著,右邊再加一顆;交通、費用照第一次說的,綠臉換成那一顆 */
       headHTML = headHTML.replace(/<button type="button" class="ds-trip-header__people"[\s\S]*?<\/button>/,
         m => state.tab === "plan" ? '<div class="m-head-acts">' + m + addBtn + "</div>" : addBtn);
