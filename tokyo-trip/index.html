@@ -8648,7 +8648,8 @@
   const NAV_TAB = { plan: "plan", wish: "wish", transport: "fly", spend: "cost", me: "" };
   /* 底部導覽:團主、副團主最右邊多一顆 AI(12-01 Lulu 從正中間移過去)(Lulu 11-27;一般團員沒有 AI)。跟其他格一樣是藍圓,icon 用 bulb(Figma 161699:8188);
      按它打開 AI 對話框,不換頁、也不變成「現在這頁」。團結束了 AI 全關,這顆也不出現 */
-  const mNavAI = () => bellBoss() && !el("ai-btn").hidden;
+  /* 12-01 Lulu:AI 只用在加交通、記花費 —— 移進那兩個對話框的分頁,底部導覽不再放 AI */
+  const mNavAI = () => false;
   function mPaintNav() {
     const ai = mNavAI();
     if (el("m-nav")._ai === ai && el("m-nav").firstElementChild) return;
@@ -10893,7 +10894,8 @@
   function mDlgSeg(slotId, kind, sel) {
     const box = el(slotId);
     if (!box) return;
-    const on = !!kind && !!DS && document.body.classList.contains("member-ui") && editableFor(kind);
+    /* AI 用不了(團結束了 AI 全關)就不放分頁,只剩手動那張 */
+    const on = !!kind && !!DS && document.body.classList.contains("member-ui") && editableFor(kind) && !el("ai-btn").hidden;
     box.hidden = !on;
     if (!on) { box.className = ""; box.innerHTML = ""; return; }
     const m = AI_MODE[kind];
