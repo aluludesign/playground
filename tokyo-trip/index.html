@@ -7910,7 +7910,7 @@
     const days = el("m-days") && el("m-days").offsetHeight || 144;
     return [Math.min(H - head, 40 + days + 2), Math.round(H * 450 / 844), H - head];
   }
-  const M_PAGE_ADD = { plan: "add-stop-btn", fly: "fly-add", cost: "add-exp-btn" };
+  const M_PAGE_ADD = { plan: "add-stop-btn", fly: "fly-add", cost: "add-exp-btn", split: "add-exp-btn" };   /* 分帳分頁的 ＋ 也是記一筆(12-01 Lulu) */
   const M_PAGE_HEAD = {
     fly: ["交通", "去回程航班和座位"],
     cost: ["花費", "大家的記帳和分帳"],
@@ -7993,7 +7993,8 @@
       if (state.tab === "plan") addBtn = DS.buttonHTML({ label: "編輯行程", color: "primary", variant: "icon", size: "sm", icon: DS.ICON_PEN }).replace("<button ", '<button data-m-plan-edit ');
       /* 行程頁(Lulu 11-27 第二次):綠臉留著,右邊再加一顆;交通、費用照第一次說的,綠臉換成那一顆 */
       headHTML = headHTML.replace(/<button type="button" class="ds-trip-header__people"[\s\S]*?<\/button>/,
-        m => state.tab === "plan" ? '<div class="m-head-acts">' + m + addBtn + "</div>" : addBtn);
+        /* 花費(費用、分帳兩個分頁)也跟行程頁一樣:綠臉＋那一顆並排(12-01 Lulu) */
+        m => state.tab === "plan" || state.tab === "cost" || state.tab === "split" ? '<div class="m-head-acts">' + m + addBtn + "</div>" : addBtn);
     }
     /* 綠臉:團主、副團主按了是「邀請朋友」(Figma 的綠臉就是團主的邀請鈕);一般團員照舊看成員名單 */
     if (bellBoss()) headHTML = headHTML.replace('aria-label="看成員名單"', 'aria-label="邀請朋友"');
