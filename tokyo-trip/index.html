@@ -2214,12 +2214,15 @@
     #m-pe-list{position:relative; list-style:none; margin:0; padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-2xl) calc(var(--ds-sys-spacing-5xl) + env(safe-area-inset-bottom));
       flex:1 1 auto; overflow-y:auto; display:flex; flex-direction:column; gap:var(--ds-sys-spacing-md);}
     #m-pe-list .m-pe-row{display:flex; align-items:center; gap:var(--ds-sys-spacing-xl); padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-xl);
-      border-radius:var(--ds-sys-radius-sm); background:var(--ds-sys-color-surface, #fff); box-shadow:var(--ds-elevation-component-sm);
+      border-radius:var(--ds-comp-dialog-radius, var(--ds-sys-radius-sm)); box-shadow:var(--ds-elevation-component-sm);
       font-family:var(--ds-sys-font-family-label); color:var(--ds-sys-color-text-100); touch-action:pan-y; transition:transform .18s ease;}
     #m-pe-list .m-pe-left{flex:none; display:flex; align-items:center; gap:var(--ds-sys-spacing-md); width:96px;}
     #m-pe-list .m-pe-time{font-size:var(--ds-sys-font-size-label-lg); letter-spacing:.04em; color:var(--ds-sys-color-text-200); font-variant-numeric:tabular-nums;}
     #m-pe-list .m-pe-name{flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--ds-sys-font-size-label-lg); font-weight:600; letter-spacing:.04em;}
     #m-pe-list .m-pe-fixed{opacity:.6;}
+    /* 筆、移動:只有圖示,不要圓框(12-01 Lulu) */
+    #m-pe-list .m-pe-row [data-pe-edit], #m-pe-list .m-pe-row [data-pe-move]{border:0 !important; background:none !important; box-shadow:none !important;}
+    #m-pe-list .m-pe-row [data-pe-edit]::before, #m-pe-list .m-pe-row [data-pe-move]::before{display:none;}
     #m-pe-list .m-pe-move{touch-action:none; cursor:grab;}
     #m-pe-list .m-pe-row.is-lifting .m-pe-move{cursor:grabbing;}
     #m-pe-list .m-pe-row.is-dragging{position:relative; z-index:2; transition:none; box-shadow:var(--ds-elevation-component-md); transform:scale(1.02);}
@@ -8307,7 +8310,8 @@
     const list = dayList(mPeDay);
     el("m-pe-list").innerHTML = list.length ? list.map((x, i) => {
       const ok = mPeMovable(x, mPeDay);
-      return '<li class="m-pe-row' + (ok ? "" : " m-pe-fixed") + '"' + (ok ? ' data-stop="' + esc(x.id) + '"' : "") + ">" +
+      /* 12-01 Lulu:卡片跟對話框一樣 —— 白色格紋底(bright)＋不規則的深色筆畫框 */
+      return '<li class="m-pe-row ds-pattern ds-pattern--bright ds-wiggle-border' + (ok ? "" : " m-pe-fixed") + '"' + (ok ? ' data-stop="' + esc(x.id) + '"' : "") + ">" +
         '<span class="m-pe-left">' + DS.pinBadgeHTML({ number: i + 1, color }) +
         '<span class="m-pe-time">' + esc((x.time || "") + (x.day === OVERNIGHT && mPeDay !== OVERNIGHT ? "+1" : "")) + "</span></span>" +
         '<span class="m-pe-name">' + esc(x.title || "") + "</span>" + (ok ? pen + move : "") + "</li>";
@@ -8315,6 +8319,7 @@
     /* 12-01 Lulu:每一天的行程下面一顆 primary 的「新增行程」→ 從許願挑 */
     el("m-pe-list").insertAdjacentHTML("beforeend", '<li class="m-pe-row m-pe-addrow">' +
       DS.buttonHTML({ label: "新增行程", color: "primary", variant: "icon", size: "md", icon: DS.ICON_PLUS }).replace("<button ", "<button data-pe-add ") + "</li>");
+    DS.wireWiggle(el("m-pe-list"));
   }
   function mWirePlanEdit() {
     const pg = el("m-pe");
