@@ -2283,6 +2283,7 @@
   <form class="signin" id="pe-form">
     <h2 id="pe-title">改這個點</h2>
     <div class="fld"><label class="rm-label" for="pe-day">移到哪一天</label><select class="rm-input" id="pe-day"></select></div>
+    <div class="fld"><label class="rm-label" for="pe-time">幾點</label><input class="rm-input" type="time" id="pe-time" required></div>
     <div id="pe-del-box"></div>
     <div class="ops">
       <button type="submit" class="btn btn-main">存起來</button>
@@ -8416,6 +8417,7 @@
       '<option value="' + OVERNIGHT + '">' + mmdd(OVERNIGHT) + " 凌晨(回程班機落地)</option>";
     el("pe-day").value = s.day;
     el("pe-day").dispatchEvent(new Event("change"));
+    el("pe-time").value = s.time || "";   /* 12-01 Lulu:這裡也要能改幾點 */
     if (!el("pe-del-box").firstElementChild) {
       el("pe-del-box").innerHTML = DS.buttonHTML({ label: "刪除這個點", color: "error", variant: "outlined", size: "sm", leadingIcon: false });
       el("pe-del-box").firstElementChild.addEventListener("click", () => {
@@ -8435,11 +8437,14 @@
     peEditing = null;
     el("pe-overlay").hidden = true;
     if (!s) return;
-    const day = el("pe-day").value;
-    if (day === s.day) return;
-    updateStop(id, { day });
+    const day = el("pe-day").value, time = el("pe-time").value || s.time;
+    if (day === s.day && time === s.time) return;
+    const patch = {};
+    if (day !== s.day) patch.day = day;
+    if (time !== s.time) patch.time = time;
+    updateStop(id, patch);
     mPaintPlanEdit();
-    flash("「" + s.title + "」移到 " + mmdd(day) + " 了");
+    flash("「" + s.title + "」" + (patch.day ? "移到 " + mmdd(day) + " " + time : "改成 " + time) + " 了");
   });
 
   function mGoDay(key, from) {
