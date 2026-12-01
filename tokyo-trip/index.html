@@ -1635,12 +1635,10 @@
     /* 團的設定的 tab 列(2026-10-21):同一個分段按鈕,撐滿一整行、三段一樣寬;不要地圖那顆小圓點 */
     /* 團的設定(新外框,12-01 Lulu「跟費用頁一模一樣,間距也是」):整條貼齊對話框左右兩邊,做法跟花費頁的 #m-seg .m-segband 一樣 ——
        segmented sheet 的底往下多畫一截再裁掉,只露出頁籤那條(上面留 spacing/xl 給陰影);第一格離左邊 spacing/xl、格距 2xl。
-       sheet 的底和選中那格換成對話框的底紋(bright),接下去的內容看起來就是同一張 */
+       sheet 的底和選中那格用 bg:"bright"(12-01 Lulu:跟對話框的底一樣白),接下去的內容看起來就是同一張 */
     #st-tabs.m-st-seg{display:block; margin:0 calc(-1 * var(--ds-comp-dialog-padding)) calc(var(--ds-sys-spacing-4xl) - var(--ds-comp-dialog-gap)); height:calc(var(--ds-sys-spacing-xl) + 38px);
       padding-top:var(--ds-sys-spacing-xl); overflow:hidden; box-sizing:border-box; flex:none;}
     #st-tabs.m-st-seg .ds-segmented-sheet__body{height:80px; flex:none;}
-    #st-tabs.m-st-seg .ds-pattern--surface{--pattern-bg:var(--ds-sys-pattern-bright-bg); --pattern-line:var(--ds-sys-pattern-bright-line);
-      --pattern-size:var(--ds-sys-pattern-bright-size);}
     #st-tabs.m-st-seg[hidden]{display:none;}
     .laygroup.st-tabs{display:flex; width:100%; overflow:hidden; margin-bottom:8px;}   /* 下面第一格的浮動標題會凸到框上,多留一點 */
     .st-tabs .st-tab.rm-chip{flex:1; justify-content:center; border:0; border-radius:0;}
@@ -12298,7 +12296,7 @@
     }
     box._seg = true;
     box.className = "m-st-seg";
-    box.innerHTML = DS.segmentedSheetHTML({ items: [{ key: "gen", label: "一般" }, { key: "money", label: "錢" }, { key: "dep", label: "副團主" }], selected: "gen", label: "團的設定分頁" });
+    box.innerHTML = DS.segmentedSheetHTML({ items: [{ key: "gen", label: "一般" }, { key: "money", label: "錢" }, { key: "dep", label: "副團主" }], selected: "gen", label: "團的設定分頁", bg: "bright" });
     DS.wireSegmented(box);
   }
   el("st-tabs").addEventListener("click", ev => {
