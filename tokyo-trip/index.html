@@ -2194,9 +2194,9 @@
     #m-pe-days{flex:none; margin-top:var(--ds-sys-spacing-4xl);}   /* 12-01 Lulu:離頂列 24 */
     #m-pe-list .m-pe-row.m-pe-addrow{justify-content:center; padding:var(--ds-sys-spacing-md) 0; background:none; box-shadow:none;}
     /* ===== 從許願挑點加進行程(12-01 Lulu)=====
-       編輯行程的 ＋ → 整個許願頁從右下往上滑進來(沒有許願鈕);點卡片＝選/不選,可以選很多個,下面一顆確認 */
-    @keyframes mPickIn{from{transform:translate(100%,100%);} to{transform:none;}}
-    @keyframes mPickOut{from{transform:none;} to{transform:translate(100%,100%);}}
+       編輯行程的 ＋ → 整個許願頁由下往上推進來(沒有許願鈕);點卡片＝選/不選,可以選很多個,下面一顆確認 */
+    @keyframes mPickIn{from{transform:translateY(100%);} to{transform:none;}}   /* 由下往上推進來(12-01 Lulu) */
+    @keyframes mPickOut{from{transform:none;} to{transform:translateY(100%);}}
     body.m-pick-in #map-sheet, body.m-pick-in #m-shell, body.m-pick-out #map-sheet, body.m-pick-out #m-shell{z-index:55 !important;}
     body.m-pick-in #map-sheet, body.m-pick-in #m-shell{animation:mPickIn .42s cubic-bezier(.2,.9,.3,1) both;}
     body.m-pick-out #map-sheet, body.m-pick-out #m-shell{animation:mPickOut .36s cubic-bezier(.5,0,.75,0) both;}
