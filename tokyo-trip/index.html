@@ -2200,9 +2200,10 @@
     body.m-pick-in #map-sheet, body.m-pick-in #m-shell, body.m-pick-out #map-sheet, body.m-pick-out #m-shell{z-index:55 !important;}
     body.m-pick-in #map-sheet, body.m-pick-in #m-shell{animation:mPickIn .42s cubic-bezier(.2,.9,.3,1) both;}
     body.m-pick-out #map-sheet, body.m-pick-out #m-shell{animation:mPickOut .36s cubic-bezier(.5,0,.75,0) both;}
-    body.m-pick #m-iris, body.m-pick #m-nav, body.m-pick #m-cal{display:none !important;}
+    /* 只拿掉許願鈕和底部導覽;日曆鈕(看全部已排的行程)照舊在(12-01 Lulu) */
+    body.m-pick #m-iris, body.m-pick #m-nav{display:none !important;}
     #m-pick[hidden]{display:none;}
-    #m-pick .m-pick-x{position:absolute; top:calc(var(--ds-sys-spacing-2xl) + env(safe-area-inset-top,0px)); right:var(--ds-sys-spacing-2xl); z-index:7;}
+    #m-pick .m-pick-x{position:absolute; top:calc(var(--ds-sys-spacing-2xl) + env(safe-area-inset-top,0px)); left:var(--ds-sys-spacing-2xl); z-index:7;}
     #m-pick .m-pick-bar{position:absolute; left:0; right:0; bottom:0; z-index:7; display:flex; justify-content:center;
       padding:var(--ds-sys-spacing-2xl) var(--ds-sys-spacing-4xl) max(var(--ds-sys-spacing-2xl), env(safe-area-inset-bottom,0px));}
     #m-pick .m-pick-bar .ds-btn{flex:1 1 auto; max-width:358px;}
