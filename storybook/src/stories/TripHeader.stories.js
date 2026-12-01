@@ -9,6 +9,7 @@ el.innerHTML = tripHeaderHTML({
   ended: false,             // 結束了 → 團名前面加「回味中 - 」
   switchable: true,         // 有別團可以切 → 團名旁邊有 ▼、可以點
   peopleLabel: "看成員名單", // 右邊人頭鈕；空字串就不放
+  peopleIcon: "invite", // "invite"＝綠臉加號（團主邀請朋友）、"members"＝藍臉（一般團員看成員名單）
 });
 wireTripHeader(el);
 el.addEventListener("ds-header-title", () => { /* 打開團名選單 */ });
@@ -31,6 +32,7 @@ export const 全部 = {
 <tr><td class="nm">一般</td><td>${frame(tripHeaderHTML())}</td></tr>
 <tr><td class="nm">已結束</td><td>${frame(tripHeaderHTML({ ended: true }))}</td></tr>
 <tr><td class="nm">選單打開</td><td>${frame(tripHeaderHTML({ expanded: true }))}</td></tr>
+<tr><td class="nm">一般團員（看成員名單）</td><td>${frame(tripHeaderHTML({ peopleIcon: "members" }))}</td></tr>
 <tr><td class="nm">只有一團</td><td>${frame(tripHeaderHTML({ switchable: false }))}</td></tr>
 <tr><td class="nm">團名很長</td><td>${frame(tripHeaderHTML({ title: "北海道 8 日孝親之旅＋函館夜景＋小樽運河慢慢走" }))}</td></tr>
 </tbody></table></section>

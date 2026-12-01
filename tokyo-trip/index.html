@@ -7975,12 +7975,14 @@
     /* 交通、花費、我:團名那格換成頁名、副標換成一句說明(10 字內),不能切團(Lulu 11-23) */
     const page = mMe ? M_PAGE_HEAD.me : M_PAGE_HEAD[state.tab];
     let headHTML = page
-      ? DS.tripHeaderHTML({ title: mMe && myMember ? nameOf(myMember.id) : page[0], meta: [page[1]], ended: false, expanded: false, switchable: false, peopleLabel: "看成員名單",
+      ? DS.tripHeaderHTML({ title: mMe && myMember ? nameOf(myMember.id) : page[0], meta: [page[1]], ended: false, expanded: false, switchable: false, peopleLabel: "看成員名單", peopleIcon: bellBoss() ? "invite" : "members",
           /* 「我」:頁名換成自己的大頭貼＋名字,所以頁面裡原本的「我／名字」那段拿掉(Lulu 11-26) */
           avatar: mMe && myMember ? mFace(myMember.id) : null })
       : DS.tripHeaderHTML({
       title: trip.name, meta: mMeta(), ended: tripEnded(), expanded: menuOpen,
       switchable: mTrips === null || mTrips.length > 1, peopleLabel: "看成員名單",
+      /* 12-01 Lulu:一般團員右上那顆換成 icon/peoploe(藍臉,看成員名單);團主、副團主照舊綠臉加號(邀請朋友) */
+      peopleIcon: bellBoss() ? "invite" : "members",
     });
     /* 右上角:這一頁有「加一筆」(行程、交通、費用)而且你能加 → 換成那顆(Button primary sm),取代綠臉(Lulu 11-27);
        按它＝按原本那顆(權限、要打開哪張表都照舊)。沒有的頁(我、分帳、不能加的人)照舊是綠臉 */
