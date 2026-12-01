@@ -2191,7 +2191,25 @@
     #m-pe .m-pe-head{flex:none; position:relative; z-index:1;}
     #m-pe .m-pe-head .ds-trip-header{padding-top:calc(var(--ds-sys-spacing-lg) + env(safe-area-inset-top,0px));}
     #m-pe .m-pe-head .ds-dialog__close{flex:none;}
-    #m-pe-days{flex:none; margin-top:var(--ds-sys-spacing-xl);}
+    #m-pe-days{flex:none; margin-top:var(--ds-sys-spacing-4xl);}   /* 12-01 Lulu:離頂列 24 */
+    #m-pe-list .m-pe-row.m-pe-addrow{justify-content:center; padding:var(--ds-sys-spacing-md) 0; background:none; box-shadow:none;}
+    /* ===== 從許願挑點加進行程(12-01 Lulu)=====
+       編輯行程的 ＋ → 整個許願頁從右下往上滑進來(沒有許願鈕);點卡片＝選/不選,可以選很多個,下面一顆確認 */
+    @keyframes mPickIn{from{transform:translate(100%,100%);} to{transform:none;}}
+    @keyframes mPickOut{from{transform:none;} to{transform:translate(100%,100%);}}
+    body.m-pick-in #map-sheet, body.m-pick-in #m-shell, body.m-pick-out #map-sheet, body.m-pick-out #m-shell{z-index:55 !important;}
+    body.m-pick-in #map-sheet, body.m-pick-in #m-shell{animation:mPickIn .42s cubic-bezier(.2,.9,.3,1) both;}
+    body.m-pick-out #map-sheet, body.m-pick-out #m-shell{animation:mPickOut .36s cubic-bezier(.5,0,.75,0) both;}
+    body.m-pick #m-iris, body.m-pick #m-nav, body.m-pick #m-cal{display:none !important;}
+    #m-pick[hidden]{display:none;}
+    #m-pick .m-pick-x{position:absolute; top:calc(var(--ds-sys-spacing-2xl) + env(safe-area-inset-top,0px)); right:var(--ds-sys-spacing-2xl); z-index:7;}
+    #m-pick .m-pick-bar{position:absolute; left:0; right:0; bottom:0; z-index:7; display:flex; justify-content:center;
+      padding:var(--ds-sys-spacing-2xl) var(--ds-sys-spacing-4xl) max(var(--ds-sys-spacing-2xl), env(safe-area-inset-bottom,0px));}
+    #m-pick .m-pick-bar .ds-btn{flex:1 1 auto; max-width:358px;}
+    body.m-pick #m-wall .ds-wcard{transition:outline-color .15s ease;}
+    body.m-pick #m-wall .ds-wcard.m-picked{outline:var(--ds-sys-border-lg, 3px) solid var(--ds-sys-color-primary); outline-offset:2px;}
+    #m-wall .m-pick-check{position:absolute; top:var(--ds-sys-spacing-md); right:var(--ds-sys-spacing-md); z-index:2; display:grid; place-items:center;
+      width:24px; height:24px; border-radius:50%; background:var(--ds-sys-color-primary); color:#fff; font:700 14px/1 var(--ds-sys-font-family-label); pointer-events:none;}
     #m-pe-list{position:relative; list-style:none; margin:0; padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-2xl) calc(var(--ds-sys-spacing-5xl) + env(safe-area-inset-bottom));
       flex:1 1 auto; overflow-y:auto; display:flex; flex-direction:column; gap:var(--ds-sys-spacing-md);}
     #m-pe-list .m-pe-row{display:flex; align-items:center; gap:var(--ds-sys-spacing-xl); padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-xl);
@@ -2240,6 +2258,7 @@
   <div id="m-ended" hidden></div>
   <div id="m-cal"></div>
   <div id="m-seg" hidden></div>
+  <div id="m-pick" hidden></div>
   <div id="m-sheet-box"></div>
   <div id="m-iris" hidden></div>
   <div id="m-wish-box" hidden></div>
@@ -8156,6 +8175,84 @@
     if (now) pg.hidden = true; else mBaShut = setTimeout(() => { pg.hidden = true; }, 340);
     if (myMember && myMember.seenAt) { bellSince = myMember.seenAt; newcomersSeen = false; paintBell(); }
   }
+  /* ---- 從許願挑點加進行程(12-01 Lulu) ---- */
+  let mPick = null;
+  function mPickOpen() {
+    if (!mayEdit("plan") || mPick) return;
+    mPick = { day: mPeDay, sel: [] };
+    switchTab("wish");
+    el("m-pick").hidden = false;
+    mPickBar();
+    mPickPaint();
+    document.body.classList.add("m-pick", "m-pick-in");
+    /* 滑完才把編輯行程藏起來(滑的時候它墊在底下) */
+    setTimeout(() => {
+      document.body.classList.remove("m-pick-in");
+      const pg = el("m-pe"); pg.classList.remove("is-open"); pg.hidden = true;
+      if (mWishSheet) mWishSheet.refresh();
+    }, 440);
+  }
+  function mPickLeave() {
+    if (!mPick) return;
+    const day = mPick.day;
+    mPick = null;
+    mPeDay = day;
+    const pg = el("m-pe"); pg.hidden = false; pg.classList.add("is-open");
+    mPaintPlanEdit();
+    document.body.classList.add("m-pick-out");
+    setTimeout(() => {
+      document.body.classList.remove("m-pick", "m-pick-out");
+      el("m-pick").hidden = true;
+      mPickPaint();
+      switchTab("plan");
+    }, 380);
+  }
+  function mPickToggle(id) {
+    if (!mPick) return;
+    const i = mPick.sel.indexOf(id);
+    if (i > -1) mPick.sel.splice(i, 1); else mPick.sel.push(id);
+    mPickPaint(); mPickBar();
+  }
+  function mPickPaint() {
+    const wall = el("m-wall");
+    if (!wall) return;
+    wall.querySelectorAll(".ds-wcard[data-key]").forEach(c => {
+      const on = !!mPick && mPick.sel.includes(c.dataset.key);
+      c.classList.toggle("m-picked", on);
+      const ck = c.querySelector(".m-pick-check");
+      if (on && !ck) c.insertAdjacentHTML("beforeend", '<span class="m-pick-check" aria-hidden="true">✓</span>');
+      if (!on && ck) ck.remove();
+      c.setAttribute("aria-pressed", String(on));
+    });
+  }
+  function mPickBar() {
+    if (!mPick) return;
+    const n = mPick.sel.length, md = mmdd(mPick.day);
+    const ok = DS.buttonHTML({ label: n ? "加進 " + md + " 的行程（" + n + "）" : "點願望選要加進 " + md + " 的",
+      color: "primary", variant: "filled", size: "lg", leadingIcon: false }).replace("<button ", "<button data-pick-ok " + (n ? "" : "disabled "));
+    const x = DS.scrimButtonHTML({ icon: "cross", size: "md", color: "scrim", label: "不加了,回到編輯行程" });
+    el("m-pick").innerHTML = '<div class="m-pick-x" data-pick-x>' + x + '</div><div class="m-pick-bar">' + ok + "</div>";
+    if (!el("m-pick")._wired) {
+      el("m-pick")._wired = true;
+      el("m-pick").addEventListener("click", e => {
+        if (e.target.closest("[data-pick-x]")) mPickLeave();
+        else if (e.target.closest("[data-pick-ok]")) mPickConfirm();
+      });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && mPick && el("confirm-overlay").hidden) mPickLeave(); });
+    }
+  }
+  /* 確認:照許願牆上的順序排進那一天,接在那天最後一個點後面,每個隔 30 分(之後可以在編輯行程拖順序) */
+  async function mPickConfirm() {
+    if (!mPick || !mPick.sel.length) return;
+    const day = mPick.day, sel = mPick.sel.slice();
+    const ids = wishOrder().map(w => w.id).filter(id => sel.includes(id));
+    const last = stopsOn(day).map(x => x.time).filter(Boolean).sort().pop();
+    let t = last ? toMin(last) + 30 : 12 * 60;
+    mPickLeave();
+    for (const id of ids) { await promoteWish(id, day, toHHMM(Math.min(1439, t))); t += 30; }
+    mPaintPlanEdit();
+    flash(ids.length + " 個願望加進 " + mmdd(day) + " 了");
+  }
   let mPeDay = null, mPeDrag = null, mPeShut = 0;
   const mPeMovable = (x, day) => state.stops.includes(x) && x.day === day;
   function mOpenPlanEdit() {
@@ -8209,6 +8306,9 @@
         '<span class="m-pe-time">' + esc((x.time || "") + (x.day === OVERNIGHT && mPeDay !== OVERNIGHT ? "+1" : "")) + "</span></span>" +
         '<span class="m-pe-name">' + esc(x.title || "") + "</span>" + (ok ? pen + move : "") + "</li>";
     }).join("") : '<li class="m-pe-row m-pe-empty">這天還沒有行程。</li>';
+    /* 12-01 Lulu:每一天的行程下面一顆 primary 的「新增行程」→ 從許願挑 */
+    el("m-pe-list").insertAdjacentHTML("beforeend", '<li class="m-pe-row m-pe-addrow">' +
+      DS.buttonHTML({ label: "新增行程", color: "primary", variant: "icon", size: "md", icon: DS.ICON_PLUS }).replace("<button ", "<button data-pe-add ") + "</li>");
   }
   function mWirePlanEdit() {
     const pg = el("m-pe");
@@ -8231,6 +8331,7 @@
     });
     const list = el("m-pe-list");
     list.addEventListener("click", e => {
+      if (e.target.closest("[data-pe-add]")) { mPickOpen(); return; }
       const b = e.target.closest("[data-pe-edit]");
       if (b) mOpenStopEdit(b.closest("[data-stop]").dataset.stop);
     });
@@ -9105,6 +9206,7 @@
     const sc2 = el("m-wall").querySelector(".ds-wboard");
     if (sc2) { sc2.scrollLeft = sl; sc2.scrollTop = st; }
     DS.wireWishCards(el("m-wall"));
+    mPickPaint();
     mWishRefit();
   }
   function mAfterWishes() {
@@ -9119,6 +9221,7 @@
   }
   /* 許願卡細節(Figma 162172:19819):跟當日細節同一張景點卡,點許願牆的卡片或地圖上的願望點進來;往下滑是下一個願望 */
   function mOpenWish(id) {
+    if (mPick) { mPickToggle(id); return; }
     const list = wishOrder(), i = list.findIndex(w => w.id === id);
     if (i < 0) return;
     const w = list[i];
