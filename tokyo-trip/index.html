@@ -2175,13 +2175,15 @@
     #m-ba-list li small, #m-ba-list .empty{color:var(--ds-sys-color-text-200);}
     #m-ba-list li.new span::before{background:var(--ds-sys-color-primary);}
     #m-me-ops .m-me-bell [data-bell-all]{align-self:flex-start;}
-    #m-pe{position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:var(--ds-comp-dialog-container);
+    /* 12-01 Lulu:底＝行程頁那種格子底(.ds-pattern surface);標題＝交通頁的頂列(頁名＋一句說明),右上是 ✕。
+       .ds-pattern 沒有 @layer 會把 position 改成 relative,要 !important */
+    #m-pe{position:fixed !important; inset:0; z-index:50; display:flex; flex-direction:column;
       transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.9,.3,1); overflow:hidden;}
     #m-pe.is-open{transform:none;}
-    #m-pe .m-pe-head{display:flex; align-items:center; justify-content:space-between; gap:var(--ds-sys-spacing-md);
-      padding:calc(var(--ds-sys-spacing-xl) + env(safe-area-inset-top)) var(--ds-sys-spacing-4xl) var(--ds-sys-spacing-md);}
-    #m-pe .m-pe-title{margin:0; font-family:var(--ds-sys-font-family-headline); font-weight:900; font-size:var(--ds-sys-font-size-headline-xs); line-height:28px; letter-spacing:.05em; color:var(--ds-sys-color-text-100);}
-    #m-pe-days{flex:none;}
+    #m-pe .m-pe-head{flex:none; position:relative; z-index:1;}
+    #m-pe .m-pe-head .ds-trip-header{padding-top:calc(var(--ds-sys-spacing-lg) + env(safe-area-inset-top,0px));}
+    #m-pe .m-pe-head .ds-dialog__close{flex:none;}
+    #m-pe-days{flex:none; margin-top:var(--ds-sys-spacing-xl);}
     #m-pe-list{position:relative; list-style:none; margin:0; padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-2xl) calc(var(--ds-sys-spacing-5xl) + env(safe-area-inset-bottom));
       flex:1 1 auto; overflow-y:auto; display:flex; flex-direction:column; gap:var(--ds-sys-spacing-md);}
     #m-pe-list .m-pe-row{display:flex; align-items:center; gap:var(--ds-sys-spacing-xl); padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-xl);
@@ -2245,7 +2247,7 @@
   <div id="m-ba-list" class="bell-pop"></div>
 </section>
 <!-- 編輯行程(11-29 Lulu):整頁、由下往上進來;日子切換＋這天的點(左:編號＋時間、右:地點名＋筆＋移動) -->
-<section id="m-pe" class="ds-app" aria-label="編輯行程" hidden>
+<section id="m-pe" class="ds-app ds-pattern" aria-label="編輯行程" hidden>
   <div class="m-pe-head"><h2 class="m-pe-title">編輯行程</h2><span id="m-pe-close"></span></div>
   <div id="m-pe-days"></div>
   <ol id="m-pe-list"></ol>
@@ -8152,6 +8154,7 @@
     if (!pg._wired) mWirePlanEdit();
     clearTimeout(mPeShut);
     pg.hidden = false;
+    DS.wireTripHeader(pg.querySelector(".m-pe-head"));   /* 團名底下那條抖動線要看得到才畫得出來 */
     mPaintPlanEdit();
     pg.offsetHeight;   /* 先排一次版,下一格才滑得起來 */
     requestAnimationFrame(() => pg.classList.add("is-open"));
@@ -8205,7 +8208,10 @@
     const x = tmp.querySelector(".ds-dialog__close");
     x.removeAttribute("data-dialog");
     x.setAttribute("aria-label", "關閉編輯行程");
-    el("m-pe-close").replaceWith(x);
+    /* 標題跟交通頁同一個頂列:頁名＋一句說明;綠臉那格換成 ✕ */
+    const head = pg.querySelector(".m-pe-head");
+    head.innerHTML = DS.tripHeaderHTML({ title: "編輯行程", meta: ["改天、刪除、換順序"], ended: false, switchable: false, peopleLabel: "" });
+    head.querySelector(".ds-trip-header__row").appendChild(x);
     x.addEventListener("click", mClosePlanEdit);
     el("m-pe-days").addEventListener("ds-date-select", e => { mPeDay = e.detail.key; mPaintPlanEdit(); });
     document.addEventListener("keydown", e => {
