@@ -1671,6 +1671,10 @@
     body.member-ui[data-view="plan"] #panel-plan,
     body.member-ui[data-view="wish"] #panel-plan{display:none !important;}
     #m-shell{position:fixed; inset:0; z-index:25; pointer-events:none;}
+    /* 開團、換團載入中(12-01 Lulu 錄影「載入團的時候還會看到舊的版型」):還不知道要用哪個版型之前,舊版面先藏起來,只鋪格子底。
+       新外框畫好、或確定要給入口卡／舊版面時才拿掉 m-boot(bootDone);最晚 8 秒一定拿掉,免得卡成一片空白 */
+    body.m-boot .wrap, body.m-boot #map-sheet{visibility:hidden !important;}
+    body.m-boot #m-bg{display:block;}
     /* 交通、花費、我是整頁捲動:iPhone 捲到底再往上推會整頁回彈,固定的頂列和底部導覽會被一起拉上去、下面露出一條白(Lulu 12-01 錄影)。
        新外框裡整頁不回彈;裡面自己會捲的區塊照舊 */
     html:has(body.member-ui), body.member-ui{overscroll-behavior:none;}
@@ -2233,7 +2237,7 @@
     #pe-del-box{display:flex; justify-content:center;}
   </style>
 </head>
-<body>
+<body class="m-boot">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- Font Awesome Free 6.7.2 solid · CC BY 4.0 · https://fontawesome.com/license/free -->
@@ -7951,8 +7955,12 @@
     });
     mHeadRO.observe(el("m-head"));
   }
+  function bootDone() { document.body.classList.remove("m-boot"); }
+  setTimeout(bootDone, 8000);
   function renderMemberShell() {
     const on = memberUI();
+    /* 團已經拿到了、卻不是新外框(離線副本沒有「我」之類):舊版面就是答案,不用再藏 */
+    if (!on && trip) bootDone();
     if (!el("m-pe").hidden) mPaintPlanEdit();
     document.body.classList.toggle("member-ui", on);
     /* 地圖上的點要吃得到 Storybook 的顏色變數(它們掛在 .ds-app 底下) */
@@ -7971,6 +7979,7 @@
     }
     if (!DS) { loadDS(); return; }
     shell.hidden = false;
+    bootDone();   /* 同一格裡畫完新外框,中間不會先露出舊的 */
     /* 交通卡片可能在元件載入前就畫好了:這裡補上 menu 的外框 */
     if (el("board-wrap") && !el("board-wrap").classList.contains("ds-app")) mDressLegs(el("board-wrap"));
     if (!el("panel-cost").classList.contains("ds-app")) renderCost();
@@ -12036,12 +12045,13 @@
 
   async function openHome(kind, opt) {
     const o = opt || {};
+    bootDone();
     el("home-overlay").hidden = false;
     const c = card();
     /* 直接打開首頁、還沒登入:介紹頁。按鈕登入完回到 /?start=create,直接打開開團表單。 */
     if (kind === "signin" && !TRIP && !IN_APP) {
       el("home-overlay").hidden = true;
-      el("landing").hidden = false;
+      el("landing").hidden = false; bootDone();
       return;
     }
     el("landing").hidden = true;
