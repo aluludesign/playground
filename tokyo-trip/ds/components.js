@@ -2160,21 +2160,22 @@ function P9({ title: C = "淺草寺", icon: e = !1, content: t = "" } = {}) {
   return `<div class="ds-dialog-section">${P4({ text: C, icon: e })}${t}</div>`;
 }
 function O4(C = document) {
-  C.querySelectorAll(".ds-dialog").forEach((e) => {
-    if (e.dataset.wired) return;
-    e.dataset.wired = "1", e.addEventListener("click", (s) => {
-      const o = s.target.closest("[data-dialog]");
-      if (!o || !e.contains(o)) return;
-      const i = o.dataset.dialog;
-      i === "confirm" ? e.dispatchEvent(new CustomEvent("ds-dialog-confirm", { bubbles: !0 })) : e.dispatchEvent(new CustomEvent("ds-dialog-close", { bubbles: !0, detail: { reason: i } }));
+  var e;
+  [...(e = C.matches) != null && e.call(C, ".ds-dialog") ? [C] : [], ...C.querySelectorAll(".ds-dialog")].forEach((t) => {
+    if (t.dataset.wired) return;
+    t.dataset.wired = "1", t.addEventListener("click", (o) => {
+      const i = o.target.closest("[data-dialog]");
+      if (!i || !t.contains(i)) return;
+      const L = i.dataset.dialog;
+      L === "confirm" ? t.dispatchEvent(new CustomEvent("ds-dialog-confirm", { bubbles: !0 })) : t.dispatchEvent(new CustomEvent("ds-dialog-close", { bubbles: !0, detail: { reason: L } }));
     });
-    const t = e.querySelector(".ds-dialog__scroll"), n = e.querySelector(".ds-dialog__desc-wrap");
-    if (t && n) {
-      const s = () => {
-        const o = n.firstElementChild.offsetHeight, i = Math.min(t.scrollTop, o);
-        n.style.height = o - i + "px", n.style.setProperty("--dialog-desc-collapse", (i / o).toFixed(3));
+    const n = t.querySelector(".ds-dialog__scroll"), s = t.querySelector(".ds-dialog__desc-wrap");
+    if (n && s) {
+      const o = () => {
+        const i = s.firstElementChild.offsetHeight, L = Math.min(n.scrollTop, i);
+        s.style.height = i - L + "px", s.style.setProperty("--dialog-desc-collapse", (L / i).toFixed(3));
       };
-      t.addEventListener("scroll", s, { passive: !0 }), new ResizeObserver(s).observe(n.firstElementChild);
+      n.addEventListener("scroll", o, { passive: !0 }), new ResizeObserver(o).observe(s.firstElementChild);
     }
   }), m(C);
 }
@@ -2216,15 +2217,16 @@ function R9({
   return `<div class="${p.join(" ")}"><div class="ds-field__box">${c}<div class="ds-field__content">${e ? `<label class="ds-field__rest" for="${a}">${x(e)}</label>` : ""}${M}</div>${d}<span class="ds-field__icon ds-field__error-icon">${p1(z4)}</span>${e ? `<span class="ds-field__float" aria-hidden="true">${x(e)}</span>` : ""}<span class="ds-field__outline" aria-hidden="true"></span></div>${s ? `<div class="ds-field__support" id="${a}-sup">${x(s)}</div>` : ""}</div>`;
 }
 function z9(C = document) {
-  C.querySelectorAll(".ds-field").forEach((e) => {
-    var s;
-    if (e.dataset.wired) return;
-    e.dataset.wired = "1";
-    const t = e.querySelector(".ds-field__input"), n = () => e.classList.toggle("is-filled", !!t.value);
-    e.querySelector(".ds-field__box").addEventListener("click", (o) => {
-      o.target.closest("button") || o.target === t || t.disabled || t.focus();
-    }), t.addEventListener("focus", () => e.classList.add("is-focused")), t.addEventListener("blur", () => e.classList.remove("is-focused")), t.addEventListener("input", n), (s = e.querySelector(".ds-field__clear")) == null || s.addEventListener("click", () => {
-      t.value = "", n(), t.focus(), e.dispatchEvent(new CustomEvent("ds-field-clear", { bubbles: !0 }));
+  var e;
+  [...(e = C.matches) != null && e.call(C, ".ds-field") ? [C] : [], ...C.querySelectorAll(".ds-field")].forEach((t) => {
+    var o;
+    if (t.dataset.wired) return;
+    t.dataset.wired = "1";
+    const n = t.querySelector(".ds-field__input"), s = () => t.classList.toggle("is-filled", !!n.value);
+    t.querySelector(".ds-field__box").addEventListener("click", (i) => {
+      i.target.closest("button") || i.target === n || n.disabled || n.focus();
+    }), n.addEventListener("focus", () => t.classList.add("is-focused")), n.addEventListener("blur", () => t.classList.remove("is-focused")), n.addEventListener("input", s), (o = t.querySelector(".ds-field__clear")) == null || o.addEventListener("click", () => {
+      n.value = "", s(), n.focus(), t.dispatchEvent(new CustomEvent("ds-field-clear", { bubbles: !0 }));
     });
   });
 }
