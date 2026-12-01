@@ -1633,6 +1633,15 @@
     .laygroup .lay.rm-chip[aria-pressed="true"]{border:0;}
     .laygroup .lay.rm-chip + .lay.rm-chip{border-left:var(--ds-sys-border-xs) solid var(--ds-sys-color-outline-200);}
     /* 團的設定的 tab 列(2026-10-21):同一個分段按鈕,撐滿一整行、三段一樣寬;不要地圖那顆小圓點 */
+    /* 團的設定(新外框,12-01 Lulu「跟費用頁一模一樣,間距也是」):整條貼齊對話框左右兩邊,做法跟花費頁的 #m-seg .m-segband 一樣 ——
+       segmented sheet 的底往下多畫一截再裁掉,只露出頁籤那條(上面留 spacing/xl 給陰影);第一格離左邊 spacing/xl、格距 2xl。
+       sheet 的底和選中那格換成對話框的底紋(bright),接下去的內容看起來就是同一張 */
+    #st-tabs.m-st-seg{display:block; margin:0 calc(-1 * var(--ds-comp-dialog-padding)) calc(var(--ds-sys-spacing-4xl) - var(--ds-comp-dialog-gap)); height:calc(var(--ds-sys-spacing-xl) + 38px);
+      padding-top:var(--ds-sys-spacing-xl); overflow:hidden; box-sizing:border-box; flex:none;}
+    #st-tabs.m-st-seg .ds-segmented-sheet__body{height:80px; flex:none;}
+    #st-tabs.m-st-seg .ds-pattern--surface{--pattern-bg:var(--ds-sys-pattern-bright-bg); --pattern-line:var(--ds-sys-pattern-bright-line);
+      --pattern-size:var(--ds-sys-pattern-bright-size);}
+    #st-tabs.m-st-seg[hidden]{display:none;}
     .laygroup.st-tabs{display:flex; width:100%; overflow:hidden; margin-bottom:8px;}   /* 下面第一格的浮動標題會凸到框上,多留一點 */
     .st-tabs .st-tab.rm-chip{flex:1; justify-content:center; border:0; border-radius:0;}
     .st-tabs .st-tab.rm-chip + .st-tab.rm-chip{border-left:var(--ds-sys-border-xs) solid var(--ds-sys-color-outline-200);}
@@ -12278,6 +12287,20 @@
     document.querySelectorAll("[data-st-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.stTab === k)));
     document.querySelectorAll("[data-st-panel]").forEach(p => { p.hidden = p.dataset.stPanel !== k; });
   }
+  /* 新外框(12-01 Lulu):頁籤換成跟花費頁一模一樣的 segmented(資料夾標籤、間距照設計系統),舊外框照舊 */
+  const ST_TABS_CLASS = el("st-tabs").className;
+  function mSettingsSeg() {
+    const box = el("st-tabs");
+    if (!DS || !document.body.classList.contains("member-ui")) { box.className = ST_TABS_CLASS; if (box._seg) { box._seg = false; box.innerHTML = box._old; } return; }
+    if (!box._seg) {
+      box._old = box._old || box.innerHTML;
+      if (!box._segWired) { box._segWired = true; box.addEventListener("ds-segmented-select", e => settingsTab(e.detail.key)); }
+    }
+    box._seg = true;
+    box.className = "m-st-seg";
+    box.innerHTML = DS.segmentedSheetHTML({ items: [{ key: "gen", label: "一般" }, { key: "money", label: "錢" }, { key: "dep", label: "副團主" }], selected: "gen", label: "團的設定分頁" });
+    DS.wireSegmented(box);
+  }
   el("st-tabs").addEventListener("click", ev => {
     const b = ev.target.closest && ev.target.closest("[data-st-tab]");
     if (b) settingsTab(b.dataset.stTab);
@@ -12289,6 +12312,7 @@
     el("st-tabs").hidden = !owner;
     el("set-trip").hidden = !owner;
     settingsTab("gen");   /* 每次打開都從「一般」開始 */
+    mSettingsSeg();
     el("st-name").value = trip.name || "";
     el("st-country").value = trip.country || "日本";
     el("st-city").value = trip.city || "";
