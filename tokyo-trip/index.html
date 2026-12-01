@@ -1636,10 +1636,10 @@
     /* 團的設定(新外框,12-01 Lulu「跟費用頁一模一樣,間距也是」):整條貼齊對話框左右兩邊,做法跟花費頁的 #m-seg .m-segband 一樣 ——
        segmented sheet 的底往下多畫一截再裁掉,只露出頁籤那條(上面留 spacing/xl 給陰影);第一格離左邊 spacing/xl、格距 2xl。
        sheet 的底和選中那格用 bg:"bright"(12-01 Lulu:跟對話框的底一樣白),接下去的內容看起來就是同一張 */
-    #st-tabs.m-st-seg{display:block; margin:0 calc(-1 * var(--ds-comp-dialog-padding)) calc(var(--ds-sys-spacing-4xl) - var(--ds-comp-dialog-gap)); height:calc(var(--ds-sys-spacing-xl) + 38px);
+    .m-st-seg{display:block; margin:0 calc(-1 * var(--ds-comp-dialog-padding)) calc(var(--ds-sys-spacing-4xl) - var(--ds-comp-dialog-gap)); height:calc(var(--ds-sys-spacing-xl) + 38px);
       padding-top:var(--ds-sys-spacing-xl); overflow:hidden; box-sizing:border-box; flex:none;}
-    #st-tabs.m-st-seg .ds-segmented-sheet__body{height:80px; flex:none;}
-    #st-tabs.m-st-seg[hidden]{display:none;}
+    .m-st-seg .ds-segmented-sheet__body{height:80px; flex:none;}
+    .m-st-seg[hidden]{display:none;}
     .laygroup.st-tabs{display:flex; width:100%; overflow:hidden; margin-bottom:8px;}   /* 下面第一格的浮動標題會凸到框上,多留一點 */
     .st-tabs .st-tab.rm-chip{flex:1; justify-content:center; border:0; border-radius:0;}
     .st-tabs .st-tab.rm-chip + .st-tab.rm-chip{border-left:var(--ds-sys-border-xs) solid var(--ds-sys-color-outline-200);}
@@ -2661,6 +2661,7 @@
   <div class="stack-ghost g1" id="fl-g1" hidden></div>
   <form class="signin wide" id="flight-form">
     <h2 id="fl-title">加一段交通</h2><span class="stack-n" id="fl-stack-n" hidden></span>
+    <div id="fl-seg" hidden></div>
     <p class="note" id="fl-ai" hidden></p>
     <div class="fld"><span class="rm-label">種類</span><div class="who kinds" id="fl-kinds" role="radiogroup" aria-label="種類"></div></div>
     <div class="grid2">
@@ -2694,6 +2695,7 @@
 <div class="overlay" id="exp-edit-overlay" hidden>
   <form class="signin wide" id="exp-edit-form">
     <h2 id="xe-h2">改這一筆</h2>
+    <div id="xe-seg" hidden></div>
     <p class="note" id="xe-ai" hidden></p>
     <div class="grid2">
       <div class="fld"><label class="rm-label" for="xe-date">日期</label><input class="rm-input" type="date" id="xe-date" required></div>
@@ -2773,7 +2775,8 @@
      存的時候走的是原本的 addWish / addStop / 座位那幾條路,權限也還是它們在管。 -->
 <div class="overlay" id="ai-overlay" hidden>
   <form class="signin" id="ai-form">
-    <h2>AI 幫你加</h2>
+    <h2 id="ai-h2">AI 幫你加</h2>
+    <div id="ai-seg" hidden></div>
     <!-- 你今天還能用幾次(見 api/_usage.js)。外層不掛 class:裡面那個 .note 是 display:flex,掛在同一層會蓋掉 [hidden] -->
     <div id="ai-quota" hidden></div>
     <!-- **打字、照片、拍照選圖都在同一個框裡**(2026-10-12,Lulu:「拍照、選圖移到想做什麼的框內(放最底下),讀進來的照片也一起移進去,框可以大一點」)。
@@ -4486,6 +4489,7 @@
     el("fl-ai").hidden = true;
     el("fl-skip").hidden = true;
     showFlightErr("");
+    mDlgSeg("fl-seg", f ? null : "transport", "manual");
     el("flight-overlay").hidden = false;
     if (kind === "租車") el("fl-airline").focus(); else el("fl-no").focus();   /* 通票也從票名開始 */
   }
@@ -9175,7 +9179,7 @@
     el("m-wish-box").hidden = !wishView;
     if (!wishView) { document.body.classList.remove("m-wish-min", "m-wish-max", "m-wb-off", "m-iris-off"); return; }
     if (!el("m-iris").firstChild) {
-      el("m-iris").innerHTML = DS.irisButtonHTML({ label: "許個願，想去" + ((trip && trip.city) || "") + "哪？", size: "lg" });
+      el("m-iris").innerHTML = DS.irisButtonHTML({ label: "許個願，想去" + ((trip && trip.city) || "") + "哪？", size: "lg", icon: "bulb" });   /* 12-01 Lulu:前面換成燈泡(Figma 162182:13493) */
       DS.wireIris(el("m-iris"));
       el("m-iris").addEventListener("click", mOpenWishSearch);
     }
@@ -10317,6 +10321,7 @@
     showExpError("");
     tuckMapForDialog(false);
     delete el("exp-edit-overlay").dataset.keep;
+    mDlgSeg("xe-seg", "expense", "manual");
     el("exp-edit-overlay").hidden = false;
   }
   el("add-exp-btn").addEventListener("click", openExpenseNew);
@@ -10422,6 +10427,7 @@
     el("xe-note").value = e.note || "";
     showExpError("");
     tuckMapForDialog(false);
+    mDlgSeg("xe-seg", null);
     el("exp-edit-overlay").hidden = false;
     el("xe-title").focus();
   }
@@ -10848,6 +10854,7 @@
      人按「確定」才走 addWish / addStop / 交通表單 —— 權限跟手動加一模一樣:
      許願誰都能加,行程和座位要通行碼。 */
   const AI_API = (CFG.apiBase || "").replace(/\/$/, "") + "/api/ai";
+  const AI_TIP0 = el("ai-tip").innerHTML;
   /* **一次最多 3 張**(2026-10-12 定案,只算 1 次 AI):先收原檔,按「交給 AI」才縮 —— 幾張要縮多小看張數 */
   const AI_MAX_IMGS = 3;
   let aiFiles = [];     /* [{ file, url(縮圖用的 objectURL), name }] */
@@ -10872,7 +10879,46 @@
   }
   const aiErr = (id, msg) => { el(id).textContent = msg || ""; el(id).hidden = !msg; };
 
-  function openAI() {
+  /* 12-01 Lulu:AI 只用在加交通、記花費 —— 從那兩個對話框的「AI 加多筆／AI 記多筆」分頁進來,aiMode 就是那一種 */
+  let aiMode = null;
+  const AI_MODE = {
+    transport: { title: "加一段交通", manual: "加一段交通", ai: "AI 加多筆", ask: "貼上或拍下交通資訊",
+      ph: "例:貼上訂位確認信／這張是車票或登機證／去程 12/26 IT206 桃園飛名古屋 08:45",
+      tip: "💡 好幾段寫在一起、或一張截圖裡有好幾段，<b>只算 1 次 AI</b>。讀到的每一段都會打開「加一段交通」讓你確認再存。" },
+    expense: { title: "記一筆", manual: "記一筆", ai: "AI 記多筆", ask: "貼上或拍下花費",
+      ph: "例:這張收據記一筆／晚餐 12000 日圓 阿輝付、計程車 2400 日圓",
+      tip: "💡 好幾筆寫在一起，<b>只算 1 次 AI</b>。一張收據會記成一筆(合計)，要分開記就打「分開記」。讀到的每一筆都會打開「記一筆」讓你確認再存。" },
+  };
+  /* 對話框上面的分頁(跟團的設定同一款 segmented,bg bright):kind=null 就不放 */
+  function mDlgSeg(slotId, kind, sel) {
+    const box = el(slotId);
+    if (!box) return;
+    const on = !!kind && !!DS && document.body.classList.contains("member-ui") && editableFor(kind);
+    box.hidden = !on;
+    if (!on) { box.className = ""; box.innerHTML = ""; return; }
+    const m = AI_MODE[kind];
+    box.className = "m-st-seg";
+    box.innerHTML = DS.segmentedSheetHTML({ items: [{ key: "manual", label: m.manual }, { key: "ai", label: m.ai }], selected: sel, label: m.title + "的方式", bg: "bright" });
+    DS.wireSegmented(box);
+    if (!box._segWired) {
+      box._segWired = true;
+      box.addEventListener("ds-segmented-select", e => mDlgSwitch(box._kind, e.detail.key));
+    }
+    box._kind = kind;
+  }
+  const editableFor = k => k === "transport" ? mayFly() : editable("cost");
+  /* 換分頁＝換成另一個對話框(同一個位置,看起來像同一張換內容) */
+  function mDlgSwitch(kind, key) {
+    if (key === "ai") {
+      if (kind === "transport") closeFlight(); else closeExpEdit();
+      openAI(kind);
+    } else {
+      closeAI();
+      if (kind === "transport") openFlight(null); else openExpenseNew();
+    }
+  }
+  function openAI(mode) {
+    aiMode = AI_MODE[mode] ? mode : null;
     tuckMapForDialog(false);
     el("ai-form").reset(); clearAIFiles();
     /* **沒有通行碼的人只能做一件事:許願。** 所以問法也只問那一件 ——
@@ -10888,6 +10934,12 @@
       : "例:" + ["這家想去許願", editable("plan") ? "加到第 3 天晚上 7 點" : "", editable("seat") ? "這張是車票或訂位確認" : "",
           editable("cost") ? "這張收據記一筆" : ""].filter(Boolean).join("／");
     el("ai-img-name").textContent = "";
+    /* 從交通／花費的分頁進來:標題、問法、例子、提醒都只講那一種 */
+    const m = aiMode && AI_MODE[aiMode];
+    el("ai-h2").textContent = m ? m.title : "AI 幫你加";
+    if (m) { el("ai-ask-label").textContent = m.ask; el("ai-text").placeholder = m.ph; }
+    el("ai-tip").innerHTML = m ? m.tip : AI_TIP0;
+    mDlgSeg("ai-seg", aiMode, "ai");
     aiErr("ai-err", "");
     el("ai-form").hidden = false; el("ai-confirm").hidden = true;
     el("ai-overlay").hidden = false;
@@ -10929,6 +10981,7 @@
   }
   function closeAI() {
     el("ai-overlay").hidden = true;
+    aiMode = null;
     seekClear("ai-title");
     aiItems = []; aiItemTotal = 0; stackPaint("ai-confirm", 0, 0); delete el("ai-overlay").dataset.keep;
   }
@@ -11461,6 +11514,7 @@
     stackPaint("exp-edit-form", 0, 0);
     tuckMapForDialog(false);
     el("exp-edit-overlay").dataset.keep = "1";
+    mDlgSeg("xe-seg", null);
     el("exp-edit-overlay").hidden = false;
   }
 
@@ -11492,6 +11546,7 @@
     }
     openFlight(f ? f.id : null);
     flFromAI = true; flPhotoNums = r.photos || [];
+    mDlgSeg("fl-seg", null);   /* AI 讀到的那幾張不放分頁 */
     if (!f && KIND[r.kind]) {
       const i = el("fl-kinds").querySelector('input[value="' + r.kind + '"]');
       if (i) { i.checked = true; applyKind(r.kind); }
@@ -11674,7 +11729,7 @@
          以前只要訊息是英文開頭就當成斷線,伺服器當掉、回的不是 JSON、畫面自己出錯全部混在一起)。 */
       if (!res.ok) throw Object.assign(new Error(body && body.error ? body.error : "AI 那邊出錯了(HTTP " + res.status + "),再試一次;一直這樣就截圖給團主"), { said: true });
       if (!body) throw Object.assign(new Error("AI 回來的東西讀不懂(HTTP " + res.status + "),再試一次"), { said: true });
-      try { aiConfirm(body.result || {}); }
+      try { if (aiMode) aiModeGo(body.result || {}); else aiConfirm(body.result || {}); }
       catch (e) { throw Object.assign(new Error("AI 讀到了,但打開表單時出錯:" + e.message), { said: true }); }
     } catch (e) {
       /* 伺服器回的已經是一句完整的中文,再加「沒成功:」會變成兩層失敗。
@@ -11686,6 +11741,21 @@
     }
   });
 
+  /* 分頁進來的 AI:只收那一種,其他讀到的不管;讀到的直接打開那張表(好幾筆就疊起來一張一張確認) */
+  function aiModeGo(r) {
+    const parts = r.parts && r.parts.length ? r.parts : [{ intent: r.intent, legs: r.legs || [], items: itemsOf(r) }];
+    if (aiMode === "transport") {
+      const legs = [].concat(...parts.filter(p => p.intent === "transport").map(p => p.legs || []));
+      if (!legs.length) { aiErr("ai-err", "沒讀到交通。寫清楚是哪一段(日期、班次、從哪到哪),或換一張截圖。"); return; }
+      aiLast = { intent: "transport", legs, items: [], parts: [], message: r.message || "" };
+      keepAIPhotos(aiSent); closeAI(); startAIQueue(aiLast);
+    } else {
+      const items = [].concat(...parts.filter(p => p.intent === "expense").map(p => itemsOf(p)));
+      if (!items.length) { aiErr("ai-err", "沒讀到花費。寫清楚買了什麼、多少錢,或換一張收據的照片。"); return; }
+      aiLast = { intent: "expense", items, legs: [], parts: [], message: r.message || "" };
+      keepAIPhotos(aiSent); closeAI(); startItems(aiLast); openExpenseNextAI();
+    }
+  }
   function aiConfirmCheck() {
     const k = el("ai-kind").value, title = el("ai-title").value.trim();
     if (k === "wish") {
