@@ -1671,6 +1671,9 @@
     body.member-ui[data-view="plan"] #panel-plan,
     body.member-ui[data-view="wish"] #panel-plan{display:none !important;}
     #m-shell{position:fixed; inset:0; z-index:25; pointer-events:none;}
+    /* 交通、花費、我是整頁捲動:iPhone 捲到底再往上推會整頁回彈,固定的頂列和底部導覽會被一起拉上去、下面露出一條白(Lulu 12-01 錄影)。
+       新外框裡整頁不回彈;裡面自己會捲的區塊照舊 */
+    html:has(body.member-ui), body.member-ui{overscroll-behavior:none;}
     /* 交通頁:整頁鋪頂列那種格子底,看起來像行程面板拉到最高。.ds-pattern 沒有 @layer 會把 position 改成 relative,要 !important */
     #m-bg{display:none; position:fixed !important; inset:0; z-index:-1; pointer-events:none;}
     body.member-ui[data-view="fly"] #m-bg, body.member-ui[data-view="me"] #m-bg,
