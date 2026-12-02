@@ -1859,6 +1859,16 @@
       /* 電腦版(Lulu 12-02):行程表固定拉到最大、貼齊最左邊,不留邊;不能拖,把手也不要 */
       #m-sheet-box .ds-sheet{right:auto; width:430px; left:0; border-radius:0;}
       #m-sheet-box .ds-sheet .ds-sheet__handle{visibility:hidden; pointer-events:none;}
+      /* 許願牆一樣(Lulu 12-02):左邊固定一欄、一排兩張、整欄上下捲;不拖、沒有 ✕、沒有把手、地圖不糊 */
+      #m-wish-box .ds-sheet{right:auto; width:calc(250px * 2 + var(--ds-sys-spacing-2xl) + var(--ds-sys-spacing-4xl) * 2); left:0; border-radius:0; pointer-events:auto;}
+      #m-wish-box .ds-sheet .ds-sheet__handle, #m-wb-close{display:none !important;}
+      #m-wish-box .ds-sheet__header{height:var(--ds-sys-spacing-2xl);}
+      body.member-ui #m-wish-box .ds-sheet__body{overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; flex:1 1 auto; min-height:0;}
+      #m-wish-box .ds-wboard{overflow:visible;}
+      #m-wish-box .ds-wboard__wall{display:grid; grid-template-columns:repeat(2, 250px); width:auto;}
+      #m-wish-box .ds-wboard__col{display:contents;}
+      /* 許願鈕放在右邊地圖那塊的正中間 */
+      body.member-ui #m-iris{left:calc(250px * 2 + var(--ds-sys-spacing-2xl) + var(--ds-sys-spacing-4xl) * 2);}
     }
     /* 「我」頁:原本右上角漢堡選單裡的東西(Lulu 11-21),一般團員的漢堡就不放了 */
     #m-me{position:absolute; left:0; right:0; top:var(--m-headh,137px); bottom:var(--m-navh,113px); overflow-y:auto;
@@ -7374,8 +7384,8 @@
 
   /* 電腦版行程表在地圖左邊一欄(Lulu 12-02):蓋住左邊多寬 */
   function mapCoveredLeft(box) {
-    if (!document.body.classList.contains("member-ui") || mDetail || state.tab !== "plan") return 0;
-    const cov = document.querySelector("#m-sheet-box .ds-sheet");
+    if (!document.body.classList.contains("member-ui") || mDetail || (state.tab !== "plan" && state.tab !== "wish")) return 0;
+    const cov = document.querySelector(state.tab === "wish" ? "#m-wish-box .ds-sheet" : "#m-sheet-box .ds-sheet");
     if (!cov || !cov.offsetParent) return 0;
     const r = box.getBoundingClientRect(), c = cov.getBoundingClientRect();
     return c.right < r.right - 40 ? Math.max(0, Math.min(r.width, c.right - r.left)) : 0;
@@ -8305,9 +8315,10 @@
   }
   /* ---- 從許願挑點加進行程(12-01 Lulu) ---- */
   let mPick = null;
-  function mPickOpen() {
+  /* from:"plan" = 從行程頁空白那天的「新增行程」進來(Lulu 12-02),跟編輯行程的 ＋ 一樣,只是 ✕／加完回行程頁 */
+  function mPickOpen(day, from) {
     if (!mayEdit("plan") || mPick) return;
-    mPick = { day: mPeDay, sel: [] };
+    mPick = { day: day || mPeDay, sel: [], from: from || "" };
     switchTab("wish");
     el("m-pick").hidden = false;
     mPickBar();
@@ -8322,11 +8333,10 @@
   }
   function mPickLeave() {
     if (!mPick) return;
-    const day = mPick.day;
+    const day = mPick.day, fromPlan = mPick.from === "plan";
     mPick = null;
     mPeDay = day;
-    const pg = el("m-pe"); pg.hidden = false; pg.classList.add("is-open");
-    mPaintPlanEdit();
+    if (!fromPlan) { const pg = el("m-pe"); pg.hidden = false; pg.classList.add("is-open"); mPaintPlanEdit(); }
     document.body.classList.add("m-pick-out");
     setTimeout(() => {
       document.body.classList.remove("m-pick", "m-pick-out");
@@ -8358,7 +8368,7 @@
     const n = mPick.sel.length, md = mmdd(mPick.day);
     const ok = DS.buttonHTML({ label: n ? "加進 " + md + " 的行程（" + n + "）" : "點願望選要加進 " + md + " 的",
       color: "primary", variant: "filled", size: "lg", leadingIcon: false }).replace("<button ", "<button data-pick-ok " + (n ? "" : "disabled "));
-    const x = DS.scrimButtonHTML({ icon: "cross", size: "md", color: "scrim", label: "不加了,回到編輯行程" });
+    const x = DS.scrimButtonHTML({ icon: "cross", size: "md", color: "scrim", label: mPick.from === "plan" ? "不加了,回到行程" : "不加了,回到編輯行程" });
     el("m-pick").innerHTML = '<div class="m-pick-x" data-pick-x>' + x + '</div><div class="m-pick-bar">' + ok + "</div>";
     if (!el("m-pick")._wired) {
       el("m-pick")._wired = true;
@@ -8713,7 +8723,8 @@
     const tlEmpty = !items.length && editable("plan") ? el("m-tl").querySelector(".ds-tl__empty") : null;
     if (tlEmpty) {
       tlEmpty.insertAdjacentHTML("afterend", '<div class="m-tl-add">' + DS.buttonHTML({ label: "新增行程", leadingIcon: false }).replace("<button ", "<button data-tl-add ") + "</div>");
-      el("m-tl").querySelector("[data-tl-add]").addEventListener("click", openStopAdd);
+      /* 跟編輯行程裡的 ＋ 一樣(Lulu 12-02):許願牆由下往上滑出來,挑願望加進這一天 */
+      el("m-tl").querySelector("[data-tl-add]").addEventListener("click", () => mPickOpen(state.day, "plan"));
     }
     DS.wireTimeline(el("m-tl"));
     el("m-tl").hidden = state.tab !== "plan";
@@ -9202,6 +9213,8 @@
     }
     /* 下拉:上 16 ＋ 最高那張 ＋ 下 16(Figma 162264:33359 內距 16);上拉:上 24 ＋ 最高那一欄 ＋ 下 24(162182:13525 內距 24),坐在底部導覽上 */
     /* 上拉沒有底部導覽(Figma 162182:13499 上拉卡片組裡沒有 nav):牆從螢幕底往上 hug;上面留 ✕ 那 24 */
+    /* 電腦版(Lulu 12-02):許願牆是左邊固定的一欄,一直是上拉那種排法、整欄上下捲,不拖 */
+    if (mDesk()) return [H, H, H];
     const min = 16 + tallest + 16, def = Math.round(H * 450 / 844);
     const hug = 24 + colH + 24, cap = H - mSafeTop() - 16 - 24;
     document.body.classList.toggle("m-wish-scroll", hug > cap);
@@ -9253,7 +9266,7 @@
   /* 牆的上緣碰到許願鈕 → 許願鈕淡出;牆下去 → 淡回來 */
   function mWishIris(shown) {
     const iris = el("m-iris");
-    const on = !iris.hidden && !el("m-wish-box").hidden && window.innerHeight - shown < iris.getBoundingClientRect().bottom;
+    const on = !mDesk() && !iris.hidden && !el("m-wish-box").hidden && window.innerHeight - shown < iris.getBoundingClientRect().bottom;
     document.body.classList.toggle("m-iris-off", on);
   }
   let mSafe = null;
@@ -9303,20 +9316,20 @@
       el("m-wish-box").addEventListener("ds-sheet-snap", e => {
         const min = e.detail.index === 0;
         const go = () => {
-          document.body.classList.toggle("m-wish-min", min);
-          document.body.classList.toggle("m-wish-max", e.detail.index === mWishSnaps().length - 1);
+          document.body.classList.toggle("m-wish-min", min && !mDesk());
+          document.body.classList.toggle("m-wish-max", e.detail.index === mWishSnaps().length - 1 && !mDesk());
         };
         /* 兩排 ↔ 一整排:卡片從原本的位置滑到新位置(Lulu 11-22「下滑變整排也是用位移漸變」) */
-        if (min !== document.body.classList.contains("m-wish-min")) mWishFlip(go); else go();
+        if (!mDesk() && min !== document.body.classList.contains("m-wish-min")) mWishFlip(go); else go();
       });
       el("m-wish-box").addEventListener("ds-sheet-move", e => {
         mWishIris(e.detail.shown);
         /* 拖離預設那一段:把手、底部導覽先收起來(上拉、下拉都沒有它們) */
-        document.body.classList.toggle("m-wb-off", Math.abs(e.detail.shown - mWishSnaps()[1]) > 8);
+        document.body.classList.toggle("m-wb-off", !mDesk() && Math.abs(e.detail.shown - mWishSnaps()[1]) > 8);
       });
       /* 許願牆在預設高度時滑動地圖 → 牆自動縮成一排(Lulu 11-23),把地圖讓出來;跟拖的一樣用位移漸變 */
       document.addEventListener("m-map-drag", e => {
-        if (e.target.id !== "map" || el("m-wish-box").hidden || mWishSheet.index() !== 1) return;
+        if (e.target.id !== "map" || el("m-wish-box").hidden || mWishSheet.index() !== 1 || mDesk()) return;
         mWishSheet.snapTo(0);
       });
       if (typeof ResizeObserver === "function") new ResizeObserver(mWishRefit).observe(el("m-wall"));
