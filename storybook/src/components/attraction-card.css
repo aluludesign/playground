@@ -44,6 +44,9 @@
 .ds-acard__close--bare + .ds-acard__body .ds-acard__top { padding-right: var(--ds-sys-spacing-4xl); }
 .ds-acard__close--bare + .ds-acard__body .ds-acard__top--likes { padding-right: 120px; }
 .ds-acard__close--bare + .ds-acard__body .ds-acard__likes { right: var(--ds-sys-spacing-4xl); }
+/* 左上的刪除（垃圾筒，12-03 Lulu）：跟右上 ✕ 對稱（上 16、左 16）；沒有照片時標題左邊也多留 24 躲開它 */
+.ds-acard__delete { position: absolute; top: var(--ds-sys-spacing-2xl); left: var(--ds-sys-spacing-2xl); z-index: 1; }
+.ds-acard__delete--bare ~ .ds-acard__body .ds-acard__top { padding-left: var(--ds-sys-spacing-4xl); }
 /* 照片下那排點點：Storybook「分頁點點 Pagination」，這裡只排成 18 高、置中 */
 .ds-acard__dots {
   display: flex;

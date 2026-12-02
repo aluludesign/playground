@@ -2183,6 +2183,14 @@
     .m-dlg p.ds-dialog__desc{font-family:var(--ds-sys-font-family-label); font-size:var(--ds-sys-font-size-label-md); line-height:18px; letter-spacing:.04em; color:var(--ds-sys-color-text-200);}
     .m-dlg .ds-dialog__content{gap:var(--ds-sys-spacing-2xl); color:var(--ds-sys-color-text-100); font-family:var(--ds-sys-font-family-body);}
     .m-dlg .ds-dialog__content div:has(> .fld):not(.fld){gap:var(--ds-sys-spacing-2xl);}
+    /* 內容第一個就是外框輸入框(改這個點、新增行程…,12-03 Lulu「標題跟下面的下拉選單離太近」):
+       DS 的對話框標題列下面一定先接說明或段落標題,量的是標題列到下一行字 = comp/dialog/gap 16。
+       輸入框浮在框線上的標題凸出框外 7(.ds-field__float top:-7px),不讓的話標題列到它只剩 9、貼著螢光筆。
+       所以整個往下讓 7:標題列(或說明)到浮動標題剛好 16。輸入框和輸入框之間照 DS 量到框線,不動。
+       空白的文字框平常不浮標題(對焦才浮),一樣讓:對焦時才不會突然貼上去。
+       開頭的樣子:一格(.fld)、搜尋框＋鈕(.seek)、AI 大框(.ai-box)、記花費的一組格子(.grid2);前面藏起來的提示不算 */
+    .m-dlg .ds-dialog__content > .fld:not([hidden]):not(:not([hidden]) ~ *) > :is(.ds-field, .seek, .ai-box):first-child,
+    .m-dlg .ds-dialog__content > .grid2:not([hidden]):not(:not([hidden]) ~ *){margin-top:7px;}
     .m-dlg .grid2{gap:var(--ds-sys-spacing-2xl) var(--ds-sys-spacing-md);}
     /* 送出、取消搬到下面那一排(對話框的按鈕);原本的留在表單裡藏著,按下面那兩顆＝按它們 */
     .m-dlg .m-dlg-moved{display:none !important;}
@@ -5103,6 +5111,14 @@
   /* 這一團結束了沒(伺服器照當地時間算好給的)。結束了:許願、投票、AI 都關掉 */
   const tripEnded = () => !!(trip && trip.ended);
   const mayEditWish = w => (mineWish(w) || editable("plan")) && !onSnapshot() && !tripEnded();
+  /* 許願細節卡左上的垃圾筒(12-03 Lulu):團主、許願的人、勾了行程的副團主看得到 ——
+     跟舊清單的「刪除」、伺服器的規則同一條(她先說只有團主和許願的人,同一天改成副團主也可以)。
+     凍結的副本、結束的團一樣不放 */
+  const mayDelWishCard = w => !!w && mayEditWish(w);
+  function askDelWish(id) {
+    const w = state.wishes.find(x => x.id === id), n = w ? (w.votes || []).length : 0;
+    return askConfirm("刪除這個願望?", "「" + (w ? w.title : "") + "」" + (n ? "和大家投的 " + n + " 票" : "") + "會從許願清單刪掉,刪掉後沒辦法復原。");
+  }
 
   async function loadSheetMap(force, keep) {
     if (el("map-sheet").hidden || !sheetMode) { sheetKey = null; return; }
@@ -8833,6 +8849,13 @@
       if (el("m-detail").classList.contains("is-open")) mDetailOpen(false, true); else mCloseDetail();
     });
     el("m-detail-card").addEventListener("ds-like", e => toggleVote(e.detail.key));
+    /* 垃圾筒(只有許願細節卡、團主或許願的人才有):確認 → 回許願牆 → 刪掉 */
+    el("m-detail-card").addEventListener("ds-card-delete", e => {
+      const c = e.target.closest(".m-dcard");
+      const w = mDetail && mDetail.kind === "wish" && mDetailList()[c ? +c.dataset.i : mDetail.i];
+      if (!w || !mayDelWishCard(w)) return;
+      askDelWish(w.id).then(yes => { if (!yes) return; mCloseDetail(); removeWish(w.id); });
+    });
     el("m-detail-card").addEventListener("scroll", mDetailScrolled, { passive: true });
     mWireDetailSwipe();
     el("m-detail-card").addEventListener("ds-card-photo", e => {
@@ -8992,6 +9015,7 @@
       /* 標題螢光筆:Figma 景點卡、許願卡、行程小卡都是 active_bg/line_lg custom 5 */
       color: 5,
       info: rows, wisher: x.by ? nameOf(x.by) : "", note: x.note || "", closeLabel: mDetail && mDetail.kind === "wish" ? "回許願牆" : "回行程",
+      deleteLabel: mDetail && mDetail.kind === "wish" && mayDelWishCard(x) ? "刪除這個願望" : "",
       likes: mDetail && mDetail.kind === "wish" ? { key: x.id, count: (x.votes || []).length, hearts: mHearts((x.votes || []).length),
         givers: (x.votes || []).slice(0, 3).map(mFace), mine: (x.votes || []).indexOf(myName()) > -1,
         animate: (x.votes || []).length > 0 && mHeartAnimating(x.id), label: "喜歡" } : null,
@@ -12101,9 +12125,8 @@
     if (e) { openWishEdit(e.dataset.editWish); return; }
     const d = ev.target.closest("[data-del-wish]");
     if (d) {
-      const id = d.dataset.delWish, w = state.wishes.find(x => x.id === id), n = w ? (w.votes || []).length : 0;
-      askConfirm("刪除這個願望?", "「" + (w ? w.title : "") + "」" + (n ? "和大家投的 " + n + " 票" : "") + "會從許願清單刪掉,刪掉後沒辦法復原。")
-        .then(yes => { if (yes) removeWish(id); });
+      const id = d.dataset.delWish;
+      askDelWish(id).then(yes => { if (yes) removeWish(id); });
     }
   });
 
