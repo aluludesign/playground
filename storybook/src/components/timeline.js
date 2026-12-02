@@ -100,7 +100,7 @@ export function timelineHTML({ items = [], start = "Scheduled", end = "Day end",
 <div class="ds-tl__cap">${pinTimelineHTML({ type: "text", text: start })}</div>
 <div class="ds-tl__caret" aria-hidden="true">${down.replace("<svg", '<svg class="ds-tl__caret-icon"')}</div>
 ${items.length ? rows : `<p class="ds-tl__empty">${esc(empty)}</p>`}
-<div class="ds-tl__cap">${pinTimelineHTML({ type: "text", text: end })}</div>
+${end ? `<div class="ds-tl__cap">${pinTimelineHTML({ type: "text", text: end })}</div>` : ""}
 </div>`;
 }
 

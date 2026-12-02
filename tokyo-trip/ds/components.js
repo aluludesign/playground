@@ -1121,7 +1121,7 @@ function c9({ items: C = [], start: e = "Scheduled", end: t = "Day end", empty: 
 <div class="ds-tl__cap">${t1({ type: "text", text: e })}</div>
 <div class="ds-tl__caret" aria-hidden="true">${q.replace("<svg", '<svg class="ds-tl__caret-icon"')}</div>
 ${C.length ? s : `<p class="ds-tl__empty">${$(n)}</p>`}
-<div class="ds-tl__cap">${t1({ type: "text", text: t })}</div>
+${t ? `<div class="ds-tl__cap">${t1({ type: "text", text: t })}</div>` : ""}
 </div>`;
 }
 function h9(C = document) {

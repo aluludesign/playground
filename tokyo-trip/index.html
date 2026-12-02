@@ -1812,6 +1812,7 @@
     #m-scroll{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
       padding:0 var(--ds-sys-spacing-4xl) calc(var(--m-navh,113px) + 12px);} /* Figma timeline scroll area 左右 24 */
     #m-days{flex:none;}
+    #m-tl .m-tl-add{display:flex; justify-content:center; margin-top:var(--ds-sys-spacing-2xl);}
     #m-tl[hidden]{display:none;}
     body.member-ui[data-view="plan"] #m-scroll #plan-cols{display:none;}
     body.member-ui[data-view="wish"] #m-scroll .col:not(.wishbox){display:none;}
@@ -8652,7 +8653,13 @@
         note: x.note || "", photos: stopPhotos(x),
       };
     });
-    el("m-tl").innerHTML = DS.timelineHTML({ items, empty: editable("plan") ? "這天還沒有行程。" : "這天還沒有行程，等有人排進來就會出現。" });
+    el("m-tl").innerHTML = DS.timelineHTML({ items, end: items.length ? "Day end" : "", /* 空的那天不要 Day end(Lulu 12-02) */ empty: editable("plan") ? "這天還沒有行程。" : "這天還沒有行程，等有人排進來就會出現。" });
+    /* 空的那天:「這天還沒有行程。」下面一顆 primary「新增行程」(Lulu 12-02),加到正在看的這一天 */
+    const tlEmpty = !items.length && editable("plan") ? el("m-tl").querySelector(".ds-tl__empty") : null;
+    if (tlEmpty) {
+      tlEmpty.insertAdjacentHTML("afterend", '<div class="m-tl-add">' + DS.buttonHTML({ label: "新增行程", leadingIcon: false }).replace("<button ", "<button data-tl-add ") + "</div>");
+      el("m-tl").querySelector("[data-tl-add]").addEventListener("click", openStopAdd);
+    }
     DS.wireTimeline(el("m-tl"));
     el("m-tl").hidden = state.tab !== "plan";
   }
