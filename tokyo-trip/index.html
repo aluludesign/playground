@@ -1845,7 +1845,9 @@
     body.member-ui[data-view="cost"]:not([data-view="plan"]) .wrap,
     body.member-ui[data-view="split"]:not([data-view="plan"]) .wrap{padding-top:calc(var(--m-headh,137px) + 12px + 38px + 24px);}
     @media (min-width:768px){
-      #m-sheet-box .ds-sheet{right:auto; width:430px; left:var(--ds-sys-spacing-2xl);}
+      /* 電腦版(Lulu 12-02):行程表固定拉到最大、貼齊最左邊,不留邊;不能拖,把手也不要 */
+      #m-sheet-box .ds-sheet{right:auto; width:430px; left:0; border-radius:0;}
+      #m-sheet-box .ds-sheet .ds-sheet__handle{visibility:hidden; pointer-events:none;}
     }
     /* 「我」頁:原本右上角漢堡選單裡的東西(Lulu 11-21),一般團員的漢堡就不放了 */
     #m-me{position:absolute; left:0; right:0; top:var(--m-headh,137px); bottom:var(--m-navh,113px); overflow-y:auto;
@@ -5425,7 +5427,7 @@
     const cov = m ? mapCoveredBottom(m) : 0;
     if (v && m.clientWidth > 50 && m.clientHeight - cov > 120) {
       const c = ssCover(true);
-      box._v = { z: v.z, cx: v.cx, cy: v.cy - cov / 2 / TILE - (c.top - c.bot) / 2 / TILE };
+      box._v = { z: v.z, cx: v.cx + mapCoveredLeft(m) / 2 / TILE, cy: v.cy - cov / 2 / TILE - (c.top - c.bot) / 2 / TILE };
       return;
     }
     const cv = cityView().split(",").map(Number);
@@ -7021,7 +7023,8 @@
     const covers = ss ? ["#m-ss-card", "#m-ss-sheet", "#ss-q-out.m-show-uikit", "#m-ss-direct"]
       : mDetail ? ["#m-detail-card .m-dcard"] : state.tab === "wish" ? ["#m-wish-box .ds-sheet"] : ["#m-sheet-box .ds-sheet"];
     let bot = r.bottom;
-    covers.forEach(q => { const b = vis(document.querySelector(q)); if (b && b.top > r.top && b.top < bot) bot = b.top; });
+    /* 電腦版行程表在左邊一欄(右緣離地圖右邊很遠):在旁邊,不算蓋住下面 */
+    covers.forEach(q => { const b = vis(document.querySelector(q)); if (b && b.right > r.right - 40 && b.top > r.top && b.top < bot) bot = b.top; });
     const cal = vis(el(ss ? "m-ss-cal" : "m-cal"));
     const lim = cal ? cal.bottom + 16 : r.top + 16;
     const zh = z.offsetHeight;
@@ -7042,8 +7045,10 @@
     if (box.id === "ss-map") { ssFit(box, lons, lats, pts.length > 1 ? 16 : 15, false); glide(box); return; }
     const r = box.getBoundingClientRect(), w = box.clientWidth, h = box.clientHeight;
     const under = sel => { const e = document.querySelector(sel); if (!e || !e.offsetParent && getComputedStyle(e).position !== "fixed") return null; const b = e.getBoundingClientRect(); return b.height ? b : null; };
-    let top = 0, bot = 0;
-    const cover = mDetail ? under("#m-detail-card .m-dcard") : state.tab === "wish" ? under("#m-wish-box .ds-sheet") : under("#m-sheet-box .ds-sheet");
+    let top = 0, bot = 0, left = 0;
+    let cover = mDetail ? under("#m-detail-card .m-dcard") : state.tab === "wish" ? under("#m-wish-box .ds-sheet") : under("#m-sheet-box .ds-sheet");
+    /* 電腦版行程表在左邊一欄:看得到的是它右邊那一塊 */
+    if (cover && cover.right < r.right - 40) { left = Math.max(0, cover.right - r.left); cover = null; }
     if (cover) bot = Math.max(0, r.bottom - Math.max(r.top, cover.top));
     /* 「地圖視野」(Lulu 11-26):上面浮著的東西(頂列／許願鈕＋日曆鈕)下緣 到 下面蓋住地圖那一塊上緣 —— 露出來、能操作的那一塊 */
     const heads = mDetail ? [] : state.tab === "wish" ? [under("#m-iris .ds-iris-btn"), under("#m-cal")] : [under("#m-head")];
@@ -7056,13 +7061,13 @@
     if (pts.length > 1) {
       for (; z > zMin(box); z--) {
         const xs = lons.map(lo => projX(lo, z)), ys = lats.map(la => projY(la, z));
-        if ((Math.max.apply(null, xs) - Math.min.apply(null, xs)) * TILE < w - 2 * padX &&
+        if ((Math.max.apply(null, xs) - Math.min.apply(null, xs)) * TILE < w - left - 2 * padX &&
             (Math.max.apply(null, ys) - Math.min.apply(null, ys)) * TILE < vh - padT - padB) break;
       }
     }
     const xs = lons.map(lo => projX(lo, z)), ys = lats.map(la => projY(la, z));
-    /* 點群的中心對到視野的中心;圖釘往上長,所以整群再往下挪 (padT − padB)/2 */
-    box._v = { z: z, cx: (Math.max.apply(null, xs) + Math.min.apply(null, xs)) / 2,
+    /* 點群的中心對到視野的中心;圖釘往上長,所以整群再往下挪 (padT − padB)/2;電腦版左邊有行程表,往右挪 left/2 */
+    box._v = { z: z, cx: (Math.max.apply(null, xs) + Math.min.apply(null, xs)) / 2 - left / 2 / TILE,
                cy: (Math.max.apply(null, ys) + Math.min.apply(null, ys)) / 2 - (top - bot) / 2 / TILE - (padT - padB) / 2 / TILE };
     glide(box);
   }
@@ -7308,6 +7313,7 @@
       const cov = mDetail ? (el("m-detail-card").querySelector(".m-dcard") || el("m-detail-card")) : document.querySelector("#m-sheet-box .ds-sheet");
       if (!cov) return 0;
       const r = box.getBoundingClientRect(), c = cov.getBoundingClientRect();
+      if (c.right < r.right - 40) return 0;   /* 電腦版:行程表在左邊一欄,不蓋地圖下面 */
       return Math.max(0, Math.min(r.height, r.bottom - Math.max(r.top, c.top)));
     }
     const sh = el("panel-plan");
@@ -7316,10 +7322,18 @@
     return Math.max(0, Math.min(r.height, r.bottom - Math.max(r.top, s.top)));
   }
 
+  /* 電腦版行程表在地圖左邊一欄(Lulu 12-02):蓋住左邊多寬 */
+  function mapCoveredLeft(box) {
+    if (!document.body.classList.contains("member-ui") || mDetail || state.tab !== "plan") return 0;
+    const cov = document.querySelector("#m-sheet-box .ds-sheet");
+    if (!cov || !cov.offsetParent) return 0;
+    const r = box.getBoundingClientRect(), c = cov.getBoundingClientRect();
+    return c.right < r.right - 40 ? Math.max(0, Math.min(r.width, c.right - r.left)) : 0;
+  }
   function focusPin(box, at, key) {
     if (!box._v || !at) return false;
     box._v.z = Math.max(box._v.z, 14);
-    box._v.cx = projX(at.lo, box._v.z);
+    box._v.cx = projX(at.lo, box._v.z) - mapCoveredLeft(box) / 2 / TILE;
     /* **要置中的是「看得到的那一塊」,不是整個地圖元素。**
        手機上清單 sheet 蓋住下半部,照元素置中的話那個點會落在 sheet 後面 ——
        畫面上看起來就是「按了小卡,地圖動了一下,但要找的東西不在」。
@@ -7948,8 +7962,11 @@
   }
   let mSheet = null, mBuilt = false, mTrips = null, mTripsLoading = null, mEndedOpen = true;
   /* 面板三段的高度:最低只剩日期列、預設、最高到頂列下面(Figma 186 / 450 / 707,以 844 高為準) */
+  /* 電腦版:行程表是左邊固定的一欄(Lulu 12-02),三段都是最大,拖不動 */
+  const mDesk = () => !!(window.matchMedia && window.matchMedia("(min-width:768px)").matches);
   function mSnaps() {
     const H = window.innerHeight, head = el("m-head").offsetHeight || 137;
+    if (mDesk()) return [H - head, H - head, H - head];
     /* 最低 = 把手那條 40 ＋ 日期列(卡 120＋底下 24)＋ 2(Figma 162123:12383 共 186):日期卡整張露出來 */
     const days = el("m-days") && el("m-days").offsetHeight || 144;
     return [Math.min(H - head, 40 + days + 2), Math.round(H * 450 / 844), H - head];
@@ -8114,9 +8131,9 @@
       document.body.style.setProperty("--m-navh", el("m-nav").offsetHeight + "px");
       mSheet = DS.wireBottomSheet(el("m-sheet-box").querySelector(".ds-sheet"), { snaps: mSnaps, at: 1, scroller: "#m-scroll" });
       el("m-sheet-box").addEventListener("ds-sheet-snap", e => {
-        document.body.classList.toggle("m-sheet-min", e.detail.index === 0);
-        /* 拉到最高:地圖前面的面板正在用,日曆鈕和 ＋／− 收起來(Figma 162182:13499) */
-        document.body.classList.toggle("m-sheet-max", e.detail.index === mSnaps().length - 1);
+        document.body.classList.toggle("m-sheet-min", e.detail.index === 0 && !mDesk());
+        /* 拉到最高:地圖前面的面板正在用,日曆鈕和 ＋／− 收起來(Figma 162182:13499)。電腦版面板在旁邊,地圖照樣能用,不收 */
+        document.body.classList.toggle("m-sheet-max", e.detail.index === mSnaps().length - 1 && !mDesk());
       });
       /* 行程頁一樣:面板在中間那一段時拖、捏地圖 → 面板縮到最低,把地圖讓出來(Lulu 11-23) */
       document.addEventListener("m-map-drag", e => {
@@ -11814,11 +11831,14 @@
     if (aiMode === "transport") {
       const legs = [].concat(...parts.filter(p => p.intent === "transport").map(p => p.legs || []));
       if (!legs.length) { aiErr("ai-err", "沒讀到交通。寫清楚是哪一段(日期、班次、從哪到哪),或換一張截圖。"); return; }
+      /* 兩段以上:跟原本 AI 一樣疊成一批、一起存(Lulu 12-02「讀到兩段航班只加進去一段」—— 一張一張開的那條路存完第一張不會接著開下一張) */
+      if (legs.length >= 2) { aiLast = r; startBatch(legs.map(l => ({ kind: "transport", r: l })), []); return; }
       aiLast = { intent: "transport", legs, items: [], parts: [], message: r.message || "" };
       keepAIPhotos(aiSent); closeAI(); startAIQueue(aiLast);
     } else {
       const items = [].concat(...parts.filter(p => p.intent === "expense").map(p => itemsOf(p)));
       if (!items.length) { aiErr("ai-err", "沒讀到花費。寫清楚買了什麼、多少錢,或換一張收據的照片。"); return; }
+      if (items.length >= 2) { aiLast = r; startBatch(items.map(x => ({ kind: "expense", r: x })), []); return; }
       aiLast = { intent: "expense", items, legs: [], parts: [], message: r.message || "" };
       keepAIPhotos(aiSent); closeAI(); startItems(aiLast); openExpenseNextAI();
     }
