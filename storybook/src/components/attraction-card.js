@@ -28,17 +28,20 @@ const isURL = (v) => /^https?:\/\/\S+$/i.test(String(v || ""));
  * footer：卡片最下面再接的東西（Figma 搜尋結果那張：留言框 command text area）
  * color：已不用（舊參數留著相容）。標題螢光筆照 Figma 實際畫出來的：primary 64%、尾巴 opacity primary 50（變體寫 custom 5，但線的 stroke 綁的是 primary）
  * closeLabel：右上角 ✕ 的名字；不給就不放
- * 點 ✕ 發出 ds-card-close；點照片發出 ds-card-photo（detail.index）
+ * deleteLabel：左上角垃圾筒的名字（12-03 Lulu：許願細節卡的刪除，樣式跟右上 ✕ 一樣）；不給就不放（誰看得到由 App 決定）
+ * 點 ✕ 發出 ds-card-close；點垃圾筒發出 ds-card-delete；點照片發出 ds-card-photo（detail.index）
  */
-export function attractionCardHTML({ photos = [], title = "淺草寺", meta = ["日本，東京都", "景點"], mapURL = "", info = [], wisher = "", note = "", likes = null, footer = "", color = 5, closeLabel = "關閉" } = {}) {
+export function attractionCardHTML({ photos = [], title = "淺草寺", meta = ["日本，東京都", "景點"], mapURL = "", info = [], wisher = "", note = "", likes = null, footer = "", color = 5, closeLabel = "關閉", deleteLabel = "" } = {}) {
   const pics = photos.filter(Boolean).slice(0, 6);
   const gallery = pics.length
     ? `<div class="ds-acard__photos">
 <div class="ds-acard__track">${pics.map((src, i) => `<button type="button" class="ds-acard__photo" data-index="${i}" aria-label="看第 ${i + 1} 張照片"><img src="${esc(src)}" alt="" loading="${i ? "lazy" : "eager"}"></button>`).join("")}</div>
+${deleteLabel ? `<div class="ds-acard__delete">${scrimButtonHTML({ icon: "trash", size: "md", label: deleteLabel })}</div>` : ""}
 ${closeLabel ? `<div class="ds-acard__close">${scrimButtonHTML({ icon: "cross", size: "md", label: closeLabel })}</div>` : ""}
 <div class="ds-acard__dots">${pics.length > 1 ? paginationHTML({ count: pics.length, active: 0, label: "照片" }) : ""}</div>
 </div>`
-    : closeLabel ? `<div class="ds-acard__close ds-acard__close--bare">${scrimButtonHTML({ icon: "cross", size: "md", label: closeLabel })}</div>` : "";
+    : (deleteLabel ? `<div class="ds-acard__delete ds-acard__delete--bare">${scrimButtonHTML({ icon: "trash", size: "md", label: deleteLabel })}</div>` : "") +
+      (closeLabel ? `<div class="ds-acard__close ds-acard__close--bare">${scrimButtonHTML({ icon: "cross", size: "md", label: closeLabel })}</div>` : "");
   const where = meta.filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join('<span aria-hidden="true">‧</span>');
   const loc = mapURL
     ? `<a class="ds-acard__loc" href="${esc(mapURL)}" target="_blank" rel="noopener">${where}${tint(openNew, "ds-acard__loc-icon")}</a>`
@@ -68,7 +71,7 @@ ${footer ? `<div class="ds-acard__footer">${footer}</div>` : ""}
 </article>`;
 }
 
-/** 照片滑動時換圓點；✕ → ds-card-close；點照片 → ds-card-photo */
+/** 照片滑動時換圓點；✕ → ds-card-close；垃圾筒 → ds-card-delete；點照片 → ds-card-photo */
 export function wireAttractionCard(root = document) {
   root.querySelectorAll(".ds-acard").forEach((card) => {
     if (card.dataset.wired) return;
@@ -83,6 +86,7 @@ export function wireAttractionCard(root = document) {
     card.addEventListener("click", (e) => {
       if (e.target.closest(".ds-acard__note a")) return; // 留言裡的連結：照常開新分頁
       if (e.target.closest(".ds-acard__close")) return card.dispatchEvent(new CustomEvent("ds-card-close", { bubbles: true }));
+      if (e.target.closest(".ds-acard__delete")) return card.dispatchEvent(new CustomEvent("ds-card-delete", { bubbles: true }));
       const like = e.target.closest("[data-like]");
       if (like) return like.dispatchEvent(new CustomEvent("ds-like", { bubbles: true, detail: { key: like.dataset.like } }));
       const p = e.target.closest(".ds-acard__photo");
