@@ -1812,6 +1812,16 @@
     #m-scroll{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
       padding:0 var(--ds-sys-spacing-4xl) calc(var(--m-navh,113px) + 12px);} /* Figma timeline scroll area 左右 24 */
     #m-days{flex:none;}
+    /* 測試開關(只在預覽網址和本機) */
+    #devsw{position:fixed; right:8px; bottom:130px; z-index:9999; font:13px/1.4 system-ui, sans-serif;}
+    #devsw-btn{position:relative; width:36px; height:36px; border-radius:50%; border:1px solid rgba(0,0,0,.2); background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.2); font-size:18px; cursor:pointer; padding:0;}
+    #devsw-btn i{position:absolute; top:2px; right:2px; width:9px; height:9px; border-radius:50%; background:#e5484d;}
+    #devsw-menu{position:absolute; right:0; bottom:44px; width:220px; display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:10px; background:#fff; color:#222; box-shadow:0 6px 24px rgba(0,0,0,.25);}
+    #devsw-menu[hidden]{display:none;}
+    #devsw-menu small{color:#777; margin-top:-6px;}
+    #devsw-menu label{display:flex; flex-direction:column; gap:2px; color:#555;}
+    #devsw-menu select{font:inherit; padding:4px; color:#222;}
+    #devsw-reset{font:inherit; padding:6px; width:100%; cursor:pointer;}
     #m-tl .m-tl-add{display:flex; justify-content:center; margin-top:var(--ds-sys-spacing-2xl);}
     #m-tl[hidden]{display:none;}
     body.member-ui[data-view="plan"] #m-scroll #plan-cols{display:none;}
@@ -3144,6 +3154,37 @@
      讀不到就都是 null —— 那時候走的是下面那份內建的五個人。 */
   let trip = null;
   let myMember = null;
+  /* 測試環境的小開關選單(Lulu 12-02):預覽網址(xxx-git-xxx.vercel.app)和本機才有,正式站永遠沒有。
+     切身分、團的時期、空的資料、AI 次數 —— **只改這台看到的畫面**,存在這台的 localStorage,不動伺服器的資料 */
+  const DEV_SW = /-git-/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const DEVX = (() => { if (!DEV_SW) return {}; try { return JSON.parse(localStorage.getItem("trippps-devx") || "{}") || {}; } catch (_) { return {}; } })();
+  /* ---- 測試環境的小開關選單(Lulu 12-02)---- */
+  if (DEV_SW) (function () {
+    const OPTS = [
+      ["role", "身分", [["", "真的身分"], ["owner", "團主"], ["deputy", "副團主"], ["member", "一般團員"], ["visitor", "還沒加入的訪客"], ["anon", "沒登入"]]],
+      ["period", "團的時期", [["", "真的日期"], ["before", "出發前(倒數)"], ["during", "旅行中"], ["after", "團已結束"]]],
+      ["empty", "資料", [["", "真的資料"], ["1", "全部空的(新團)"]]],
+      ["ai", "AI 次數", [["", "真的次數"], ["many", "還有很多次"], ["one", "剩 1 次"], ["out", "今天用完了"]]],
+    ];
+    const box = document.createElement("div");
+    box.id = "devsw";
+    const on = OPTS.some(o => DEVX[o[0]]);
+    box.innerHTML = '<button type="button" id="devsw-btn" aria-expanded="false" aria-label="測試開關">🧪' + (on ? '<i></i>' : "") + "</button>" +
+      '<div id="devsw-menu" hidden><b>測試開關</b><small>只改這台看到的畫面,不動真的資料</small>' +
+      OPTS.map(o => '<label>' + o[1] + '<select data-devx="' + o[0] + '">' +
+        o[2].map(v => '<option value="' + v[0] + '"' + ((DEVX[o[0]] || "") === v[0] ? " selected" : "") + ">" + v[1] + "</option>").join("") + "</select></label>").join("") +
+      '<div class="devsw-ops"><button type="button" id="devsw-reset">全部回到真的</button></div></div>';
+    document.body.appendChild(box);
+    const save = x => { try { localStorage.setItem("trippps-devx", JSON.stringify(x)); } catch (_) {} location.reload(); };
+    document.getElementById("devsw-btn").addEventListener("click", () => { const m = document.getElementById("devsw-menu"); m.hidden = !m.hidden; document.getElementById("devsw-btn").setAttribute("aria-expanded", String(!m.hidden)); });
+    box.addEventListener("change", e => {
+      const k = e.target.dataset.devx; if (!k) return;
+      const x = Object.assign({}, DEVX); if (e.target.value) x[k] = e.target.value; else delete x[k];
+      save(x);
+    });
+    document.getElementById("devsw-reset").addEventListener("click", () => save({}));
+  })();
+
   /* 測試環境(preview)才有的:團主可以切成「用成員身分看」。伺服器說了才算,正式站 dev 永遠是 false。 */
   let devEnv = false;
   let viewAs = "";
@@ -3199,6 +3240,9 @@
     const body = await api("?resource=team&t=" + encodeURIComponent(TRIP));
     trip = body.trip;
     myMember = body.me || null;
+    const devRole = { owner: "團主", deputy: "副團主", member: "成員" }[DEVX.role];
+    if (devRole && myMember) myMember = Object.assign({}, myMember, { role: devRole });
+    if (trip && DEVX.period) trip = Object.assign({}, trip, { ended: DEVX.period === "after" });
     devEnv = !!body.dev;
     isAdmin = !!body.admin;
     viewAs = body.viewAs || "";
@@ -3263,6 +3307,11 @@
        而寫入的那些請求跟讀取走的是同一個 `api()` —— 只在讀的時候帶的話,
        寫入會全部被判成「不知道你在哪一團」。 */
     if (TRIP && path.indexOf("t=") < 0) path += (path.indexOf("?") < 0 ? "?" : "&") + "t=" + encodeURIComponent(TRIP);
+    /* 測試開關:沒登入／還沒加入 → 照伺服器那樣回;空的資料 → 讀的時候五張表都當作是空的 */
+    if (DEVX.role === "anon" || DEVX.role === "visitor") {
+      if (/[?&]resource=team\b/.test(path)) { const e = new Error("測試開關"); e.why = DEVX.role === "anon" ? "login" : "not_member"; e.status = 401; throw e; }
+    }
+    if (DEVX.empty && (!init || !init.method || init.method === "GET") && /[?&]resource=(expenses|itinerary|wishes|seats|flights)\b/.test(path)) return { rows: [] };
     const res = await fetch(API + path, {
       ...init,
       credentials: "same-origin",
@@ -4238,7 +4287,7 @@
     const home = fl.filter(f => f.dir === "回程" && f.arrive).sort((a, b) => b.arrive.localeCompare(a.arrive))[0];
     const go = localDate(out ? out.depart : DAYS[0].date);
     const back = localDate(home ? home.arrive : OVERNIGHT);
-    const now = new Date();
+    const now = DEVX.period ? new Date(todayISO() + "T12:00:00") : new Date();
     if (now > back) box.innerHTML = "<b>回味中</b>";
     else if (now >= go) {
       /* 數日曆上的第幾天,跟上面的 DAY 幾對得起來 —— 不是從起飛算滿 24 小時 */
@@ -7569,6 +7618,12 @@
 
 
   function todayISO() {
+    /* 測試開關「團的時期」:出發前＝第一天前 14 天、旅行中＝第二天(只有一天就第一天)、已結束＝最後一天後 3 天 */
+    if (DEVX.period && trip && trip.start && trip.end) {
+      const add = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+      return DEVX.period === "before" ? add(trip.start, -14) : DEVX.period === "after" ? add(trip.end, 3)
+        : (trip.start < trip.end ? add(trip.start, 1) : trip.start);
+    }
     return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }
   /* 旅行途中就停在今天那一格,不然從第一天開始 */
@@ -11047,6 +11102,8 @@
      讀不到就不講 —— 講一個錯的數字比不講糟;那時候伺服器也不會擋。 */
   let aiMine = null;
   function paintAIQuota(u) {
+    /* 測試開關「AI 次數」:很多次／剩 1 次／用完了(只改畫面;伺服器還是照真的數) */
+    if (DEVX.ai) u = Object.assign({ limit: 25, when: "下午四點" }, u || {}, { left: DEVX.ai === "out" ? 0 : DEVX.ai === "one" ? 1 : 25 });
     aiMine = u || null;
     const box = el("ai-quota"), menu = el("menu-ai");
     el("ai-go").disabled = !!(u && u.left <= 0);   /* 伺服器也會擋;這裡先擋,免得等了幾秒才被拒絕 */
