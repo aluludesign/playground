@@ -11688,7 +11688,7 @@
     const box = el("ai-imgs");
     box.innerHTML = aiFiles.map((x, i) => '<span class="ai-im"><img src="' + x.url + '" alt=""><button type="button" data-ai-rm="' + i + '" aria-label="拿掉這張">✕</button></span>').join("");
     box.hidden = !aiFiles.length;
-    el("ai-img-name").textContent = extra || (aiFiles.length ? "已加入 " + aiFiles.length + " 張(最多 " + AI_MAX_IMGS + " 張)" : "");
+    el("ai-img-name").textContent = extra || "";   /* 「已加入 N 張」拿掉(Lulu 12-02);出錯的話照樣講 */
     el("ai-pick").disabled = aiFiles.length >= AI_MAX_IMGS;
   }
   function clearAIFiles() { aiFiles.forEach(x => URL.revokeObjectURL(x.url)); aiFiles = []; aiSent = []; paintAIFiles(); }
