@@ -9573,6 +9573,13 @@
           el("m-ss-card")._shut();
           return;
         }
+        /* 搜完有好幾個點、點了其中一個才出來的卡(Lulu 12-02):✕ = 收掉卡片、回到全部的點,搜尋留著 */
+        const out0 = seekBox(SS);
+        if (out0 && out0._hits && out0._hits.length > 1 && ssSel >= 0 && !out0._g) {
+          ssShow(out0._hits, true);
+          mWsSync();
+          return;
+        }
         const q = el("m-ss-frame").querySelector("input"), typed = root._typed != null ? root._typed : q ? q.value : "";
         root._typed = null;
         mWsBackToRecs();
