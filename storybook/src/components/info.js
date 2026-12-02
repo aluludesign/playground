@@ -26,7 +26,8 @@ const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
  * expanded：false = collapse（一行，超過用…）／true = expend
  * type：「info」（淡藍）｜「default」（中性：surface 底、outline 300 框、text 100、按鈕 Secondary、寬度跟著內容）
  * leadingIcon / collapseIcon / button：對應 Figma 的 Show leading icon／Show collapse icon／Show btn
- * button：true = 文字鈕「不再提醒」；"close" = 圓形叉叉鈕（Figma Button Tertiary／Icon Outlined／xs，icon clear）
+ * button：true = 文字鈕「不再提醒」；"close" = 圓形叉叉鈕（Figma Button Tertiary／Icon Outlined／xs，icon clear）；
+ *         "filled" = 實心主要鈕（Figma Button Primary／Filled／sm，例如搜尋結果最下面的「許願」），點了發出 ds-info-action
  * buttonLabel：按鈕文字（預設「不再提醒」；close 時是給讀螢幕的人聽的名字，預設「關閉提示」）
  */
 export function infoHTML({
@@ -43,13 +44,15 @@ export function infoHTML({
     : "";
   const btn = button === "close"
     ? buttonHTML({ label: buttonLabel === "不再提醒" ? "關閉提示" : buttonLabel, color: type === "default" ? "secondary" : "tertiary", variant: "icon-outlined", size: "xs", icon: CROSS }).replace('class="ds-btn', 'class="ds-info__close ds-btn')
+    : button === "filled"
+    ? buttonHTML({ label: buttonLabel, color: "primary", variant: "filled", size: "sm", leadingIcon: false }).replace('class="ds-btn', 'class="ds-info__action ds-btn')
     : button
     ? buttonHTML({ label: buttonLabel, color: type === "default" ? "secondary" : "tertiary", variant: "text", size: "xs", leadingIcon: false }).replace('class="ds-btn', 'class="ds-info__btn ds-btn')
     : "";
   return `<div class="ds-info${type === "default" ? " ds-info--default" : ""}${expanded ? " is-expanded" : ""}" role="note"><span class="ds-info__bg" aria-hidden="true"></span><div class="ds-info__body ds-wiggle-border">${leadingIcon ? INFO : ""}<p class="ds-info__text">${rich(text)}</p>${toggle}${btn}</div></div>`;
 }
 
-/** 點箭頭展開／收合（發出 ds-info-toggle）；點按鈕發出 ds-info-dismiss（要不要關掉由外面決定）；畫抖動外框 */
+/** 點箭頭展開／收合（發出 ds-info-toggle）；實心鈕發出 ds-info-action；其他按鈕發出 ds-info-dismiss（要不要關掉由外面決定）；畫抖動外框 */
 export function wireInfo(root = document) {
   root.querySelectorAll(".ds-info").forEach((info) => {
     if (info.dataset.wired) return;
@@ -65,6 +68,7 @@ export function wireInfo(root = document) {
         info.dispatchEvent(new CustomEvent("ds-info-toggle", { bubbles: true, detail: { expanded: open } }));
         return;
       }
+      if (e.target.closest(".ds-info__action")) { info.dispatchEvent(new CustomEvent("ds-info-action", { bubbles: true })); return; }
       if (e.target.closest(".ds-info__btn, .ds-info__close")) info.dispatchEvent(new CustomEvent("ds-info-dismiss", { bubbles: true }));
     });
   });

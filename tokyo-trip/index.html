@@ -1636,10 +1636,10 @@
     /* 團的設定(新外框,12-01 Lulu「跟費用頁一模一樣,間距也是」):整條貼齊對話框左右兩邊,做法跟花費頁的 #m-seg .m-segband 一樣 ——
        segmented sheet 的底往下多畫一截再裁掉,只露出頁籤那條(上面留 spacing/xl 給陰影);第一格離左邊 spacing/xl、格距 2xl。
        sheet 的底和選中那格用 bg:"bright"(12-01 Lulu:跟對話框的底一樣白),接下去的內容看起來就是同一張 */
-    #st-tabs.m-st-seg{display:block; margin:0 calc(-1 * var(--ds-comp-dialog-padding)) calc(var(--ds-sys-spacing-4xl) - var(--ds-comp-dialog-gap)); height:calc(var(--ds-sys-spacing-xl) + 38px);
+    .m-st-seg{display:block; margin:0 calc(-1 * var(--ds-comp-dialog-padding)) calc(var(--ds-sys-spacing-4xl) - var(--ds-comp-dialog-gap)); height:calc(var(--ds-sys-spacing-xl) + 38px);
       padding-top:var(--ds-sys-spacing-xl); overflow:hidden; box-sizing:border-box; flex:none;}
-    #st-tabs.m-st-seg .ds-segmented-sheet__body{height:80px; flex:none;}
-    #st-tabs.m-st-seg[hidden]{display:none;}
+    .m-st-seg .ds-segmented-sheet__body{height:80px; flex:none;}
+    .m-st-seg[hidden]{display:none;}
     .laygroup.st-tabs{display:flex; width:100%; overflow:hidden; margin-bottom:8px;}   /* 下面第一格的浮動標題會凸到框上,多留一點 */
     .st-tabs .st-tab.rm-chip{flex:1; justify-content:center; border:0; border-radius:0;}
     .st-tabs .st-tab.rm-chip + .st-tab.rm-chip{border-left:var(--ds-sys-border-xs) solid var(--ds-sys-color-outline-200);}
@@ -1967,7 +1967,23 @@
     /* Google 的清單在 #m-ss 外面:要疊在模糊上面 */
     body.m-ws #ss-q-out.m-show-uikit{z-index:6;}
     #m-ss-sheet .ds-segmented-sheet__content{overflow:auto; overscroll-behavior:contain;}
-    #m-ss-sheet[hidden], #m-ss-bottom[hidden], #m-ss-card[hidden]{display:none;}
+    #m-ss-sheet[hidden], #m-ss-bottom[hidden], #m-ss-card[hidden], #m-ss-direct[hidden]{display:none;}
+    /* 直接許願(Lulu 12-02,Figma 162197:18186 等):原本「不指定地點」分頁拿掉,改成搜尋結果最下面一條提示＋「許願」鈕,
+       按了跳出「直接許願○○」對話框(162770:19717)。提示離底 24、左右 16;上面的東西(清單、景點卡、Google 清單)底在它上面 16,
+       「搜地圖內的範圍」那一排在它上面 32。打留言(鍵盤出來)時不顯示 */
+    #m-ss-direct{position:absolute; left:var(--ds-sys-spacing-2xl); right:var(--ds-sys-spacing-2xl); bottom:24px; z-index:7;}
+    #m-ss-direct .ds-info{width:100%;}
+    body.m-ws-typing #m-ss-direct{display:none;}
+    body.m-ws-dw:not(.m-ws-typing){--m-ss-lift:calc(24px + var(--m-ss-dh,62px) + 16px);}
+    body.m-ws-dw:not(.m-ws-typing) #m-ss-sheet{bottom:var(--m-ss-lift);}
+    body.m-ws-dw:not(.m-ws-typing) #m-ss-card{bottom:var(--m-ss-lift);}
+    body.m-ws-dw:not(.m-ws-typing) #m-ss-card{--m-ss-card-top:calc(100% - var(--m-ss-lift) - min(var(--m-ss-peek,400px), 100% - var(--m-ss-under,160px) - var(--m-ss-lift)));}
+    body.m-ws-dw.m-ws-open #m-ss-card{--m-ss-card-top:calc(16px + env(safe-area-inset-top,0px));}
+    body.m-ws-dw.m-ws-g:not(.m-ws-open):not(.m-ws-typing) #m-ss-card{max-height:calc(100% - var(--m-ss-under,160px) - var(--m-ss-lift));}
+    body.m-ws.m-ws-dw:not(.m-ws-typing) #ss-q-out.m-show-uikit{bottom:var(--m-ss-lift); max-height:calc(100% - var(--m-ss-under,160px) - var(--m-ss-lift));}
+    body.m-ws-dw:not(.m-ws-typing) #m-ss-bottom{bottom:calc(24px + var(--m-ss-dh,62px) + 32px);}
+    #dw-overlay{z-index:80;}
+    #dw-form .ds-text-area__actions{display:none;}
     /* Figma 162205:34040:「重新搜尋整個「東京都」」底在 759/844(離螢幕底 85),提示在它上面 16;「搜地圖內的範圍」(33620)同一個位置 */
     #m-ss-bottom{position:absolute; left:0; right:0; bottom:85px; display:flex; flex-direction:column; align-items:center; gap:var(--ds-sys-spacing-2xl); pointer-events:none;}
     #m-ss-bottom > *{pointer-events:auto;}
@@ -2661,6 +2677,7 @@
   <div class="stack-ghost g1" id="fl-g1" hidden></div>
   <form class="signin wide" id="flight-form">
     <h2 id="fl-title">加一段交通</h2><span class="stack-n" id="fl-stack-n" hidden></span>
+    <div id="fl-seg" hidden></div>
     <p class="note" id="fl-ai" hidden></p>
     <div class="fld"><span class="rm-label">種類</span><div class="who kinds" id="fl-kinds" role="radiogroup" aria-label="種類"></div></div>
     <div class="grid2">
@@ -2694,6 +2711,7 @@
 <div class="overlay" id="exp-edit-overlay" hidden>
   <form class="signin wide" id="exp-edit-form">
     <h2 id="xe-h2">改這一筆</h2>
+    <div id="xe-seg" hidden></div>
     <p class="note" id="xe-ai" hidden></p>
     <div class="grid2">
       <div class="fld"><label class="rm-label" for="xe-date">日期</label><input class="rm-input" type="date" id="xe-date" required></div>
@@ -2773,7 +2791,8 @@
      存的時候走的是原本的 addWish / addStop / 座位那幾條路,權限也還是它們在管。 -->
 <div class="overlay" id="ai-overlay" hidden>
   <form class="signin" id="ai-form">
-    <h2>AI 幫你加</h2>
+    <h2 id="ai-h2">AI 幫你加</h2>
+    <div id="ai-seg" hidden></div>
     <!-- 你今天還能用幾次(見 api/_usage.js)。外層不掛 class:裡面那個 .note 是 display:flex,掛在同一層會蓋掉 [hidden] -->
     <div id="ai-quota" hidden></div>
     <!-- **打字、照片、拍照選圖都在同一個框裡**(2026-10-12,Lulu:「拍照、選圖移到想做什麼的框內(放最底下),讀進來的照片也一起移進去,框可以大一點」)。
@@ -2830,6 +2849,17 @@
   </form>
 </div>
 
+<div class="overlay" id="dw-overlay" hidden>
+  <form class="signin" id="dw-form">
+    <h2 id="dw-title">直接許願</h2>
+    <p>不選地點也能許願，願望地圖上不會出現地點指標。</p>
+    <div id="dw-box"></div>
+    <div class="ops">
+      <button type="submit" class="btn btn-main">送出許願</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="dw-cancel">取消</button>
+    </div>
+  </form>
+</div>
 <div class="overlay" id="wish-add-overlay" hidden>
   <form class="signin" id="wish-form">
     <h2>許一個願望</h2>
@@ -4486,6 +4516,7 @@
     el("fl-ai").hidden = true;
     el("fl-skip").hidden = true;
     showFlightErr("");
+    mDlgSeg("fl-seg", f ? null : "transport", "manual");
     el("flight-overlay").hidden = false;
     if (kind === "租車") el("fl-airline").focus(); else el("fl-no").focus();   /* 通票也從票名開始 */
   }
@@ -6984,7 +7015,7 @@
       return b.height ? b : null;
     };
     const ss = box.id === "ss-map";
-    const covers = ss ? ["#m-ss-card", "#m-ss-sheet", "#ss-q-out.m-show-uikit"]
+    const covers = ss ? ["#m-ss-card", "#m-ss-sheet", "#ss-q-out.m-show-uikit", "#m-ss-direct"]
       : mDetail ? ["#m-detail-card .m-dcard"] : state.tab === "wish" ? ["#m-wish-box .ds-sheet"] : ["#m-sheet-box .ds-sheet"];
     let bot = r.bottom;
     covers.forEach(q => { const b = vis(document.querySelector(q)); if (b && b.top > r.top && b.top < bot) bot = b.top; });
@@ -8644,7 +8675,8 @@
   const NAV_TAB = { plan: "plan", wish: "wish", transport: "fly", spend: "cost", me: "" };
   /* 底部導覽:團主、副團主最右邊多一顆 AI(12-01 Lulu 從正中間移過去)(Lulu 11-27;一般團員沒有 AI)。跟其他格一樣是藍圓,icon 用 bulb(Figma 161699:8188);
      按它打開 AI 對話框,不換頁、也不變成「現在這頁」。團結束了 AI 全關,這顆也不出現 */
-  const mNavAI = () => bellBoss() && !el("ai-btn").hidden;
+  /* 12-01 Lulu:AI 只用在加交通、記花費 —— 移進那兩個對話框的分頁,底部導覽不再放 AI */
+  const mNavAI = () => false;
   function mPaintNav() {
     const ai = mNavAI();
     if (el("m-nav")._ai === ai && el("m-nav").firstElementChild) return;
@@ -9175,7 +9207,7 @@
     el("m-wish-box").hidden = !wishView;
     if (!wishView) { document.body.classList.remove("m-wish-min", "m-wish-max", "m-wb-off", "m-iris-off"); return; }
     if (!el("m-iris").firstChild) {
-      el("m-iris").innerHTML = DS.irisButtonHTML({ label: "許個願，想去" + ((trip && trip.city) || "") + "哪？", size: "lg" });
+      el("m-iris").innerHTML = DS.irisButtonHTML({ label: "許個願，想去" + ((trip && trip.city) || "") + "哪？", size: "lg", icon: "bulb" });   /* 12-01 Lulu:前面換成燈泡(Figma 162182:13493) */
       DS.wireIris(el("m-iris"));
       el("m-iris").addEventListener("click", mOpenWishSearch);
     }
@@ -9382,7 +9414,7 @@
     mCloseWishSearchNow(sent);
   }
   function mCloseWishSearchNow(sent) {
-    document.body.classList.remove("m-ws", "m-ws-open", "m-ws-typing", "m-ws-g");
+    document.body.classList.remove("m-ws", "m-ws-open", "m-ws-typing", "m-ws-g", "m-ws-dw");
     const m = el("m-ss"); if (m) m.remove();
     const qo = seekBox(SS); if (qo) { qo.classList.remove("ds-app", "ds-pattern", "m-show-uikit"); qo._g = null; }
     if (!el("seek-screen").hidden) closeSeekScreen(!!sent);
@@ -9394,10 +9426,11 @@
     if (!root) {
       root = document.createElement("div");
       root.id = "m-ss"; root.className = "ds-app";
-      root.innerHTML = '<div id="m-ss-frame"></div><div id="m-ss-cal"></div><div id="m-ss-sheet" hidden></div><div id="m-ss-bottom" hidden></div><div id="m-ss-card" hidden></div>';
+      root.innerHTML = '<div id="m-ss-frame"></div><div id="m-ss-cal"></div><div id="m-ss-sheet" hidden></div><div id="m-ss-bottom" hidden></div><div id="m-ss-card" hidden></div><div id="m-ss-direct" hidden></div>';
       el("seek-screen").appendChild(root);
       root.addEventListener("ds-search-close", () => mCloseWishSearch(false));
       root.addEventListener("ds-segmented-select", e => { mWsTab = e.detail.key; mWsSheet(); });
+      root.addEventListener("ds-info-action", e => { if (e.target.closest("#m-ss-direct")) mDwOpen(); });
       /* 說明:叉叉關掉、標題後面的 i 叫回來(不重畫整塊,打到一半的留言不會不見) */
       const tip = on => { mWsTipOff = !on; const t = root.querySelector(".m-ss-tip"); if (t) t.hidden = !on; };
       root.addEventListener("ds-info-dismiss", e => { if (e.target.closest(".m-ss-tip")) tip(false); });
@@ -9503,6 +9536,7 @@
       /* 框清空也留著那張:空的時候就是「推薦」 */
       el("m-ss-sheet").hidden = false;
       mWsSheet();
+      mWsDirect();
     });
     inp.addEventListener("keydown", e => {
       /* 電腦:打字後按 ↓ 直接走進熱門地點清單(Lulu 11-22);在清單裡 ↑↓ 換、Enter 選(選了就直接搜) */
@@ -9604,7 +9638,7 @@
     /* 收起來過:下次出現時分頁籤的線要重畫一次 */
     if (box.hidden) { box._penKey = null; return; }
     const typed = el(SS).value.trim();
-    if (!typed) mWsTab = "hot";
+    mWsTab = "hot";
     let content;
     if (mWsTab === "hot") {
       mRecsLoad();
@@ -9624,17 +9658,12 @@
           info: it.type === "p" ? [[it.p.c, it.p.s].filter(Boolean).join("，"), it.p.k || ""].filter(Boolean) : [it.type === "h" ? "搜過" : "相似的說法"],
         }).replace("<button ", '<button data-m-sug="' + i + '" ')).join("") + "</div></section>" +
         DS.dividerWiggleHTML({ color: "outline-300" }) + recs;
-    } else {
-      /* Figma wish/form:標題 Body/sm/semi-bold ＋ 藍色 i;提示 Info type=info、沒有左邊 icon、右邊叉叉鈕。
-         預設打開;關掉之後點 i 才會再出現 */
-      content = '<div class="m-ss-direct"><h3><span>' + esc("直接許願" + (typed ? typed : "")) + "</span>" + DS.infoIconButtonHTML({ label: "顯示說明" }) + "</h3>" +
-        '<div class="m-ss-tip"' + (mWsTipOff ? " hidden" : "") + ">" + DS.infoHTML({ text: "不選地點直接許願，願望地圖上不會出現地點指標", type: "info", expanded: true, leadingIcon: false, collapseIcon: false, button: "close" }) + "</div>" +
-        DS.textAreaHTML({ photoButton: "+照片", cancel: "", submit: "送出許願" }) + "</div>";
     }
-    const tabs = typed ? [{ key: "hot", label: "熱門地點" }, { key: "none", label: "不指定地點" }] : [{ key: "hot", label: "熱門地點" }];
+    /* 「不指定地點」分頁拿掉(Lulu 12-02):直接許願改成最下面那條提示(mWsDirect)＋對話框 */
+    const tabs = [{ key: "hot", label: "熱門地點" }];
     /* 分頁數變了(1 ↔ 2)籤的線要重畫 */
     if (box._tabs !== tabs.length) { box._tabs = tabs.length; box._penKey = null; }
-    box.innerHTML = DS.segmentedSheetHTML({ items: tabs, selected: mWsTab, label: typed ? "熱門地點或不指定地點" : "熱門地點", content });
+    box.innerHTML = DS.segmentedSheetHTML({ items: tabs, selected: mWsTab, label: "熱門地點", content });
     DS.wireSegmented(box); DS.wireInfo(box); DS.wireTextArea(box); DS.wireWiggle(box);
     mPenSeg(box, mWsTab);
   }
@@ -9698,8 +9727,49 @@
       card.querySelectorAll("img").forEach(i => i.addEventListener("load", () => mWsPeek(card), { once: true }));
     }
     if (!r) { card.dataset.at = ""; mWsCardState(""); }
+    mWsDirect();
     requestAnimationFrame(() => mPlaceZoom(ssMap()));
   }
+  /* 搜尋結果最下面那條「不選地點也能許願○○」＋「許願」(Lulu 12-02,Figma 162197:18186／162205:33620 等):
+     框裡有字就出現(選了一個地點時,框裡是那個地點的名字);按「許願」跳出直接許願的對話框 */
+  function mWsDirect() {
+    const box = el("m-ss-direct");
+    if (!box) return;
+    const q = el(SS).value.trim();
+    box.hidden = !q;
+    document.body.classList.toggle("m-ws-dw", !!q);
+    if (!q) { box._q = null; return; }
+    if (box._q !== q) {
+      box._q = q;
+      box.innerHTML = DS.infoHTML({ text: "不選地點也能許願" + q + "，願望地圖上不會出現地點指標。", type: "default", expanded: true,
+        collapseIcon: false, button: "filled", buttonLabel: "許願" });
+      DS.wireInfo(box);
+    }
+    requestAnimationFrame(() => { if (box.offsetHeight) document.body.style.setProperty("--m-ss-dh", box.offsetHeight + "px"); });
+  }
+  /* 直接許願的對話框(Figma 162770:19717):標題「直接許願○○」、說明、「有什麼想說的？」留言框＋「+照片」、取消／送出許願 */
+  function mDwOpen() {
+    const q = el(SS).value.trim();
+    if (!q) return;
+    const ov = el("dw-overlay");
+    el("dw-title").textContent = "直接許願" + q;
+    el("dw-box").innerHTML = DS.textAreaHTML({ photoButton: "+照片", cancel: "", submit: "送出許願" });
+    DS.wireTextArea(el("dw-box"));
+    delete ov.dataset.keep;
+    ov.hidden = false;
+    setTimeout(() => { const t = el("dw-box").querySelector("textarea"); if (t) t.focus({ preventScroll: true }); }, 60);
+  }
+  el("dw-box").addEventListener("ds-text-area-photos", () => { el("dw-overlay").dataset.keep = "1"; });
+  el("dw-box").addEventListener("ds-text-area-submit", e => {
+    el("dw-overlay").hidden = true;
+    mWsSubmit(e.detail.value || "", true, e.detail.files || []);
+  });
+  el("dw-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const b = el("dw-box").querySelector(".ds-text-area__submit");
+    if (b) b.click();
+  });
+  el("dw-cancel").addEventListener("click", () => { el("dw-overlay").hidden = true; });
   /* 回到「沒打字、有推薦清單」那一頁(Lulu 11-25):卡片的 ✕、搜尋框的 ✕ 都走這裡。
      搜到的點、選的那一家都收掉,字清空,下面出現推薦。keep:搜尋框的 ✕(游標留在框裡,鍵盤不收) */
   function mWsBackToRecs(keep) {
@@ -10317,6 +10387,7 @@
     showExpError("");
     tuckMapForDialog(false);
     delete el("exp-edit-overlay").dataset.keep;
+    mDlgSeg("xe-seg", "expense", "manual");
     el("exp-edit-overlay").hidden = false;
   }
   el("add-exp-btn").addEventListener("click", openExpenseNew);
@@ -10422,6 +10493,7 @@
     el("xe-note").value = e.note || "";
     showExpError("");
     tuckMapForDialog(false);
+    mDlgSeg("xe-seg", null);
     el("exp-edit-overlay").hidden = false;
     el("xe-title").focus();
   }
@@ -10848,6 +10920,7 @@
      人按「確定」才走 addWish / addStop / 交通表單 —— 權限跟手動加一模一樣:
      許願誰都能加,行程和座位要通行碼。 */
   const AI_API = (CFG.apiBase || "").replace(/\/$/, "") + "/api/ai";
+  const AI_TIP0 = el("ai-tip").innerHTML;
   /* **一次最多 3 張**(2026-10-12 定案,只算 1 次 AI):先收原檔,按「交給 AI」才縮 —— 幾張要縮多小看張數 */
   const AI_MAX_IMGS = 3;
   let aiFiles = [];     /* [{ file, url(縮圖用的 objectURL), name }] */
@@ -10872,7 +10945,47 @@
   }
   const aiErr = (id, msg) => { el(id).textContent = msg || ""; el(id).hidden = !msg; };
 
-  function openAI() {
+  /* 12-01 Lulu:AI 只用在加交通、記花費 —— 從那兩個對話框的「AI 加多筆／AI 記多筆」分頁進來,aiMode 就是那一種 */
+  let aiMode = null;
+  const AI_MODE = {
+    transport: { title: "加一段交通", manual: "加一段交通", ai: "AI 加多筆", ask: "貼上或拍下交通資訊",
+      ph: "例:貼上訂位確認信／這張是車票或登機證／去程 12/26 IT206 桃園飛名古屋 08:45",
+      tip: "💡 好幾段寫在一起、或一張截圖裡有好幾段，<b>只算 1 次 AI</b>。讀到的每一段都會打開「加一段交通」讓你確認再存。" },
+    expense: { title: "記一筆", manual: "記一筆", ai: "AI 記多筆", ask: "貼上或拍下花費",
+      ph: "例:這張收據記一筆／晚餐 12000 日圓 阿輝付、計程車 2400 日圓",
+      tip: "💡 好幾筆寫在一起，<b>只算 1 次 AI</b>。一張收據會記成一筆(合計)，要分開記就打「分開記」。讀到的每一筆都會打開「記一筆」讓你確認再存。" },
+  };
+  /* 對話框上面的分頁(跟團的設定同一款 segmented,bg bright):kind=null 就不放 */
+  function mDlgSeg(slotId, kind, sel) {
+    const box = el(slotId);
+    if (!box) return;
+    /* AI 用不了(團結束了 AI 全關)就不放分頁,只剩手動那張 */
+    const on = !!kind && !!DS && document.body.classList.contains("member-ui") && editableFor(kind) && !el("ai-btn").hidden;
+    box.hidden = !on;
+    if (!on) { box.className = ""; box.innerHTML = ""; return; }
+    const m = AI_MODE[kind];
+    box.className = "m-st-seg";
+    box.innerHTML = DS.segmentedSheetHTML({ items: [{ key: "manual", label: m.manual }, { key: "ai", label: m.ai }], selected: sel, label: m.title + "的方式", bg: "bright" });
+    DS.wireSegmented(box);
+    if (!box._segWired) {
+      box._segWired = true;
+      box.addEventListener("ds-segmented-select", e => mDlgSwitch(box._kind, e.detail.key));
+    }
+    box._kind = kind;
+  }
+  const editableFor = k => k === "transport" ? mayFly() : editable("cost");
+  /* 換分頁＝換成另一個對話框(同一個位置,看起來像同一張換內容) */
+  function mDlgSwitch(kind, key) {
+    if (key === "ai") {
+      if (kind === "transport") closeFlight(); else closeExpEdit();
+      openAI(kind);
+    } else {
+      closeAI();
+      if (kind === "transport") openFlight(null); else openExpenseNew();
+    }
+  }
+  function openAI(mode) {
+    aiMode = AI_MODE[mode] ? mode : null;
     tuckMapForDialog(false);
     el("ai-form").reset(); clearAIFiles();
     /* **沒有通行碼的人只能做一件事:許願。** 所以問法也只問那一件 ——
@@ -10888,6 +11001,12 @@
       : "例:" + ["這家想去許願", editable("plan") ? "加到第 3 天晚上 7 點" : "", editable("seat") ? "這張是車票或訂位確認" : "",
           editable("cost") ? "這張收據記一筆" : ""].filter(Boolean).join("／");
     el("ai-img-name").textContent = "";
+    /* 從交通／花費的分頁進來:標題、問法、例子、提醒都只講那一種 */
+    const m = aiMode && AI_MODE[aiMode];
+    el("ai-h2").textContent = m ? m.title : "AI 幫你加";
+    if (m) { el("ai-ask-label").textContent = m.ask; el("ai-text").placeholder = m.ph; }
+    el("ai-tip").innerHTML = m ? m.tip : AI_TIP0;
+    mDlgSeg("ai-seg", aiMode, "ai");
     aiErr("ai-err", "");
     el("ai-form").hidden = false; el("ai-confirm").hidden = true;
     el("ai-overlay").hidden = false;
@@ -10929,6 +11048,7 @@
   }
   function closeAI() {
     el("ai-overlay").hidden = true;
+    aiMode = null;
     seekClear("ai-title");
     aiItems = []; aiItemTotal = 0; stackPaint("ai-confirm", 0, 0); delete el("ai-overlay").dataset.keep;
   }
@@ -11461,6 +11581,7 @@
     stackPaint("exp-edit-form", 0, 0);
     tuckMapForDialog(false);
     el("exp-edit-overlay").dataset.keep = "1";
+    mDlgSeg("xe-seg", null);
     el("exp-edit-overlay").hidden = false;
   }
 
@@ -11492,6 +11613,7 @@
     }
     openFlight(f ? f.id : null);
     flFromAI = true; flPhotoNums = r.photos || [];
+    mDlgSeg("fl-seg", null);   /* AI 讀到的那幾張不放分頁 */
     if (!f && KIND[r.kind]) {
       const i = el("fl-kinds").querySelector('input[value="' + r.kind + '"]');
       if (i) { i.checked = true; applyKind(r.kind); }
@@ -11674,7 +11796,7 @@
          以前只要訊息是英文開頭就當成斷線,伺服器當掉、回的不是 JSON、畫面自己出錯全部混在一起)。 */
       if (!res.ok) throw Object.assign(new Error(body && body.error ? body.error : "AI 那邊出錯了(HTTP " + res.status + "),再試一次;一直這樣就截圖給團主"), { said: true });
       if (!body) throw Object.assign(new Error("AI 回來的東西讀不懂(HTTP " + res.status + "),再試一次"), { said: true });
-      try { aiConfirm(body.result || {}); }
+      try { if (aiMode) aiModeGo(body.result || {}); else aiConfirm(body.result || {}); }
       catch (e) { throw Object.assign(new Error("AI 讀到了,但打開表單時出錯:" + e.message), { said: true }); }
     } catch (e) {
       /* 伺服器回的已經是一句完整的中文,再加「沒成功:」會變成兩層失敗。
@@ -11686,6 +11808,21 @@
     }
   });
 
+  /* 分頁進來的 AI:只收那一種,其他讀到的不管;讀到的直接打開那張表(好幾筆就疊起來一張一張確認) */
+  function aiModeGo(r) {
+    const parts = r.parts && r.parts.length ? r.parts : [{ intent: r.intent, legs: r.legs || [], items: itemsOf(r) }];
+    if (aiMode === "transport") {
+      const legs = [].concat(...parts.filter(p => p.intent === "transport").map(p => p.legs || []));
+      if (!legs.length) { aiErr("ai-err", "沒讀到交通。寫清楚是哪一段(日期、班次、從哪到哪),或換一張截圖。"); return; }
+      aiLast = { intent: "transport", legs, items: [], parts: [], message: r.message || "" };
+      keepAIPhotos(aiSent); closeAI(); startAIQueue(aiLast);
+    } else {
+      const items = [].concat(...parts.filter(p => p.intent === "expense").map(p => itemsOf(p)));
+      if (!items.length) { aiErr("ai-err", "沒讀到花費。寫清楚買了什麼、多少錢,或換一張收據的照片。"); return; }
+      aiLast = { intent: "expense", items, legs: [], parts: [], message: r.message || "" };
+      keepAIPhotos(aiSent); closeAI(); startItems(aiLast); openExpenseNextAI();
+    }
+  }
   function aiConfirmCheck() {
     const k = el("ai-kind").value, title = el("ai-title").value.trim();
     if (k === "wish") {
@@ -13034,7 +13171,7 @@
     "settings-overlay": ["st-cancel"], "invite-overlay": ["inv-close"], "flight-overlay": ["fl-cancel"],
     "exp-edit-overlay": ["xe-cancel"], "edit-overlay": ["se-cancel"], "pe-overlay": ["pe-cancel"], "stop-add-overlay": ["sf-cancel"],
     "ai-overlay": ["ai-cancel", "ai-cancel2"], "wish-add-overlay": ["wf-cancel"], "wish-edit-overlay": ["we-cancel"],
-    "time-overlay": ["tf-cancel"], "fund-top-overlay": ["ft-cancel"], "confirm-overlay": ["cf-cancel"], "members-overlay": ["mb-close"], "photo-overlay": ["ph-close"], "pick-overlay": ["pk-cancel"],
+    "time-overlay": ["tf-cancel"], "fund-top-overlay": ["ft-cancel"], "confirm-overlay": ["cf-cancel"], "members-overlay": ["mb-close"], "photo-overlay": ["ph-close"], "pick-overlay": ["pk-cancel"], "dw-overlay": ["dw-cancel"],
     /* 全螢幕地圖搜尋:沒有「外面」可以點,只有 Esc。改過 = 搜尋框改了字,或選起了一個地點 */
     "seek-screen": ["ss-x"],
   };
@@ -13080,7 +13217,7 @@
      輸入框換成外框輸入框(fieldHTML 的結構),input／select 本身沒換,id 和監聽都還在。
      照片放大、全螢幕地圖搜尋不是對話框,不換。開團/登入那張卡也換,但沒有 ✕ 和下面那排(它不能關)。 */
   const DS_DIALOGS = ["settings-overlay", "invite-overlay", "flight-overlay", "exp-edit-overlay", "edit-overlay", "stop-add-overlay",
-    "ai-overlay", "wish-add-overlay", "wish-edit-overlay", "time-overlay", "fund-top-overlay", "confirm-overlay", "members-overlay", "pick-overlay", "pe-overlay"];
+    "ai-overlay", "wish-add-overlay", "wish-edit-overlay", "time-overlay", "fund-top-overlay", "confirm-overlay", "members-overlay", "pick-overlay", "pe-overlay", "dw-overlay"];
   const FIXED_TYPES = ["select-one", "date", "time", "datetime-local", "month", "color"];
   function dsDressField(fld) {
     if (fld.dataset.dsField) return;

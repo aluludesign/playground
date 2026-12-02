@@ -56,6 +56,10 @@ export const 全部狀態 = {
 <p class="note">這一排是真的按鈕：移上去、按住、用 Tab 移到上面看看。</p>
 <div class="iris-row">${SIZES.map((z) => irisButtonHTML({ size: z.key })).join("")}${irisButtonHTML({ disabled: true })}</div>
 </section>
+<section class="tk"><h2>前面的 icon</h2>
+<p class="note"><code>icon: "sparkle"</code>（預設，AI 星星）、<code>icon: "bulb"</code>（燈泡 icon/bulb outlined；許願頁那顆「許個願，想去哪？」用這個，Figma 162182:13493）。</p>
+<div class="iris-row">${irisButtonHTML({ label: "AI 幫你加" })}${irisButtonHTML({ label: "許個願，想去東京哪？", size: "lg", icon: "bulb" })}</div>
+</section>
 <section class="tk"><h2>只有 icon／只有文字</h2>
 <div class="iris-row">${irisButtonHTML({ showText: false })}${irisButtonHTML({ leadingIcon: false })}${irisButtonHTML({ size: "sm", showText: false })}</div>
 </section>

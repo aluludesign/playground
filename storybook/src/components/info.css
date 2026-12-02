@@ -151,3 +151,9 @@
   outline-offset: 2px;
   border-radius: var(--ds-sys-radius-full);
 }
+
+/* 實心主要鈕（button="filled"，Figma Button Primary／Filled／sm）：靠右、上下置中 */
+.ds-info__action {
+  flex: none;
+  align-self: center;
+}
