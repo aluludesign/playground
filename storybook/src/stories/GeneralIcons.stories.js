@@ -1,6 +1,6 @@
 import { iconPage } from "../icon-page.js";
 
-// 一般 icon：Figma「icon」區塊（node 162443:14521）的 17 組 component set（12-01 加了 peoploe、12-02 加了 pen），
+// 一般 icon：Figma「icon」區塊（node 162443:14521）的 18 組 component set（12-01 加了 peoploe、12-02 加了 pen 和 trash），
 // 每組 outlined／solid／duotone／sticker（peoploe_plus 的線條版在 Figma 叫 Style3）。
 // 檔案由 Figma 匯出，只保留 component 本身（拿掉外層 section 的底色與虛線框）。
 // 名稱照 Figma 原樣（含 peoploe、calender、triangel、start 等拼法）。
@@ -25,6 +25,7 @@ const ITEMS = [
   "money",
   "eye",
   "pen",
+  "trash",
 ];
 
 const render = () =>
