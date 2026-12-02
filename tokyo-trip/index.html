@@ -8315,7 +8315,7 @@
   }
   /* ---- 從許願挑點加進行程(12-01 Lulu) ---- */
   let mPick = null;
-  /* from:"plan" = 從行程頁空白那天的「新增行程」進來(Lulu 12-02),跟編輯行程的 ＋ 一樣,只是 ✕／加完回行程頁 */
+  /* from:"plan" = 從行程頁空白那天的「新增行程」進來(Lulu 12-02),跟編輯行程的 ＋ 完全一樣(加完回編輯行程) */
   function mPickOpen(day, from) {
     if (!mayEdit("plan") || mPick) return;
     mPick = { day: day || mPeDay, sel: [], from: from || "" };
@@ -8333,10 +8333,16 @@
   }
   function mPickLeave() {
     if (!mPick) return;
-    const day = mPick.day, fromPlan = mPick.from === "plan";
+    const day = mPick.day;
     mPick = null;
     mPeDay = day;
-    if (!fromPlan) { const pg = el("m-pe"); pg.hidden = false; pg.classList.add("is-open"); mPaintPlanEdit(); }
+    /* 不管從哪裡進來(編輯行程的 ＋、空白那天的「新增行程」),加完或 ✕ 都回到編輯行程(Lulu 12-02) */
+    const pg = el("m-pe");
+    if (!pg._wired) mWirePlanEdit();
+    clearTimeout(mPeShut);
+    pg.hidden = false; pg.classList.add("is-open");
+    DS.wireTripHeader(pg.querySelector(".m-pe-head"));
+    mPaintPlanEdit();
     document.body.classList.add("m-pick-out");
     setTimeout(() => {
       document.body.classList.remove("m-pick", "m-pick-out");
@@ -8368,7 +8374,7 @@
     const n = mPick.sel.length, md = mmdd(mPick.day);
     const ok = DS.buttonHTML({ label: n ? "加進 " + md + " 的行程（" + n + "）" : "點願望選要加進 " + md + " 的",
       color: "primary", variant: "filled", size: "lg", leadingIcon: false }).replace("<button ", "<button data-pick-ok " + (n ? "" : "disabled "));
-    const x = DS.scrimButtonHTML({ icon: "cross", size: "md", color: "scrim", label: mPick.from === "plan" ? "不加了,回到行程" : "不加了,回到編輯行程" });
+    const x = DS.scrimButtonHTML({ icon: "cross", size: "md", color: "scrim", label: "不加了,回到編輯行程" });
     el("m-pick").innerHTML = '<div class="m-pick-x" data-pick-x>' + x + '</div><div class="m-pick-bar">' + ok + "</div>";
     if (!el("m-pick")._wired) {
       el("m-pick")._wired = true;
