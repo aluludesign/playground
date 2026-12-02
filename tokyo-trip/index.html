@@ -1578,6 +1578,11 @@
     .ai-box > .rm-input,.ai-box > .rm-input:hover,.ai-box > .rm-input:focus,.ai-box > .rm-input:focus-visible{display:block; width:100%;
       min-height:160px; border:0; box-shadow:none; background:transparent; resize:none;}
     .ai-box > .ai-imgs{padding:0 var(--ds-sys-spacing-2xl);}
+    /* 照片和下面「選圖」之間拉開(Lulu 12-02:放了照片會跟按鈕黏在一起) */
+    #ai-imgs:not([hidden]){margin-bottom:var(--ds-sys-spacing-2xl);}
+    /* AI 填好的那段說明(fl-ai／xe-ai)改用設計系統的提示 Info(Lulu 12-02);原本的 <p> 留著給程式寫字,畫面上看 Info */
+    .m-ai-src{display:none !important;}
+    .m-ai-info[hidden]{display:none;}
     .ai-box > .ai-tools{display:flex; align-items:center; gap:var(--ds-sys-spacing-md); flex-wrap:wrap; cursor:default;
       padding:var(--ds-sys-spacing-xl) var(--ds-sys-spacing-2xl) var(--ds-sys-spacing-2xl);}
     /* Dropdown：原生箭頭換成 Figma 的 arrow_drop_down（形狀用 mask，顏色吃變數）；對焦＝選單打開，箭頭朝上 */
@@ -2804,9 +2809,7 @@
         <!-- 一次最多 3 張(2026-10-12 定案):選好的排成一排小縮圖,每張可以拿掉 -->
         <div class="ai-imgs" id="ai-imgs" hidden></div>
         <div class="ai-tools" id="ai-img-row">
-          <!-- 拍照:手機、平板才有(觸控螢幕)。capture 叫系統直接開相機,不先問要從哪裡選 -->
-          <button type="button" class="btn btn-sm" id="ai-shoot" hidden>📷 拍照</button>
-          <input type="file" accept="image/*" capture="environment" id="ai-cam" hidden>
+          <!-- 「拍照」拿掉了(Lulu 12-02):只留選圖,手機上選圖一樣可以拍 -->
           <button type="button" class="btn btn-sm" id="ai-pick">🖼️ 選圖(最多 3 張)</button>
           <input type="file" accept="image/*" id="ai-file" multiple hidden>
           <span id="ai-img-name"></span>
@@ -11678,8 +11681,6 @@
   /* 怎麼關:見「對話框怎麼關」那一段(2026-09-29 起全部一致)。這一張裝著**拿不回來的東西** ——
      你上傳的照片、AI 讀出來的結果 —— 所以選了照片就算改過(檔案欄選完會清空,光比欄位看不出來)。 */
   /* 兩條路進同一張圖:「拍照」直接開相機(手機、平板才有),「選一張圖」從相簿或電腦裡挑(Lulu,2026-09-30) */
-  el("ai-shoot").hidden = !(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
-  el("ai-shoot").addEventListener("click", () => el("ai-cam").click());
   el("ai-pick").addEventListener("click", () => el("ai-file").click());
   /* 框裡空白的地方(縮圖、按鈕以外)點下去 → 進去打字,跟一般的輸入框一樣 */
   el("ai-box").addEventListener("click", ev => { if (!ev.target.closest("button, input, .ai-im")) el("ai-text").focus(); });
@@ -11688,7 +11689,7 @@
     box.innerHTML = aiFiles.map((x, i) => '<span class="ai-im"><img src="' + x.url + '" alt=""><button type="button" data-ai-rm="' + i + '" aria-label="拿掉這張">✕</button></span>').join("");
     box.hidden = !aiFiles.length;
     el("ai-img-name").textContent = extra || (aiFiles.length ? "已加入 " + aiFiles.length + " 張(最多 " + AI_MAX_IMGS + " 張)" : "");
-    el("ai-pick").disabled = el("ai-shoot").disabled = aiFiles.length >= AI_MAX_IMGS;
+    el("ai-pick").disabled = aiFiles.length >= AI_MAX_IMGS;
   }
   function clearAIFiles() { aiFiles.forEach(x => URL.revokeObjectURL(x.url)); aiFiles = []; aiSent = []; paintAIFiles(); }
   function takeAIImage(ev) {
@@ -11750,7 +11751,6 @@
     return out;
   }
   el("ai-file").addEventListener("change", ev => takeAIImage(ev, false));
-  el("ai-cam").addEventListener("change", ev => takeAIImage(ev, true));
   el("ai-kind").addEventListener("change", aiShowKind);
   /* 跳過這一筆:不存,直接下一筆;最後一筆跳過就關 */
   /* 「跳過」在一批裡是「不要這筆」;單筆的時候它不出現 */
@@ -13326,6 +13326,24 @@
       /* AI 那張「先問」→「確認一下」換卡的時候也畫一次 */
       ov.querySelectorAll(".signin").forEach(c => new MutationObserver(() => { if (!c.hidden && !ov.hidden) dsDrawTitle(ov); })
         .observe(c, { attributes: true, attributeFilter: ["hidden"] }));
+    });
+    /* AI 填好的那段說明:原本的 <p> 照舊被各處寫字、藏起來,這裡照著它畫一張 Info */
+    ["fl-ai", "xe-ai"].forEach(id => {
+      const p = el(id);
+      if (!p || p.classList.contains("m-ai-src")) return;
+      const box = document.createElement("div");
+      box.className = "m-ai-info"; box.hidden = true;
+      p.after(box); p.classList.add("m-ai-src");
+      const paint = () => {
+        const t = p.textContent.trim();
+        box.hidden = p.hidden || !t;
+        if (box.hidden || box._t === t) return;
+        box._t = t;
+        box.innerHTML = DS.infoHTML({ text: t, type: "info", expanded: true, collapseIcon: false, button: false });
+        DS.wireInfo(box);
+      };
+      new MutationObserver(paint).observe(p, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true });
+      paint();
     });
     /* 開團/登入那張卡:內容每次由 openHome() 整張換掉,換完再套一次 */
     const home = el("home-card"), hov = el("home-overlay");
