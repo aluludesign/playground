@@ -1862,8 +1862,9 @@
       /* 許願牆一樣(Lulu 12-02):左邊固定一欄、一排兩張、整欄上下捲;不拖、沒有 ✕、沒有把手、地圖不糊 */
       #m-wish-box .ds-sheet{right:auto; width:calc(250px * 2 + var(--ds-sys-spacing-2xl) + var(--ds-sys-spacing-4xl) * 2); left:0; border-radius:0; pointer-events:auto;}
       #m-wish-box .ds-sheet .ds-sheet__handle, #m-wb-close{display:none !important;}
-      #m-wish-box .ds-sheet__header{height:var(--ds-sys-spacing-2xl);}
-      body.member-ui #m-wish-box .ds-sheet__body{overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; flex:1 1 auto; min-height:0;}
+      /* 卡片往上捲要一路捲到畫面最上緣,不要在把手那條線被切掉(Lulu 12-02):把手那格高度歸零,原本的 40 改成捲動區自己的上內距 */
+      body.member-ui #m-wish-box .ds-sheet__header{height:0;}
+      body.member-ui #m-wish-box .ds-sheet__body{overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; flex:1 1 auto; min-height:0; padding-top:40px;}
       #m-wish-box .ds-wboard{overflow:visible;}
       #m-wish-box .ds-wboard__wall{display:grid; grid-template-columns:repeat(2, 250px); width:auto;}
       #m-wish-box .ds-wboard__col{display:contents;}
@@ -9268,6 +9269,10 @@
     mWishKey = k;
     mWishSheet.refresh();
   }
+  /* 視窗大小變了(電腦版拉視窗、開關書籤列)→ 許願牆跟著重算高度;不然會停在舊的高度,上面空一截、卡片在那條線被切掉(Lulu 12-02) */
+  /* 只管電腦版(和剛從電腦版縮成手機寬的那一下);手機開鍵盤也會 resize,不要讓面板跟著跳 */
+  let mWishWasDesk = false;
+  window.addEventListener("resize", () => { const d = mDesk(); if (d || mWishWasDesk) mWishRefit(); mWishWasDesk = d; });
   /* 牆的上緣碰到許願鈕 → 許願鈕淡出;牆下去 → 淡回來 */
   function mWishIris(shown) {
     const iris = el("m-iris");
