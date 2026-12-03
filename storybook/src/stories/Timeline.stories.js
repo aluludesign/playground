@@ -1,5 +1,5 @@
 // 時間軸：Figma「timeline set」（162075:11123）、「schedule/detail」（162075:10954）、「attraction photos」（162093:14097）
-import { timelineHTML, scheduleDetailHTML, attractionPhotosHTML, wireTimeline } from "../components/timeline.js";
+import { timelineHTML, scheduleDetailHTML, attractionPhotosHTML, wireTimeline, STICKER_NAMES } from "../components/timeline.js";
 import photo from "../images/sample-attraction.jpg";
 
 const USAGE = `import { timelineHTML, wireTimeline } from "./components/timeline.js";
@@ -20,6 +20,8 @@ const ITEMS = [
   { key: "s2", n: 2, time: "11:30", color: 14, title: "東京晴空塔", meta: ["日本，東京都", "景點"], note: "千本鳥居清早去人超少，景色絕美！", photos: [photo, photo] },
   { key: "s3", n: 3, time: "14:00", color: 14, title: "築地市場吃海鮮", meta: ["日本，東京都", "餐廳"], wiki: WIKI, photos: [photo] },
   { key: "s4", n: 4, time: "18:00", color: 14, title: "東京鐵塔", meta: ["日本，東京都", "景點"] },
+  { key: "s5", n: 5, time: "19:30", color: 14, title: "淺草今半", meta: ["日本，東京都", "餐廳"] },
+  { key: "s6", n: 6, time: "21:00", color: 14, title: "JR 東京駅", meta: ["日本，東京都", "車站"] },
 ];
 
 export default { title: "Components/時間軸 Timeline" };
@@ -39,7 +41,8 @@ export const 全部 = {
 <table><thead><tr><th></th><th>預覽</th><th>說明</th></tr></thead><tbody>
 <tr><td class="nm">小卡 left</td><td style="width:200px">${scheduleDetailHTML({ wiki: WIKI, note: "千本鳥居清早去人超少，景色絕美！" })}</td><td class="al">卡在時間軸右邊；泡泡尖角貼齊上緣、在右邊外面（Figma alignment=left）</td></tr>
 <tr><td class="nm">小卡 right</td><td style="width:200px">${scheduleDetailHTML({ align: "right", note: "想吃那家烤布蕾" })}</td><td class="al">卡在時間軸左邊，靠右對齊；尖角貼齊上緣、在左邊外面</td></tr>
-<tr><td class="nm">照片 variants</td><td style="padding:16px;display:flex;flex-wrap:wrap;gap:16px" id="photo-variants">${[1, 2, 6, 5, 4, 3].map((v) => `<span data-v="${v}">${attractionPhotosHTML({ photos: [photo, photo, photo].slice(0, v <= 2 ? 3 : v >= 5 ? 2 : 1), variant: v })}</span>`).join("")}</td><td class="al">Figma variants 1、2（3 張）／6、5（2 張）／4、3（1 張）；照片有多種樣式，隨機變化（同一個 key 每次都一樣）；最多疊 3 張，第一張在最上面；沒有照片就空著</td></tr>
+<tr><td class="nm">照片 variants</td><td style="padding:16px;display:flex;flex-wrap:wrap;gap:16px" id="photo-variants">${[1, 2, 6, 5, 4, 3].map((v) => `<span data-v="${v}">${attractionPhotosHTML({ photos: [photo, photo, photo].slice(0, v <= 2 ? 3 : v >= 5 ? 2 : 1), variant: v })}</span>`).join("")}</td><td class="al">Figma variants 1、2（3 張）／6、5（2 張）／4、3（1 張）；照片有多種樣式，隨機變化（同一個 key 每次都一樣）；最多疊 3 張，第一張在最上面；沒有照片就空著或放貼紙（見下一列）</td></tr>
+<tr><td class="nm">沒照片的貼紙</td><td style="padding:16px;display:flex;flex-wrap:wrap;gap:8px">${STICKER_NAMES.map((n) => `<span title="${n}">${attractionPhotosHTML({ sticker: { name: n } })}</span>`).join("")}</td><td class="al">沒有照片的那格放一張貼紙小插圖（15 張）。跟那一站有關的優先（交通→電車、神社寺廟→御守、吃的→便當拉麵、咖啡甜點→咖啡、住宿→行李箱、海邊→太陽眼鏡草帽、公園山→背包指南針、景點→相機明信片），對不到的從一般旅行小物裡挑；同一天不重複，大約三格放兩格，但第一站沒照片一定放；同一個 key 每次都一樣。<code>timelineHTML({ stickers: false })</code> 可以關掉</td></tr>
 <tr><td class="nm">沒有行程</td><td style="width:342px">${timelineHTML({ items: [] })}</td><td class="al">那天還沒排東西</td></tr>
 </tbody></table></section>
 

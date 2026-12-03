@@ -75,6 +75,16 @@
   -webkit-tap-highlight-color: transparent;
 }
 .ds-photos--empty { cursor: default; }
+/* 沒照片那格的貼紙小插圖（stickersFor 挑的）：跟照片同一格 90×90，貼紙自己有白邊和灰框，不另外加陰影 */
+.ds-photos__sticker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
 /* Figma：陰影加在整組上（Elevation/component/sm，兩層），所以上面那張的影子不會落在下面那張上 → 用 filter 對整組合起來的形狀投影 */
 .ds-photos__stack {
   position: absolute;
