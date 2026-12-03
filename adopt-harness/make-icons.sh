@@ -38,17 +38,18 @@ W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT INT TERM
 cp "$SVG" "$W/icon.svg"
 
-# <樣式> 那格是套在 <img> 上的 CSS。maskable 版靠它把圖形縮進安全圈,
-# 縮完露出來的四周由 background 補成同一個底色(#FFF7ED),不然會是透明的。
-shot () {  # shot <檔名> <邊長> <樣式>
+# <樣式> 那格是套在 <img> 上的 CSS。舊的 maskable 版靠它把整張圖縮進安全圈,
+# 縮完露出來的四周由 background 補成圖示的底色(#F2F1ED),不然會是透明的。
+# <來源> 預設是 icon.svg;maskable 版有 <view id="maskable"> 時改用 icon.svg#maskable。
+shot () {  # shot <檔名> <邊長> <樣式> [來源]
   cat > "$W/_i.html" <<HTML
 <!doctype html><meta charset="utf-8">
 <style>
-  html,body{margin:0;padding:0;background:#FFF7ED}
+  html,body{margin:0;padding:0;background:#F2F1ED}
   body{width:${2}px;height:${2}px;overflow:hidden}
   img{display:block;width:${2}px;height:${2}px;$3}
 </style>
-<img src="icon.svg">
+<img src="${4:-icon.svg}">
 HTML
   # --window-size 要跟邊長一模一樣,--force-device-scale-factor=1 也不能省:
   # shoot.sh 那邊用的是 2,照抄過來會得到雙倍尺寸的檔,而 manifest 裡寫的
@@ -63,15 +64,21 @@ HTML
 echo "出圖到 $OUT:"
 shot icon-192.png          192 ""
 shot icon-512.png          512 ""
-# 0.68:Android 的安全圈是中心直徑 80%,方形圖形的對角線要塞進那個圓,
-# 還得留一點邊 —— 畫滿的話塔腳和地平線兩端會被裁掉。
-shot icon-maskable-512.png 512 "transform:scale(.68)"
+# Android 的安全圈是中心直徑 80%,圖形要塞進那個圓,不然會被裁掉。
+# 2026-12-03 起圖示有格紋背景:整張縮小的話,格紋會停在一個小方框裡,四周一圈素色。
+# 所以 icon.svg 自己帶一個 <view id="maskable">,只把 viewBox 放大,
+# 圖形縮進安全圈、格紋照樣鋪滿。沒有這個 view 的 SVG 才退回舊的整張縮 0.68。
+if grep -q 'id="maskable"' "$SVG"; then
+  shot icon-maskable-512.png 512 "" "icon.svg#maskable"
+else
+  shot icon-maskable-512.png 512 "transform:scale(.68)"
+fi
 # iOS 自己會把這張切圓角,所以要滿版、不要自帶圓角,也不要透明。
 shot apple-touch-icon.png  180 ""
 
 # 解析得過不等於畫得出來:路徑寫壞、顏色打錯、transform 把圖形推到畫面外,
 # 出來一樣是一張純底色的方塊,而且尺寸正確、檔案存在、腳本回 0。
-# 所以每張都數一次顏色 —— 塔的琥珀色至少要佔得到一點面積,不然就是沒畫上去。
+# 所以每張都數一次顏色 —— 圖形的深棕描邊至少要佔得到一點面積,不然就是沒畫上去。
 python3 - "$OUT" <<'PY' || exit 5
 import sys, zlib, struct, pathlib
 
@@ -107,9 +114,11 @@ def pixels(p):
     return w, h, ch, out
 
 near = lambda v, t: all(abs(v[j] - t[j]) <= 12 for j in range(3))
-# 2026-10-02 起圖形是 emoji 🗼(紅白,不是琥珀色):改數「不是底色」的像素 —— 要擋的一樣是「整張只有底色」
-BG, bad = (0xFF, 0xF7, 0xED), False
-# 門檻分兩級。maskable 那張的圖形縮到 0.68,面積只剩 0.46 倍,琥珀色自然少一半 ——
+# 2026-12-03 起圖形是貼紙風的東京鐵塔,背景是格紋:「不是底色」的像素已經擋不住空圖
+# (格紋線本身就不是底色,只有背景也會過關)。改數描邊的深棕 #652D15 ——
+# 格紋線只有 8% 濃度,不會被算進來;要擋的一樣是「整張只有背景」。
+INK, bad = (0x65, 0x2D, 0x15), False
+# 門檻分兩級。maskable 那張的圖形縮到 0.82,面積只剩 0.67 倍,深棕自然少一些 ——
 # 拿滿版那張的門檻去套它會誤報。要擋的是「完全沒畫上去」(0%),不是「畫小了」,
 # 所以兩個門檻都離 0 很近就夠,不必貼著實測值。
 FLOOR = {"icon-192.png": 3.0, "icon-512.png": 3.0,
@@ -117,10 +126,10 @@ FLOOR = {"icon-192.png": 3.0, "icon-512.png": 3.0,
 for name, floor in FLOOR.items():
     p = pathlib.Path(sys.argv[1]) / name
     w, h, ch, rows = pixels(p)
-    hit = sum(1 for r in rows for x in range(0, w * ch, ch) if not near(r[x:x+3], BG))
+    hit = sum(1 for r in rows for x in range(0, w * ch, ch) if near(r[x:x+3], INK))
     pct = 100.0 * hit / (w * h)
     ok = pct >= floor
-    print("  %-22s %dx%d  塔佔 %.1f%%(至少要 %.1f%%)  %s"
+    print("  %-22s %dx%d  描邊佔 %.1f%%(至少要 %.1f%%)  %s"
           % (name, w, h, pct, floor, "✓" if ok else "✗ 幾乎是空的底色"))
     bad |= not ok
 if bad:
