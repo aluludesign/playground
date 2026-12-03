@@ -4376,17 +4376,17 @@
       if (k === "飛機" && d0 === day && f.dir !== "其他") {
         const t = toMin(hhmm(f.depart));
         if (t != null && t >= 150) out.push({ time: toHHMM(t - 150), title: port(f.from).sub + " 報到",
-          place: (f.airline ? f.airline + " " : "") + f.no + " · 建議起飛前 2.5 小時", note: f.note || "" });
+          place: (f.airline ? f.airline + " " : "") + f.no + " · 建議起飛前 2.5 小時", note: f.note || "", kind: k });
       }
       const go = k === "飛機" ? f.no + " 起飛"
         : k === "租車" ? "取車" + (f.airline ? " · " + f.airline : "")
         : legName(f) + " " + K.t0;
       const end = k === "租車" ? "還車" + (f.airline ? " · " + f.airline : "")
         : "抵達 " + (k === "飛機" ? (port(f.to).sub || f.to) : f.to);
-      if (d0 === day) out.push({ time: hhmm(f.depart), title: go, place: f.from });
+      if (d0 === day) out.push({ time: hhmm(f.depart), title: go, place: f.from, kind: k });
       /* 半夜落地(OVERNIGHT)的那一筆併在最後一天顯示,跟 stopsOn 同一條規則 */
       if (d1 === day || (day === LAST_DAY && d1 === OVERNIGHT && d0 !== d1))
-        out.push({ day: d1, time: hhmm(f.arrive), title: end, place: f.to });
+        out.push({ day: d1, time: hhmm(f.arrive), title: end, place: f.to, kind: k });
     });
     return out.filter(a => a.time).map(a => Object.assign({ anchor: true }, a));
   }
@@ -8737,6 +8737,7 @@
         key: x.id || ("a" + i), n: i + 1, time: (x.time || "") + (x.day === OVERNIGHT && state.day !== OVERNIGHT ? "+1" : ""),
         color: d ? dayColorN(d.n) : 5, title: x.title || "", meta: [region, g.k || ""],
         note: x.note || "", photos: stopPhotos(x),
+        topic: x.kind || "",   /* 交通節點的交通方式(飛機、火車…):沒照片那格挑貼紙用,小卡上不顯示(Lulu 12-03) */
       };
     });
     el("m-tl").innerHTML = DS.timelineHTML({ items, end: items.length ? "Day end" : "", /* 空的那天不要 Day end(Lulu 12-02) */ empty: editable("plan") ? "這天還沒有行程。" : "這天還沒有行程，等有人排進來就會出現。" });
