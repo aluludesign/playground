@@ -7154,7 +7154,8 @@
     };
     const ss = box.id === "ss-map";
     const covers = ss ? ["#m-ss-card", "#m-ss-sheet", "#ss-q-out.m-show-uikit", "#m-ss-direct"]
-      : mDetail ? ["#m-detail-card .m-dcard"] : state.tab === "wish" ? ["#m-wish-box .ds-sheet"] : ["#m-sheet-box .ds-sheet"];
+      /* 細節卡要量「現在這一張」(.is-cur):第一張滑到畫面外時不在地圖下面,量它會以為沒有東西擋,＋／− 就被現在這張蓋住(Lulu 12-04) */
+      : mDetail ? ["#m-detail-card .m-dcard.is-cur"] : state.tab === "wish" ? ["#m-wish-box .ds-sheet"] : ["#m-sheet-box .ds-sheet"];
     let bot = r.bottom;
     /* 電腦版行程表在左邊一欄(右緣離地圖右邊很遠):在旁邊,不算蓋住下面 */
     covers.forEach(q => { const b = vis(document.querySelector(q)); if (b && b.right > r.right - 40 && b.top > r.top && b.top < bot) bot = b.top; });
