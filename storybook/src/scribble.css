@@ -1,0 +1,18 @@
+/* 塗色動畫（12-08 Lulu：貼紙 icon 的樣式改成塗色，用到的地方都要用塗色動畫載進來；Figma 161699:8188、162156:14130）
+ *
+ * 貼紙 icon 的 <g class="ds-scribble"> 裡每一條 path 都是一筆來回塗的麥克筆（pathLength="1"），
+ * 用 dashoffset 從頭畫到尾；第幾筆（style="--i:n"）就晚幾拍，像真的一層一層塗上去。
+ * 元件一放進畫面就會播一次。要整組晚一點開始：在外層設 --scribble-delay。
+ * dashoffset 從 1.02 開始而不是 1：剛好 1 的時候，圓頭的線端會在起點留下一個點 */
+.ds-scribble path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  animation: ds-scribble-in 0.55s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 0.16s + var(--scribble-delay, 0s));
+}
+@keyframes ds-scribble-in {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-scribble path { animation: none; stroke-dashoffset: 0; }
+}

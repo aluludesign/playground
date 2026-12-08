@@ -57,8 +57,26 @@ import busStickerRaw from "./icons/general/icon_bus_sticker.svg?raw";
 import shipStickerRaw from "./icons/general/icon_ship_sticker.svg?raw";
 import carStickerRaw from "./icons/general/icon_car_sticker.svg?raw";
 import ticketStickerRaw from "./icons/general/icon_ticket_sticker.svg?raw";
+import questionStickerRaw from "./icons/general/icon_question_sticker.svg?raw"; // 「其他」（12-08 Lulu：畫一個 ? 的 icon）
+import "./scribble.css"; // 貼紙是塗色的，載進來時一筆一筆塗上去
 const kindSticker = (raw) => raw.replace("<svg ", '<svg class="ds-kind-sticker" aria-hidden="true" ');
 export const TRANSPORT_STICKERS = {
   "飛機": kindSticker(flightStickerRaw), "火車": kindSticker(trainStickerRaw), "巴士": kindSticker(busStickerRaw),
   "船": kindSticker(shipStickerRaw), "租車": kindSticker(carStickerRaw), "通票": kindSticker(ticketStickerRaw),
+  "其他": kindSticker(questionStickerRaw),
+};
+
+// 交通表單「種類」選項裡的小圖示：同一組 icon 的 outlined 版，線色跟著文字走（12-08 Lulu「這裡面的 icon 也要變成 outline 的樣式」）
+import flightLineRaw from "./icons/general/icon_flight_outlined.svg?raw";
+import trainLineRaw from "./icons/general/icon_train_outlined.svg?raw";
+import busLineRaw from "./icons/general/icon_bus_outlined.svg?raw";
+import shipLineRaw from "./icons/general/icon_ship_outlined.svg?raw";
+import carLineRaw from "./icons/general/icon_car_outlined.svg?raw";
+import ticketLineRaw from "./icons/general/icon_ticket_outlined.svg?raw";
+import questionLineRaw from "./icons/general/icon_question_outlined.svg?raw";
+const kindLine = (raw) => raw.replace("<svg ", '<svg class="i ds-kind-line" aria-hidden="true" ').replace(/(fill|stroke)="#[0-9A-Fa-f]{3,6}"/g, '$1="currentColor"');
+export const TRANSPORT_ICONS = {
+  "飛機": kindLine(flightLineRaw), "火車": kindLine(trainLineRaw), "巴士": kindLine(busLineRaw),
+  "船": kindLine(shipLineRaw), "租車": kindLine(carLineRaw), "通票": kindLine(ticketLineRaw),
+  "其他": kindLine(questionLineRaw),
 };

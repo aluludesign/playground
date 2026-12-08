@@ -1,4 +1,5 @@
 import "./category-badge.css";
+import "../scribble.css";
 import train from "../icons/general/icon_train_sticker.svg?raw";
 import bed from "../icons/general/icon_bed_sticker.svg?raw";
 import utensils from "../icons/general/icon_utensils_sticker.svg?raw";
@@ -10,8 +11,14 @@ import { BADGE_BG } from "./location-pin-shapes.js";
 
 // Trippps 自己的 icon（12-08 Gemini 照 Figma 162443:14521 的風格重畫，取代 Font Awesome；Lulu：要有手繪抖動，工整版不收）
 // 塗色換成分類的顏色（12-08 Lulu：icon 的填色照分類佔比長條的顏色）：主色 → --cat-color，淺色反光 → 白（疊在分類色上就是淺一階）
-const LIGHT = /^#(FEF9C3|DBEAFE|E0E7FF|FEF3C7|E0F2FE|FAE8FF|F3E8FF|ECFCCB|FEE2E2|CCFBF1|CFFAFE)$/i;
-const recolor = (svg) => svg.replace(/<g id="color">[\s\S]*?<\/g>/, (g) => g.replace(/fill="(#[0-9a-f]{6})"/gi, (m, c) => (LIGHT.test(c) ? 'fill="#FFFFFF"' : 'style="fill:var(--cat-color)"')));
+// 12-08 貼紙改成塗色（一筆一筆的 stroke，見 scribble.css）：改的是筆觸的 stroke。筆上已經有 style="--i:n"（第幾筆），顏色接在同一個 style 裡
+const LIGHT = /^#(FEF9C3|DBEAFE|E0E7FF|FEF3C7|E0F2FE|FAE8FF|F3E8FF|ECFCCB|FEE2E2|CCFBF1|CFFAFE|DCFCE7|FFEDD5)$/i;
+const recolor = (svg) => svg.replace(/<g id="color"[^>]*>[\s\S]*?<\/g>/, (g) => g.replace(/<path\b[^>]*>/g, (t) => {
+  const m = t.match(/stroke="(#[0-9a-f]{6})"/i);
+  if (!m) return t;
+  if (LIGHT.test(m[1])) return t.replace(m[0], 'stroke="#FFFFFF"');
+  return t.replace(m[0], "").replace(/style="([^"]*)"/, 'style="$1;stroke:var(--cat-color)"');
+}));
 const tint = (svg, cls) => recolor(svg).replace("<svg", `<svg class="${cls}" aria-hidden="true"`);
 
 /* 花費的六個分類：icon 和顏色（顏色跟分類佔比長條同一組 custom） */

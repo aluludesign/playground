@@ -278,6 +278,8 @@
 
     /* ---- icon(Font Awesome Free,SVG 直接內嵌,不連外) ---- */
     .i{width:1em; height:1em; fill:currentColor; flex:0 0 auto; vertical-align:-.115em;}
+    /* 交通種類的線條 icon(設計系統的 outlined 版)是描邊畫的,不能吃上面那個 fill,不然線圍起來的地方會被塗滿 */
+    .i.ds-kind-line{fill:none;}
     .tab .i{margin-right:6px; font-size:.95em;}
     .btn .i{margin-right:6px; font-size:.9em;}
     /* 讀取中的轉圈 —— 按鈕寬度鎖住,文字換成它,不要讓版面跳動 */
@@ -4379,10 +4381,15 @@
     "通票": { icon: "i-ticket", no: "票名", noPh: "青春18きっぷ", co: "哪一家", coPh: "JR",
              t0: "第一天", t1: "最後一天", notePh: "例如 JR 全線普通・快速 · 新幹線、特急不能搭",
              noSeats: true, pass: true, who: "誰有這張(可以不勾)", whoTag: "有票" },
+    /* **其他**(12-08 Lulu「多加一項 其他」):計程車、纜車、接駁車…上面五種裝不下的。欄位照巴士,字改成通用的 */
+    "其他": { icon: "i-route", no: "名稱或班次", noPh: "可留白", co: "哪一家", coPh: "可留白",
+             t0: "出發", t1: "抵達", p0: "從哪裡", p0Ph: "飯店", p1: "到哪裡", p1Ph: "河口湖纜車站",
+             seatPh: "例如 3A", seatMax: 8, notePh: "例如 計程車 4 人一台" },
   };
   const KINDS = Object.keys(KIND);
   const kindOf = f => (f && KIND[f.kind] ? f.kind : "飛機");
-  const kicon = k => '<svg class="i" aria-hidden="true"><use href="#' + KIND[k].icon + '"></use></svg>';
+  /* 種類的線條圖示:用設計系統的 outlined 版(12-08 Lulu「這裡面的 icon 也要變成 outline 的樣式」);設計系統還沒載好就用舊的 sprite */
+  const kicon = k => (DS && DS.TRANSPORT_ICONS && DS.TRANSPORT_ICONS[k]) || '<svg class="i" aria-hidden="true"><use href="#' + KIND[k].icon + '"></use></svg>';
   /* 交通卡上的種類圖示用貼紙(12-08 Lulu);設計系統還沒載好、或這一種還沒有貼紙,就用線條的 */
   const kstk = k => (DS && DS.TRANSPORT_STICKERS && DS.TRANSPORT_STICKERS[k]) || kicon(k);
   /* 座位表的「航班」欄對的是這一段的名字。沒有班次的(巴士、船常常沒有)用這一列自己的代號 ——
@@ -4539,7 +4546,7 @@
     const addBtn = "";
     if (!fl.length) {
       box.innerHTML = '<div class="tleg tl-empty"><p>還沒有交通。' +
-        (can ? "加上去程、回程,或路上的火車、巴士、船、租車、通票 —— 倒數和行程上的出發/抵達就會跟著出現。" : "團主加了之後會出現在這裡。") +
+        (can ? "加上去程、回程,或路上的火車、巴士、船、租車、通票、其他 —— 倒數和行程上的出發/抵達就會跟著出現。" : "團主加了之後會出現在這裡。") +
         "</p>" + addBtn + "</div>";
       mDressLegs(box);
       return;

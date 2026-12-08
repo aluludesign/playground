@@ -12,6 +12,7 @@ import "./icons.css";
 //   svg(itemKey, styleKey)   取 SVG 原始碼，沒有回傳 undefined
 //   file(itemKey, styleKey)  下載檔名
 //   zipName                  整包下載的檔名前綴
+//   rules(HTML，可省略)       放在清單上面的規則說明（照 token 頁的 <section class="tk"> 寫法）
 
 const BGS = [
   { key: "white", label: "白底", css: "#ffffff" },
@@ -41,7 +42,7 @@ function download(name, blob) {
 }
 
 export function iconPage(opts) {
-  const { title, lead, unit, sizes, items, styles, svg, file, zipName } = opts;
+  const { title, lead, unit, sizes, items, styles, svg, file, zipName, rules = "" } = opts;
   const state = { size: opts.defaultSize || sizes[1], bg: "surface" };
   const has = (i, s) => !!svg(i, s);
   const count = (s) => items.filter((it) => has(it.key, s)).length;
@@ -58,6 +59,7 @@ export function iconPage(opts) {
     el.innerHTML = `
 <h1>${esc(title)}</h1>
 <p class="lead">${lead}</p>
+${rules}
 <div class="ic-bar">
   <div class="ic-seg" role="group" aria-label="大小">${sizes.map((s) => `<button data-size="${s}" aria-pressed="${s === state.size}">${s}px</button>`).join("")}</div>
   <div class="ic-seg" role="group" aria-label="底色">${BGS.map((b) => `<button data-bg="${b.key}" aria-pressed="${b.key === state.bg}">${b.label}</button>`).join("")}</div>
