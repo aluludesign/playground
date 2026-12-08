@@ -4,8 +4,10 @@ import "./date-list.css";
 import { wireWiggle } from "../wiggle.js";
 import { penMarkerHTML } from "../pen-line.js";
 import { revealPens } from "../pen-reveal.js";
-import { faStopwatch } from "@fortawesome/free-solid-svg-icons/faStopwatch";
-import { faSVG } from "../fa.js";
+import stopwatch from "../icons/general/icon_stopwatch_outlined.svg?raw";
+
+// 倒數的碼錶：Trippps 自己的 icon（12-08 Gemini 照 Figma 162443:14521 的風格重畫，取代 Font Awesome）
+const STOPWATCH = stopwatch.replace(/(fill|stroke)="#[0-9a-f]{3,8}"/gi, '$1="currentColor"').replace("<svg", '<svg class="ds-date__count-icon" aria-hidden="true"');
 
 // 天氣圖示：icons/weather 的 color 那一組
 const raw = import.meta.glob("../icons/weather/*_color.svg", { query: "?raw", import: "default", eager: true });
@@ -37,7 +39,7 @@ export function dateCardHTML(opts = {}) {
     const m = count == null && /^\s*(\d+)\s*天\s*$/.exec(String(value || ""));
     const n = count != null ? count : m ? +m[1] : null;
     const details = n != null
-      ? `<span class="ds-date__count">${faSVG(faStopwatch, "ds-date__count-icon")}<span class="ds-date__count-text"><span>倒數</span><span class="ds-date__count-n">${esc(n)}</span><span>天</span></span></span>`
+      ? `<span class="ds-date__count">${STOPWATCH}<span class="ds-date__count-text"><span>倒數</span><span class="ds-date__count-n">${esc(n)}</span><span>天</span></span></span>`
       : title ? `<span class="ds-date__count"><span class="ds-date__count-text"><span>${esc(title)}</span></span></span>` : "";
     return `<div class="${cls.join(" ")} ds-wiggle-border"${style}>
 <span class="ds-date__head"><span>${esc(todayLabel)}</span><b aria-hidden="true">‧</b><span>${esc(wk)}</span><span class="ds-date__rule ds-wiggle-line ds-wiggle--outline-300" aria-hidden="true"></span></span>

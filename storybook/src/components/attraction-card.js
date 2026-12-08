@@ -28,7 +28,7 @@ const isURL = (v) => /^https?:\/\/\S+$/i.test(String(v || ""));
  * footer：卡片最下面再接的東西（Figma 搜尋結果那張：留言框 command text area）
  * color：已不用（舊參數留著相容）。標題螢光筆照 Figma 實際畫出來的：primary 64%、尾巴 opacity primary 50（變體寫 custom 5，但線的 stroke 綁的是 primary）
  * closeLabel：右上角 ✕ 的名字；不給就不放
- * deleteLabel：左上角垃圾筒的名字（12-03 Lulu：許願細節卡的刪除，樣式跟右上 ✕ 一樣）；不給就不放（誰看得到由 App 決定）
+ * deleteLabel：右下角垃圾筒的名字（12-03 Lulu：許願細節卡的刪除，樣式跟右上 ✕ 一樣；12-08 從左上移到右下）；不給就不放（誰看得到由 App 決定）
  * 點 ✕ 發出 ds-card-close；點垃圾筒發出 ds-card-delete；點照片發出 ds-card-photo（detail.index）
  */
 export function attractionCardHTML({ photos = [], title = "淺草寺", meta = ["日本，東京都", "景點"], mapURL = "", info = [], wisher = "", note = "", likes = null, footer = "", color = 5, closeLabel = "關閉", deleteLabel = "" } = {}) {
@@ -36,12 +36,10 @@ export function attractionCardHTML({ photos = [], title = "淺草寺", meta = ["
   const gallery = pics.length
     ? `<div class="ds-acard__photos">
 <div class="ds-acard__track">${pics.map((src, i) => `<button type="button" class="ds-acard__photo" data-index="${i}" aria-label="看第 ${i + 1} 張照片"><img src="${esc(src)}" alt="" loading="${i ? "lazy" : "eager"}"></button>`).join("")}</div>
-${deleteLabel ? `<div class="ds-acard__delete">${scrimButtonHTML({ icon: "trash", size: "md", label: deleteLabel })}</div>` : ""}
 ${closeLabel ? `<div class="ds-acard__close">${scrimButtonHTML({ icon: "cross", size: "md", label: closeLabel })}</div>` : ""}
 <div class="ds-acard__dots">${pics.length > 1 ? paginationHTML({ count: pics.length, active: 0, label: "照片" }) : ""}</div>
 </div>`
-    : (deleteLabel ? `<div class="ds-acard__delete ds-acard__delete--bare">${scrimButtonHTML({ icon: "trash", size: "md", label: deleteLabel })}</div>` : "") +
-      (closeLabel ? `<div class="ds-acard__close ds-acard__close--bare">${scrimButtonHTML({ icon: "cross", size: "md", label: closeLabel })}</div>` : "");
+    : (closeLabel ? `<div class="ds-acard__close ds-acard__close--bare">${scrimButtonHTML({ icon: "cross", size: "md", label: closeLabel })}</div>` : "");
   const where = meta.filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join('<span aria-hidden="true">‧</span>');
   const loc = mapURL
     ? `<a class="ds-acard__loc" href="${esc(mapURL)}" target="_blank" rel="noopener">${where}${tint(openNew, "ds-acard__loc-icon")}</a>`
@@ -56,7 +54,7 @@ ${wisher ? `<span class="ds-acard__wisher">${tint(arrow, "ds-acard__wisher-icon"
 ${note ? `<p class="ds-acard__note">${linkifyHTML(note)}<span class="ds-wiggle-line ds-wiggle--outline-300" aria-hidden="true"></span></p>` : ""}
 </div>`
     : "";
-  return `<article class="ds-acard ds-pattern">
+  return `<article class="ds-acard ds-pattern${deleteLabel ? " ds-acard--del" : ""}">
 ${gallery}
 <div class="ds-acard__body">
 <div class="ds-acard__top${likes ? " ds-acard__top--likes" : ""}">
@@ -68,6 +66,7 @@ ${rows ? `<ul class="ds-acard__info">${rows}</ul>` : ""}
 ${wish}
 </div>
 ${footer ? `<div class="ds-acard__footer">${footer}</div>` : ""}
+${deleteLabel ? `<div class="ds-acard__delete">${scrimButtonHTML({ icon: "trash", size: "md", label: deleteLabel })}</div>` : ""}
 </article>`;
 }
 

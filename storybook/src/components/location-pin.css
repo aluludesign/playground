@@ -92,6 +92,7 @@
   width: 16px;
   height: 16px;
   fill: var(--ds-sys-color-text-inverse-100);
+  color: var(--ds-sys-color-text-inverse-100); /* 12-08 房子換成手繪線條 icon，線色吃 color */
   filter: drop-shadow(0 0.5px 0.75px rgb(0 0 0 / 0.48));
 }
 /* focuse：外面一圈手繪圈（Figma 36 的圓、往外 4，Dynamic stroke 照 Figma 畫出來的那條） */

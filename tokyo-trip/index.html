@@ -1324,6 +1324,9 @@
     .tl-kind .i{font-size:15px; color:var(--ds-sys-color-primary);}
     .tl-no{flex:1; min-width:0; font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
     .tleg .pen{margin-left:auto;}
+    /* 交通卡右下的筆和垃圾桶(12-08):靠右、一排 */
+    .leg-ops{display:flex; justify-content:flex-end; gap:6px;}
+    .board .leg-ops{margin-top:8px; grid-column:1/-1; justify-self:end;}
     .tl-route{display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:10px;}
     #flight-form.is-pass .grid2:has(#fl-depart),#flight-form.is-pass .grid2:has(#fl-arrive){grid-template-columns:1fr;}
     .tl-pt{display:flex; flex-direction:column; gap:1px; min-width:0;}
@@ -1336,6 +1339,8 @@
     .tl-seat{display:inline-flex; align-items:baseline; gap:4px; padding:2px 8px; border-radius:var(--ds-sys-radius-xs); font-size:12px; color:var(--ink);
       border:var(--ds-sys-border-xs) solid color-mix(in srgb, var(--sc, var(--line)) 55%, transparent); background:color-mix(in srgb, var(--sc, var(--line)) 10%, transparent);}
     .tl-seat b{font-family:var(--font-mono); font-weight:600;}
+    /* 名字用那個人的顏色（12-08 Lulu：跟飛機的座位牌一樣） */
+    .tl-seat > span{color:var(--sc, inherit);}
     .tl-bits{font-size:12px; color:var(--muted);}
     .tl-empty p{margin:0; color:var(--ink);}
     .tl-add{justify-self:start;}
@@ -1700,6 +1705,9 @@
     body.member-ui #board-wrap .leg-tag, body.member-ui #board-wrap .tl-kind{font-family:var(--ds-sys-font-family-headline); font-weight:900;
       font-size:var(--ds-sys-font-size-label-lg); letter-spacing:.05em; color:var(--ds-sys-color-text-100);}
     body.member-ui #board-wrap .leg-tag .i, body.member-ui #board-wrap .tl-kind .i{color:var(--ds-sys-color-primary);}
+    /* 種類貼紙(12-08):比線條 icon 大一號,跟標題字置中對齊 */
+    body.member-ui #board-wrap :is(.leg-tag, .tl-kind) .ds-kind-sticker{width:28px; height:28px; flex:none; vertical-align:middle;}
+    body.member-ui #board-wrap .leg-tag{display:inline-flex; align-items:center; gap:6px;}
     body.member-ui #board-wrap .leg-co, body.member-ui #board-wrap .leg-no, body.member-ui #board-wrap .tl-no,
     body.member-ui #board-wrap .port .sub, body.member-ui #board-wrap .tl-pt small,
     body.member-ui #board-wrap .seats, body.member-ui #board-wrap .tl-bits, body.member-ui #board-wrap .tl-who small{
@@ -1766,6 +1774,17 @@
     body.member-ui #panel-cost .exp .amt .sub, body.member-ui #panel-cost .exp .mt{font-family:var(--ds-sys-font-family-label); font-size:var(--ds-sys-font-size-label-sm);
       color:var(--ds-sys-color-text-200);}
     body.member-ui #panel-cost .exp .mt .num{font-family:var(--ds-sys-font-family-label);}
+    /* 桌機兩欄(12-08 Lulu「左邊四張卡上下排,其他放右邊」;後來改「右邊全部展開、整頁捲」):
+       整頁照常捲,兩欄一起動。試過讓左欄黏在上面:明細不夠長時,捲到底左欄會被推到頂列底下,看起來像壞掉,所以不黏 */
+    @media (min-width:1280px){
+      body.member-ui #panel-cost:not([hidden]){display:grid; grid-template-columns:minmax(240px,1fr) 2fr; column-gap:var(--ds-sys-spacing-2xl); align-items:start;}
+      body.member-ui #panel-cost #cost-stats{grid-template-columns:1fr; align-content:start;}
+      /* grid 的欄預設 min-width:auto,一筆很長的明細會把欄撐寬、擠歪另一欄 */
+      body.member-ui #panel-cost > :is(.cost-side, .cost-main){min-width:0;}
+      body.member-ui #panel-cost .cost-side-head{display:flex;}
+      body.member-ui #panel-cost > .cost-main > .sec:first-child{margin-top:0 !important;}
+    }
+    .cost-side-head{display:none;}
     body.member-ui :is(#panel-cost, #panel-split) .empty{font-family:var(--ds-sys-font-family-label); font-size:var(--ds-sys-font-size-label-md); color:var(--ds-sys-color-text-200);}
     /* 分帳頁(一般團員,Lulu 11-24):區塊標題跟費用一樣;預收、每個人、結清方式都是 menu 的樣子;預收的長條跟分類佔比同一種紙膠帶 */
     body.member-ui #panel-split .fund, body.member-ui #panel-split .person, body.member-ui #panel-split .pay{background:var(--ds-sys-pattern-bright-bg); border:0;
@@ -1863,12 +1882,16 @@
          圓角只會在兩個角露出底下的地圖。每個分頁都一樣 */
       #m-head .ds-trip-header{border-radius:0;}
       /* 許願牆一樣(Lulu 12-02):左邊固定一欄、一排兩張、整欄上下捲;不拖、沒有 ✕、沒有把手、地圖不糊 */
-      #m-wish-box .ds-sheet{right:auto; width:calc(250px * 2 + var(--ds-sys-spacing-2xl) + var(--ds-sys-spacing-4xl) * 2); left:0; border-radius:0; pointer-events:auto;}
+      /* 卡片陰影不能被切(Lulu 12-08「全部卡片的陰影都不要切」):這一欄自己上下捲,捲動區的邊就是切線。
+         Elevation/surface/medium 往上 24、往左右 32、往下 40 —— 牆的內距至少要這麼多,而且不能再用負的 margin 收回去
+         (元件那條 margin 是給「牆不捲、外面捲」用的,在這裡會把卡片拉進切線裡)。
+         右邊多 8 給陰影 → 這一欄寬 8;上面的 16(頂列下面那條)併進牆的內距 24,卡片往下 8 */
+      #m-wish-box .ds-sheet{right:auto; width:calc(250px * 2 + var(--ds-sys-spacing-2xl) + var(--ds-sys-spacing-4xl) + var(--ds-sys-blur-lg)); left:0; border-radius:0; pointer-events:auto;}
       #m-wish-box .ds-sheet .ds-sheet__handle, #m-wb-close{display:none !important;}
-      #m-wish-box .ds-sheet__header{height:var(--ds-sys-spacing-2xl);}
+      #m-wish-box .ds-sheet__header{height:0;}
       body.member-ui #m-wish-box .ds-sheet__body{overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; flex:1 1 auto; min-height:0;}
-      #m-wish-box .ds-wboard{overflow:visible;}
-      #m-wish-box .ds-wboard__wall{display:grid; grid-template-columns:repeat(2, 250px); width:auto;}
+      #m-wish-box .ds-wboard{overflow:visible; margin-top:0; margin-bottom:0;}
+      #m-wish-box .ds-wboard__wall{display:grid; grid-template-columns:repeat(2, 250px); width:auto; padding-right:var(--ds-sys-blur-lg);}
       #m-wish-box .ds-wboard__col{display:contents;}
       /* 許願鈕跟底部導覽一樣,一直在整個畫面的正中間(Lulu 12-02) */
     }
@@ -1940,7 +1963,8 @@
        把手那條跟著段落漸變成牆的上內距:預設 40(把手)、下拉 16、上拉 24;跟面板同一條 ease(.32s) */
     #m-wish-box .ds-sheet__header{height:var(--m-wb-head,40px); padding-top:0; padding-bottom:0; align-items:center; overflow:visible;
       transition:height .32s cubic-bezier(.25,1,.5,1);}
-    #m-wish-box .ds-sheet__handle{transition:opacity .2s ease, visibility 0s;}
+    /* 手機版也不要把手那條(Lulu 12-08):整條頂端還是拖得動,只是不畫出來;頂端 40 的高度照留 */
+    #m-wish-box .ds-sheet__handle{visibility:hidden;}
     body.m-wish-min #m-wish-box{--m-wb-head:16px;}
     body.m-wish-max #m-wish-box{--m-wb-head:24px;}
     body.m-wish-min #m-wish-box .ds-sheet__handle, body.m-wish-max #m-wish-box .ds-sheet__handle{opacity:0; visibility:hidden; pointer-events:none;
@@ -2470,7 +2494,13 @@
     </section>
 
     <section class="panel" id="panel-cost" role="tabpanel" aria-labelledby="tab-cost" hidden>
-      <div class="stats" id="cost-stats"></div>
+      <div class="cost-side">
+        <!-- 「總計」標題只在桌機兩欄出現(12-08 Lulu);手機四格在最上面,照 Figma 沒有標題 -->
+        <div class="sec-head cost-side-head"><h2>總計</h2></div>
+        <div class="stats" id="cost-stats"></div>
+      </div>
+      <!-- 桌機(≥1280)兩欄:左邊四格上下排、右邊是分類佔比和明細全部展開,整頁捲(12-08 Lulu)。手機照舊一欄 -->
+      <div class="cost-main">
       <div class="sec" style="margin-top:20px">
         <div class="sec-head"><h2>分類佔比</h2><span class="hint" id="rate-hint"></span></div>
         <div class="card" style="padding:15px 16px">
@@ -2485,6 +2515,7 @@
         </div>
         <!-- 「＋記一筆」2026-10-02 起跳出對話框(Lulu:要像其他地方一樣),用的是 #exp-edit-overlay 的新增模式;以前這裡是就地展開的表單 -->
         <div id="exp-list"></div>
+      </div>
       </div>
     </section>
 
@@ -4352,6 +4383,8 @@
   const KINDS = Object.keys(KIND);
   const kindOf = f => (f && KIND[f.kind] ? f.kind : "飛機");
   const kicon = k => '<svg class="i" aria-hidden="true"><use href="#' + KIND[k].icon + '"></use></svg>';
+  /* 交通卡上的種類圖示用貼紙(12-08 Lulu);設計系統還沒載好、或這一種還沒有貼紙,就用線條的 */
+  const kstk = k => (DS && DS.TRANSPORT_STICKERS && DS.TRANSPORT_STICKERS[k]) || kicon(k);
   /* 座位表的「航班」欄對的是這一段的名字。沒有班次的(巴士、船常常沒有)用這一列自己的代號 ——
      跟伺服器收座位時一樣去空白、轉大寫,兩邊才對得上。 */
   const legKey = f => String((f.no || f.id) || "").toUpperCase().replace(/\s+/g, "");
@@ -4438,9 +4471,9 @@
     if (plus) bits.push(esc(mmdd(d1) + " " + enWeek(d1)) + " " + (+hhmm(f.arrive).slice(0, 2) < 6 ? "凌晨" : "") + "抵達");
     if (movedNames.length) bits.push(esc(movedNames.join("、")) + " 這一班換位子");
     return '<div class="board"><div class="leg">' +
-      '<span class="leg-tag">' + kicon("飛機") + " " + esc(DIR_TAG[f.dir] || "航班") + '</span><span class="leg-co">' + esc(f.airline || "") + "</span>" +
+      '<span class="leg-tag">' + kstk("飛機") + " " + esc(DIR_TAG[f.dir] || "航班") + '</span><span class="leg-co">' + esc(f.airline || "") + "</span>" +
       '<span class="leg-no">' + esc(f.no) + (d0 ? " · " + mmdd(d0) + " " + enWeek(d0) : "") +
-      (can ? ' <button type="button" class="pen" data-flight-edit="' + esc(f.id) + '" aria-label="改這一段"><svg class="i" aria-hidden="true"><use href="#i-pen"></use></svg></button>' : "") + "</span>" +
+      (can && !legOpsDS() ? ' <button type="button" class="pen" data-flight-edit="' + esc(f.id) + '" aria-label="改這一段"><svg class="i" aria-hidden="true"><use href="#i-pen"></use></svg></button>' : "") + "</span>" +
       '<div class="leg-route">' +
       '<div class="port"><span class="code">' + esc(a.code || "—") + '</span><span class="sub">' + esc(a.sub) + '</span><span class="time">' + esc(hhmm(f.depart)) + "</span></div>" +
       '<div class="dash"><svg class="i" aria-hidden="true"><use href="#i-plane"></use></svg></div>' +
@@ -4448,7 +4481,16 @@
       "</div>" +
       '<div class="seatmap">' + chips + "</div>" +
       /* 照片放最下面那一行:放在上面那排會把航空公司擠成直的(2026-10-04 截圖看到的) */
-      (bits.length || f.photo ? '<div class="seats' + (f.photo ? " ph-line" : "") + '">' + (bits.length ? "<span>" + bits.join(" · ") + "</span>" : "") + photoThumb(f.photos && f.photos.length ? f.photos : f.photo) + "</div>" : "") + "</div></div>";
+      (bits.length || f.photo ? '<div class="seats' + (f.photo ? " ph-line" : "") + '">' + (bits.length ? "<span>" + bits.join(" · ") + "</span>" : "") + photoThumb(f.photos && f.photos.length ? f.photos : f.photo) + "</div>" : "") + (can ? legOps(f) : "") + "</div></div>";
+  }
+  /* 交通卡的「改」「刪除」(12-08 Lulu:跟花費一樣,右下只剩筆和垃圾桶,沒有圓圈)。
+     設計系統還沒載好(舊畫面)就照舊:右上角一支筆,刪除在對話框裡 */
+  function legOpsDS() { return !!(DS && DS.ICON_TRASH); }
+  function legOps(f) {
+    if (!legOpsDS()) return "";
+    return '<div class="leg-ops">' +
+      DS.buttonHTML({ label: "改這一段", color: "secondary", variant: "icon-plain", size: "xs", icon: DS.ICON_PEN }).replace("<button ", '<button data-flight-edit="' + esc(f.id) + '" title="改這一段" ') +
+      DS.buttonHTML({ label: "刪除這一段", color: "error", variant: "icon-plain", size: "xs", icon: DS.ICON_TRASH }).replace("<button ", '<button data-flight-del="' + esc(f.id) + '" title="刪除這一段" ') + "</div>";
   }
   /* 火車、巴士、船、租車:淺色的卡。一眼要看得到幾點、從哪到哪、坐哪(租車是誰開) */
   function legCard(f, S, can) {
@@ -4461,13 +4503,13 @@
       const ds = (f.drivers || []).filter(id => MEMBERS.some(m => m.id === id));
       if (ds.length) who = '<div class="tl-who"><small>' + esc(K.whoTag) + "</small>" + ds.map(id => {
         const m = MEMBERS.find(x => x.id === id);
-        return '<span class="tl-seat" style="--sc:' + m.color + '">' + esc(nameOf(id)) + "</span>";
+        return '<span class="tl-seat" style="--sc:' + m.color + '"><span>' + esc(nameOf(id)) + "</span></span>";
       }).join("") + "</div>";
     } else {
       const seats = S[legKey(f)] || {};
       const list = MEMBERS.filter(m => seats[m.id]);
       if (list.length) who = '<div class="tl-who">' + list.map(m =>
-        '<span class="tl-seat" style="--sc:' + m.color + '"><b>' + esc(seats[m.id]) + "</b>" + esc(nameOf(m.id)) + "</span>").join("") + "</div>";
+        '<span class="tl-seat" style="--sc:' + m.color + '"><b>' + esc(seats[m.id]) + "</b><span>" + esc(nameOf(m.id)) + "</span></span>").join("") + "</div>";
     }
     const bits = [];
     /* 通票:第一天到最後一天共幾天(含頭尾) */
@@ -4479,11 +4521,11 @@
       ? pt(K.t0, mmdd(d0), enWeek(d0)) + '<span class="tl-arrow" aria-hidden="true">→</span>' + pt(K.t1, mmdd(d1), enWeek(d1))
       : pt(K.t0, hhmm(f.depart), f.from) + '<span class="tl-arrow" aria-hidden="true">→</span>' + pt(K.t1, later + hhmm(f.arrive), f.to);
     return '<div class="tleg" data-kind="' + esc(k) + '">' +
-      '<div class="tl-hd"><span class="tl-kind">' + kicon(k) + esc(k) + (f.dir && f.dir !== "其他" ? " · " + esc(f.dir) : "") + "</span>" +
+      '<div class="tl-hd"><span class="tl-kind">' + kstk(k) + esc(k) + (f.dir && f.dir !== "其他" ? " · " + esc(f.dir) : "") + "</span>" +
       '<span class="tl-no">' + esc([f.no, f.airline].filter(Boolean).join(" · ")) + "</span>" + photoThumb(f.photos && f.photos.length ? f.photos : f.photo) +
-      (can ? '<button type="button" class="pen" data-flight-edit="' + esc(f.id) + '" aria-label="改這一段"><svg class="i" aria-hidden="true"><use href="#i-pen"></use></svg></button>' : "") + "</div>" +
+      (can && !legOpsDS() ? '<button type="button" class="pen" data-flight-edit="' + esc(f.id) + '" aria-label="改這一段"><svg class="i" aria-hidden="true"><use href="#i-pen"></use></svg></button>' : "") + "</div>" +
       '<div class="tl-route">' + route + "</div>" +
-      who + (bits.length ? '<div class="tl-bits">' + bits.join(" · ") + "</div>" : "") + "</div>";
+      who + (bits.length ? '<div class="tl-bits">' + bits.join(" · ") + "</div>" : "") + (can ? legOps(f) : "") + "</div>";
   }
 
   function renderSeats() {
@@ -4690,8 +4732,9 @@
     }
     btn.disabled = false;
   });
-  el("fl-del").addEventListener("click", async () => {
-    const f = flightEditing;
+  el("fl-del").addEventListener("click", () => delFlight(flightEditing));
+  /* 刪一段交通:對話框裡的「刪除」和卡片右下的垃圾桶共用(12-08) */
+  async function delFlight(f) {
     if (!f || !await askConfirm("刪除這一段交通?", "「" + legName(f) + "」" + (KIND[kindOf(f)].noSeats ? "" : "和這一段的座位") + "會一起刪掉,刪掉後沒辦法復原。")) return;
     try {
       for (const r of (state.seats || []).filter(x => x.flight === legKey(f))) {
@@ -4705,8 +4748,8 @@
       render();
       renderCountdown();
       flash("刪掉了");
-    } catch (e) { showFlightErr(e.message); }
-  });
+    } catch (e) { if (flightEditing) showFlightErr(e.message); else flash("刪不掉:" + e.message); }
+  }
   /* 取消 = 這一整列 AI 讀到的都不要了;跳過 = 只跳這一段 */
   el("fl-cancel").addEventListener("click", () => { aiQueue = []; batchEnd(); closeFlight(); });
   el("fl-skip").addEventListener("click", () => { if (batch) batchDrop(); else if (!openNextAI()) closeFlight(); });
@@ -4715,6 +4758,8 @@
     const edit = ev.target.closest("[data-flight-edit]");
     if (add) { ev.preventDefault(); openFlight(null); }
     if (edit) { ev.preventDefault(); openFlight(edit.dataset.flightEdit); }
+    const del = ev.target.closest("[data-flight-del]");
+    if (del) { ev.preventDefault(); delFlight((state.flights || []).find(x => x.id === del.dataset.flightDel)); }
   });
 
   /* ================= 天氣 ================= */
@@ -7067,12 +7112,13 @@
     });
     html += "</div>";
     /* ＋／−／房子:新外框用 Storybook 的 Button(White、Icon Filled、xs),Figma map control(162672:41289)是三顆白色小圓鈕、間距 16。
+       房子那顆 12-08 Lulu 改成 Secondary、Icon Filled、sm(比 ＋／− 大一號、深底白線)。
        房子(Lulu 11-22):許願搜尋裡 = 回到設定的城市(以城市那顆點為中心);其他地圖 = 回到看得到全部點的畫面。
        搜尋時已經在城市的畫面就不放房子(Figma 162205:34156 只有 ＋／−) */
     html += mPins(box)
       ? '<div class="mapzoom ds-zoom">' + DS.buttonHTML({ label: "\u653e\u5927", color: "white", variant: "icon", size: "xs" }).replace("<button ", '<button data-zoom="1" ') +
-        DS.buttonHTML({ label: "\u7e2e\u5c0f", color: "white", variant: "icon", size: "xs", icon: M_MINUS }).replace("<button ", '<button data-zoom="-1" ') +
-        (box.id === "ss-map" && box._atCity ? "" : DS.buttonHTML({ label: box.id === "ss-map" ? "回到" + ((trip && trip.city) || "城市") : "看全部的點", color: "white", variant: "icon", size: "xs", icon: DS.HOME || DS.PLACE || M_MINUS }).replace("<button ", '<button data-fit="1" ')) + "</div>"
+        DS.buttonHTML({ label: "\u7e2e\u5c0f", color: "white", variant: "icon", size: "xs", icon: DS.ICON_MINUS || M_MINUS }).replace("<button ", '<button data-zoom="-1" ') +
+        (box.id === "ss-map" && box._atCity ? "" : DS.buttonHTML({ label: box.id === "ss-map" ? "回到" + ((trip && trip.city) || "城市") : "看全部的點", color: "secondary", variant: "icon", size: "sm", icon: DS.HOME || DS.PLACE || M_MINUS }).replace("<button ", '<button data-fit="1" ')) + "</div>"
       : '<div class="mapzoom"><button type="button" data-zoom="1" aria-label="\u653e\u5927">+</button>' +
         '<button type="button" data-zoom="-1" aria-label="\u7e2e\u5c0f">\u2212</button></div>';
     /* OSM 的圖磚要求標示出處 */
@@ -7388,10 +7434,14 @@
   function mapCoveredBottom(box) {
     /* 一般團員的新外框:蓋住地圖的是新面板,或當日細節那張卡 */
     if (document.body.classList.contains("member-ui")) {
-      const cov = mDetail ? (el("m-detail-card").querySelector(".m-dcard") || el("m-detail-card")) : document.querySelector("#m-sheet-box .ds-sheet");
+      const dc = el("m-detail-card");
+      const cov = mDetail ? (dc.querySelector(".m-dcard.is-cur") || dc.querySelector(".m-dcard") || dc) : document.querySelector("#m-sheet-box .ds-sheet");
       if (!cov) return 0;
       const r = box.getBoundingClientRect(), c = cov.getBoundingClientRect();
-      if (c.right < r.right - 40) return 0;   /* 電腦版:行程表在左邊一欄,不蓋地圖下面 */
+      /* 電腦版:行程表在左邊一欄,不蓋地圖下面。
+         細節卡不算 —— 它是一排置中、最寬 390 的卡,右緣本來就離地圖右邊很遠,但它整排蓋在地圖下面
+         (Lulu 12-08「選到的 pin 點不要貼在卡片正上方」:以前這裡把細節卡當成左邊那欄,算成沒蓋住) */
+      if (!mDetail && c.right < r.right - 40) return 0;
       return Math.max(0, Math.min(r.height, r.bottom - Math.max(r.top, c.top)));
     }
     const sh = el("panel-plan");
@@ -7400,6 +7450,23 @@
     return Math.max(0, Math.min(r.height, r.bottom - Math.max(r.top, s.top)));
   }
 
+  /* 地圖上緣被浮著的東西蓋住多少:行程是頂列,許願是許願鈕和日曆鈕;細節卡模式上面沒有東西。
+     只算長在地圖上半部的(跟 mFitAll 的 heads 同一套) */
+  function mapCoveredTop(box) {
+    if (!document.body.classList.contains("member-ui") || mDetail) return 0;
+    const r = box.getBoundingClientRect();
+    const qs = state.tab === "wish" ? ["#m-iris .ds-iris-btn", "#m-cal"] : ["#m-head"];
+    let top = 0;
+    qs.forEach(q => {
+      const e = document.querySelector(q);
+      if (!e || (!e.offsetParent && getComputedStyle(e).position !== "fixed")) return;
+      const c = getComputedStyle(e);
+      if (c.visibility === "hidden" || c.opacity === "0") return;
+      const b = e.getBoundingClientRect();
+      if (b.height && b.top < r.top + r.height / 2) top = Math.max(top, b.bottom - r.top);
+    });
+    return Math.max(0, Math.min(r.height, top));
+  }
   /* 電腦版行程表在地圖左邊一欄(Lulu 12-02):蓋住左邊多寬 */
   function mapCoveredLeft(box) {
     if (!document.body.classList.contains("member-ui") || mDetail || (state.tab !== "plan" && state.tab !== "wish")) return 0;
@@ -7418,7 +7485,9 @@
 
        `paintMap` 把 `cy` 畫在元素的垂直中央,所以把中心往下推「被蓋住的一半」,
        那個點就會浮到可見範圍的中央。蓋住 0 的時候(桌機)這一項是 0,行為不變。 */
-    box._v.cy = projY(at.la, box._v.z) + mapCoveredBottom(box) / 2 / TILE;
+    /* 上面浮著的東西(頂列／許願鈕＋日曆鈕)也蓋住地圖:看得到的那一塊是它們下緣到下面那一塊上緣(跟 mFitAll 同一個「地圖視野」)。
+       點的圖釘和名字長在座標上面(整組約 92 高,座標在最下面):座標放在中線往下半組(46),整組看起來才在正中間 */
+    box._v.cy = projY(at.la, box._v.z) + (mapCoveredBottom(box) - mapCoveredTop(box)) / 2 / TILE - 46 / TILE;
     box._focus = key;
     glide(box);
     return true;
@@ -7872,6 +7941,16 @@
     DS.wireWiggle(p);
   }
 
+  /* 每一筆的「改」「刪除」(12-08 Lulu:全部換成純 icon)。設計系統載好了就用它的純 icon 按鈕(icon-plain:Lulu「不要圓圈,只要 icon」)
+     (筆、垃圾桶都是 Trippps 自己的 icon;名字放 aria-label,滑過去有 title);還沒載好的舊畫面照舊用文字 */
+  function expOps(e) {
+    if (DS && DS.ICON_TRASH) return DS.buttonHTML({ label: "改這筆", color: "secondary", variant: "icon-plain", size: "xs", icon: DS.ICON_PEN }).replace("<button ", '<button data-edit-exp="' + e.id + '" title="改這筆" ') +
+      DS.buttonHTML({ label: "刪除這筆", color: "error", variant: "icon-plain", size: "xs", icon: DS.ICON_TRASH }).replace("<button ", '<button data-del-exp="' + e.id + '" title="刪除這筆" ');
+    return '<button type="button" class="btn btn-ghost btn-sm" data-edit-exp="' + e.id + '">' +
+      '<svg class="i" aria-hidden="true"><use href="#i-pen"></use></svg>改</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-del-exp="' + e.id + '">刪除</button>';
+  }
+
   function expRow(e) {
     const c = catOf(e.category);
     const ps = (e.participants || []).filter(p => IDS.includes(p));
@@ -7897,10 +7976,7 @@
       '<div class="mt"><span>' + payer + "</span><span>·</span><span>" + whoShared + "</span>" +
       (ps.length && !custom ? '<span>·</span><span class="num">每人 ' + twd(v / ps.length) + "</span>" : "") +
       (e.note ? "<span>·</span><span>" + linkify(e.note) + "</span>" : "") + "</div>" + wait +
-      (editable("cost") && !e.pending ? '<div class="ops">' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-edit-exp="' + e.id + '">' +
-        '<svg class="i" aria-hidden="true"><use href="#i-pen"></use></svg>改</button>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-del-exp="' + e.id + '">刪除</button></div>' : "") + "</div>";
+      (editable("cost") && !e.pending ? '<div class="ops">' + expOps(e) + "</div>" : "") + "</div>";
   }
 
   /* 預收那一塊(2026-10-19 起;預算模式拿掉了):收了多少、預收付了多少、剩多少(在收款人手上) */
@@ -8024,7 +8100,7 @@
       const fl = document.createElement("link");
       fl.rel = "stylesheet"; fl.href = "ds/fonts.css";
       document.head.appendChild(fl);
-      dsLoading = import("./ds/components.js").then(m => { DS = m; dsDressDialogs(); renderMemberShell(); })
+      dsLoading = import("./ds/components.js").then(m => { DS = m; dsDressDialogs(); renderMemberShell(); renderSeats(); /* 交通卡右下的筆和垃圾桶要等設計系統(12-08) */ })
         .catch(e => { dsLoading = null; console.error("ds/components.js", e); });
     }
     return dsLoading;

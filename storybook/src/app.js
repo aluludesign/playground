@@ -35,12 +35,30 @@ export { dialogHTML, sectionTitleHTML, dialogSectionHTML, wireDialog, openDialog
 export { fieldHTML, wireField } from "./components/field.js";
 
 // App 頂列的圖示按鈕（11-29 Lulu）：＋ 用 Figma icon/plus（162381:12813，outlined）；
-// 筆用 Figma icon/pen（162889:15272，outlined；12-02 Gemini 照這套 icon 的風格畫的）；移動 Figma 還沒有，先用 Font Awesome
-import { faSVG } from "./fa.js";
-import { faGripLines } from "@fortawesome/free-solid-svg-icons/faGripLines";
+// 筆用 Figma icon/pen（162889:15272，outlined；12-02 Gemini 照這套 icon 的風格畫的）；移動（握把）和縮小（−）是 12-08 Gemini 照同一套風格畫的
 import plusRaw from "./icons/general/icon_plus_outlined.svg?raw";
 import penRaw from "./icons/general/icon_pen_outlined.svg?raw";
-const btnIcon = (raw) => raw.replace("<svg ", '<svg class="ds-btn__icon" aria-hidden="true" ').replace(/fill="#[0-9A-Fa-f]{3,6}"/g, 'fill="currentColor"');
+import gripRaw from "./icons/general/icon_grip_outlined.svg?raw";
+import minusRaw from "./icons/general/icon_minus_outlined.svg?raw";
+import trashRaw from "./icons/general/icon_trash_outlined.svg?raw";
+const btnIcon = (raw) => raw.replace("<svg ", '<svg class="ds-btn__icon" aria-hidden="true" ').replace(/(fill|stroke)="#[0-9A-Fa-f]{3,6}"/g, '$1="currentColor"');
 export const ICON_PLUS = btnIcon(plusRaw);
 export const ICON_PEN = btnIcon(penRaw);
-export const ICON_MOVE = faSVG(faGripLines, "ds-btn__icon");
+export const ICON_MOVE = btnIcon(gripRaw);
+export const ICON_MINUS = btnIcon(minusRaw);
+// 垃圾桶（Figma icon/trash outlined）：花費列的刪除改成純 icon（12-08 Lulu「改跟刪除的地方全部換成純 icon」）
+export const ICON_TRASH = btnIcon(trashRaw);
+
+// 交通卡的種類圖示換成貼紙（12-08 Lulu「交通的 icon 換貼紙」）：照貼紙原本的顏色，不改色。
+// 巴士、船、租車、通票是 12-08 Gemini 照 Figma 162443:14521 的風格補畫的（四種變體都有）
+import flightStickerRaw from "./icons/general/icon_flight_sticker.svg?raw";
+import trainStickerRaw from "./icons/general/icon_train_sticker.svg?raw";
+import busStickerRaw from "./icons/general/icon_bus_sticker.svg?raw";
+import shipStickerRaw from "./icons/general/icon_ship_sticker.svg?raw";
+import carStickerRaw from "./icons/general/icon_car_sticker.svg?raw";
+import ticketStickerRaw from "./icons/general/icon_ticket_sticker.svg?raw";
+const kindSticker = (raw) => raw.replace("<svg ", '<svg class="ds-kind-sticker" aria-hidden="true" ');
+export const TRANSPORT_STICKERS = {
+  "飛機": kindSticker(flightStickerRaw), "火車": kindSticker(trainStickerRaw), "巴士": kindSticker(busStickerRaw),
+  "船": kindSticker(shipStickerRaw), "租車": kindSticker(carStickerRaw), "通票": kindSticker(ticketStickerRaw),
+};
