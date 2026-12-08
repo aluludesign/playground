@@ -1331,6 +1331,11 @@
     .card-foot{display:flex; align-items:center; justify-content:space-between; gap:8px;}
     .board .card-foot{margin-top:8px; grid-column:1/-1;}
     .exp .card-foot{grid-column:1/-1;}
+    /* 有照片時,照片離上面那行(誰付、誰分)16(12-08 Lulu「離太近，加個 16」)。.exp 的列距本來就有 2px,這裡補到剛好 16 */
+    .exp .card-foot:has(.ph-thumb){margin-top:calc(var(--ds-sys-spacing-2xl) - 2px);}
+    /* 交通卡也統一 16(12-08 Lulu):登機證的 .leg 列距 6、淺色卡 .tleg 列距 10,各自補到 16 */
+    .board .card-foot:has(.ph-thumb){margin-top:calc(var(--ds-sys-spacing-2xl) - 6px);}
+    .tleg .card-foot:has(.ph-thumb){margin-top:calc(var(--ds-sys-spacing-2xl) - 10px);}
     .tl-route{display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:10px;}
     #flight-form.is-pass .grid2:has(#fl-depart),#flight-form.is-pass .grid2:has(#fl-arrive){grid-template-columns:1fr;}
     .tl-pt{display:flex; flex-direction:column; gap:1px; min-width:0;}
