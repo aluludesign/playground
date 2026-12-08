@@ -2170,7 +2170,9 @@
       background:none !important; box-shadow:none; color:inherit; display:block;}
     body.member-ui #map .pin.on, body.m-ws #ss-map .pin.on{box-shadow:none; z-index:3;}
     body.member-ui #map .pin.hot, body.m-ws #ss-map .pin.hot{transform:translate(-50%,-100%) scale(1.1);}
-    body.member-ui .map .mapzoom.ds-zoom{gap:var(--ds-sys-spacing-2xl); border:0; background:none; box-shadow:none;}
+    /* align-items:center:直排的 flex 預設會把按鈕拉成跟最寬的那顆一樣寬 —— 房子是 sm(28),＋／− 是 xs(24),
+       被拉成 28×24 的橢圓(12-08 Lulu「這個按鈕為何變形？要正圓！」)。置中就各自保持正圓,也還在同一條中線上 */
+    body.member-ui .map .mapzoom.ds-zoom{gap:var(--ds-sys-spacing-2xl); border:0; background:none; box-shadow:none; align-items:center;}
     /* 位置由 mPlaceZoom 算(地圖看得到的那一塊的正中間) */
     body.member-ui .map.m-zoom-placed .mapzoom.ds-zoom{top:var(--m-zoom-top) !important;}
     /* 滑過搜尋地圖上的點:跟行程地圖一樣微微放大(Lulu 11-22) */
