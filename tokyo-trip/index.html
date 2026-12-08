@@ -1859,6 +1859,9 @@
       /* 電腦版(Lulu 12-02):行程表固定拉到最大、貼齊最左邊,不留邊;不能拖,把手也不要 */
       #m-sheet-box .ds-sheet{right:auto; width:430px; left:0; border-radius:0;}
       #m-sheet-box .ds-sheet .ds-sheet__handle{visibility:hidden; pointer-events:none;}
+      /* 頂列也是直角(Lulu 12-08):電腦版沒有往上拉的 sheet,頂列下面直接接地圖和左邊那欄,
+         圓角只會在兩個角露出底下的地圖。每個分頁都一樣 */
+      #m-head .ds-trip-header{border-radius:0;}
       /* 許願牆一樣(Lulu 12-02):左邊固定一欄、一排兩張、整欄上下捲;不拖、沒有 ✕、沒有把手、地圖不糊 */
       #m-wish-box .ds-sheet{right:auto; width:calc(250px * 2 + var(--ds-sys-spacing-2xl) + var(--ds-sys-spacing-4xl) * 2); left:0; border-radius:0; pointer-events:auto;}
       #m-wish-box .ds-sheet .ds-sheet__handle, #m-wb-close{display:none !important;}
@@ -3190,7 +3193,7 @@
       '<div id="devsw-menu" hidden><b>測試開關</b><small>只改這台看到的畫面,不動真的資料</small>' +
       OPTS.map(o => '<label>' + o[1] + '<select data-devx="' + o[0] + '">' +
         o[2].map(v => '<option value="' + v[0] + '"' + ((DEVX[o[0]] || "") === v[0] ? " selected" : "") + ">" + v[1] + "</option>").join("") + "</select></label>").join("") +
-      '<div class="devsw-ops"><button type="button" id="devsw-reset">全部回到真的</button></div></div>';
+      '<div><button type="button" id="devsw-reset">全部回到真的</button></div></div>';
     document.body.appendChild(box);
     const save = x => { try { localStorage.setItem("trippps-devx", JSON.stringify(x)); } catch (_) {} location.reload(); };
     document.getElementById("devsw-btn").addEventListener("click", () => { const m = document.getElementById("devsw-menu"); m.hidden = !m.hidden; document.getElementById("devsw-btn").setAttribute("aria-expanded", String(!m.hidden)); });
