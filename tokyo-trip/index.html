@@ -911,7 +911,6 @@
       background:color-mix(in srgb, var(--ds-sys-color-shadow) 70%, transparent); color:#fff;}
     #photo-overlay .ph-nav{display:flex; align-items:center; gap:12px;}
     #photo-overlay .ph-n{color:#fff; font-size:13px; min-width:44px; text-align:center;}
-    .board .seats.ph-line{display:flex; align-items:center; justify-content:space-between; gap:10px;}
     #photo-overlay{z-index:62; background:color-mix(in srgb, var(--ds-sys-color-shadow) 88%, transparent); padding:16px; flex-direction:column; align-items:center;}
     #photo-overlay .ph-box{margin:auto; display:flex; flex-direction:column; align-items:center; gap:12px; max-width:100%;}
     #ph-img{max-width:100%; max-height:calc(100vh - 110px); object-fit:contain; border-radius:var(--ds-sys-radius-sm); cursor:zoom-in; background:var(--surface);}
@@ -1328,7 +1327,10 @@
     .tleg .pen{margin-left:auto;}
     /* 交通卡右下的筆和垃圾桶(12-08):靠右、一排 */
     .leg-ops{display:flex; justify-content:flex-end; gap:6px;}
-    .board .leg-ops{margin-top:8px; grid-column:1/-1; justify-self:end;}
+    /* 卡片最底下一行:左照片、右改／刪除(cardFoot) */
+    .card-foot{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+    .board .card-foot{margin-top:8px; grid-column:1/-1;}
+    .exp .card-foot{grid-column:1/-1;}
     .tl-route{display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:10px;}
     #flight-form.is-pass .grid2:has(#fl-depart),#flight-form.is-pass .grid2:has(#fl-arrive){grid-template-columns:1fr;}
     .tl-pt{display:flex; flex-direction:column; gap:1px; min-width:0;}
@@ -1999,6 +2001,9 @@
     #m-ss > *{pointer-events:auto;}
     #m-ss-frame{position:absolute; left:var(--ds-sys-spacing-2xl); right:var(--ds-sys-spacing-2xl); top:calc(16px + env(safe-area-inset-top,0px));}
     #m-ss-cal{position:absolute; right:var(--ds-sys-spacing-2xl);}
+    /* 寬螢幕不要整排拉滿(12-08 Lulu「桌機版不要拉那麼長」):搜尋框、熱門地點那張、直接許願、景點卡、Google 清單最寬 480,靠左,
+       右邊留給地圖。手機(比 480＋左右 16 窄)照舊左右貼齊。left/right 都有設時 max-width 會讓它靠左、右邊不管 */
+    #m-ss-frame, #m-ss-sheet, #m-ss-direct, #m-ss-card, body.m-ws #ss-q-out.m-show-uikit{max-width:480px;}
     /* Figma:打字時那張接在搜尋框下面(搜尋框底 +16),往下到底 */
     #m-ss-sheet{position:absolute; left:var(--ds-sys-spacing-2xl); right:var(--ds-sys-spacing-2xl); top:var(--m-ss-under,160px); bottom:var(--ds-sys-spacing-2xl); overflow:visible; display:flex; flex-direction:column; pointer-events:none;}
     /* 不能在外框 overflow:auto —— 會把整塊的陰影切掉(Lulu 11-23)。外框只定範圍,卡片照內容高、最高到外框底,超出的在內容區裡捲 */
@@ -4490,11 +4495,18 @@
       "</div>" +
       '<div class="seatmap">' + chips + "</div>" +
       /* 照片放最下面那一行:放在上面那排會把航空公司擠成直的(2026-10-04 截圖看到的) */
-      (bits.length || f.photo ? '<div class="seats' + (f.photo ? " ph-line" : "") + '">' + (bits.length ? "<span>" + bits.join(" · ") + "</span>" : "") + photoThumb(f.photos && f.photos.length ? f.photos : f.photo) + "</div>" : "") + (can ? legOps(f) : "") + "</div></div>";
+      (bits.length ? '<div class="seats"><span>' + bits.join(" · ") + "</span></div>" : "") + legFoot(f, can) + "</div></div>";
   }
   /* 交通卡的「改」「刪除」(12-08 Lulu:跟花費一樣,右下只剩筆和垃圾桶,沒有圓圈)。
      設計系統還沒載好(舊畫面)就照舊:右上角一支筆,刪除在對話框裡 */
   function legOpsDS() { return !!(DS && DS.ICON_TRASH); }
+  /* 卡片最底下一行:照片在左、改／刪除在右(12-08 Lulu「照片一律放在卡片左下，跟右邊編輯、刪除同行」)。
+     沒照片就只有右邊的按鈕;不能改的人只看到照片 */
+  function cardFoot(ph, ops) {
+    if (!ph && !ops) return "";
+    return '<div class="card-foot">' + (ph || "<span></span>") + ops + "</div>";
+  }
+  function legFoot(f, can) { return cardFoot(photoThumb(f.photos && f.photos.length ? f.photos : f.photo), can ? legOps(f) : ""); }
   function legOps(f) {
     if (!legOpsDS()) return "";
     return '<div class="leg-ops">' +
@@ -4531,10 +4543,10 @@
       : pt(K.t0, hhmm(f.depart), f.from) + '<span class="tl-arrow" aria-hidden="true">→</span>' + pt(K.t1, later + hhmm(f.arrive), f.to);
     return '<div class="tleg" data-kind="' + esc(k) + '">' +
       '<div class="tl-hd"><span class="tl-kind">' + kstk(k) + esc(k) + (f.dir && f.dir !== "其他" ? " · " + esc(f.dir) : "") + "</span>" +
-      '<span class="tl-no">' + esc([f.no, f.airline].filter(Boolean).join(" · ")) + "</span>" + photoThumb(f.photos && f.photos.length ? f.photos : f.photo) +
+      '<span class="tl-no">' + esc([f.no, f.airline].filter(Boolean).join(" · ")) + "</span>" +
       (can && !legOpsDS() ? '<button type="button" class="pen" data-flight-edit="' + esc(f.id) + '" aria-label="改這一段"><svg class="i" aria-hidden="true"><use href="#i-pen"></use></svg></button>' : "") + "</div>" +
       '<div class="tl-route">' + route + "</div>" +
-      who + (bits.length ? '<div class="tl-bits">' + bits.join(" · ") + "</div>" : "") + (can ? legOps(f) : "") + "</div>";
+      who + (bits.length ? '<div class="tl-bits">' + bits.join(" · ") + "</div>" : "") + legFoot(f, can) + "</div>";
   }
 
   function renderSeats() {
@@ -7980,12 +7992,12 @@
     /* 一般團員:分類改成名稱前面一顆實心圓＋icon(Lulu 11-24),不放 chip */
     const mBadge = memberUI() && DS;
     return '<div class="exp"><div class="hd">' + (mBadge ? DS.categoryBadgeHTML({ key: c.id, label: c.name }) : "") + '<span class="ti">' + linkify(e.title) + "</span>" +
-      (mBadge ? "" : '<span class="rm-chip cat" style="background:' + c.color + '">' + c.name + "</span>") + photoThumb(e.photos && e.photos.length ? e.photos : e.photo) + "</div>" +
+      (mBadge ? "" : '<span class="rm-chip cat" style="background:' + c.color + '">' + c.name + "</span>") + "</div>" +
       '<div class="amt">' + twd(v) + (e.currency === "JPY" ? '<span class="sub">¥' + Math.round(e.amount).toLocaleString("en-US") + "</span>" : "") + "</div>" +
       '<div class="mt"><span>' + payer + "</span><span>·</span><span>" + whoShared + "</span>" +
       (ps.length && !custom ? '<span>·</span><span class="num">每人 ' + twd(v / ps.length) + "</span>" : "") +
       (e.note ? "<span>·</span><span>" + linkify(e.note) + "</span>" : "") + "</div>" + wait +
-      (editable("cost") && !e.pending ? '<div class="ops">' + expOps(e) + "</div>" : "") + "</div>";
+      cardFoot(photoThumb(e.photos && e.photos.length ? e.photos : e.photo), editable("cost") && !e.pending ? '<div class="ops">' + expOps(e) + "</div>" : "") + "</div>";
   }
 
   /* 預收那一塊(2026-10-19 起;預算模式拿掉了):收了多少、預收付了多少、剩多少(在收款人手上) */
@@ -9516,6 +9528,13 @@
      - 後面的地圖:淡入(底下原本的地圖撐著,不會閃一塊空白)
      關掉(按 ✕、送出許願)整段倒著播,播完才真的關。prefers-reduced-motion → 直接換 */
   let mIrisB = null, mWsBusy = false;
+  /* 熱門地點那張的出現／收起:由上往下滑一點點＋淡入,收起反過來。出現 240ms、收起 180ms(收比出快) */
+  function mWsSheetFade(sheet, show, done) {
+    const a = sheet.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }],
+      { duration: show ? 240 : 180, easing: show ? "cubic-bezier(.2,0,0,1)" : "cubic-bezier(.4,0,1,1)", fill: "both", direction: show ? "normal" : "reverse" });
+    a.onfinish = () => { if (show) a.cancel(); if (done) done(); };
+    return a;
+  }
   function mWsMorph(open, done) {
     const fin = () => { if (done) done(); };
     const f = el("m-ss-frame") && el("m-ss-frame").querySelector(".ds-search-frame"), root = el("m-ss"), B = mIrisB;
@@ -9565,6 +9584,10 @@
     /* 底下那一頁(許願牆、導覽、地圖鈕)同時淡出;許願鈕本身整段藏著(它就是正在變形的那個) */
     ["#map .mapzoom", "#m-cal", "#m-wish-box", "#m-nav"].forEach(q => { const e = document.querySelector(q); if (e) anims.push(e.animate([{ opacity: 1 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], lin)); });
     if (el("m-iris")) anims.push(el("m-iris").animate([{ opacity: 0 }, { opacity: 0 }], lin));
+    /* 熱門地點那張(底下的分頁區):輸入區變形的整段都先藏著。打開時等輸入區長完才出來;收回時 mCloseWishSearch 先把它收掉才開始變形
+       (12-08 Lulu「想去哪的輸入區展開後,底下的熱門分頁區再出現,收回反之」) */
+    const sheet = el("m-ss-sheet") && !el("m-ss-sheet").hidden ? el("m-ss-sheet") : null;
+    if (sheet) anims.push(sheet.animate([{ opacity: 0 }, { opacity: 0 }], lin));
     /* 後面那塊不透明的底先拿掉,地圖淡入時看到的是底下原本的地圖 */
     const scr = el("seek-screen"); scr.style.background = "transparent";
     let left = anims.length;
@@ -9575,6 +9598,7 @@
       if (t) t.style.transformOrigin = "";
       fin();
       anims.forEach(a => a.cancel());
+      if (open && sheet) mWsSheetFade(sheet, true);
     };
     anims.forEach(a => { a.onfinish = end; a.oncancel = null; });
     /* 先停在第一格,等畫面蓋好(建搜尋畫面、畫地圖會卡住頭一兩格,手機上一格要 75～100ms)才開始計時 ——
@@ -9621,7 +9645,11 @@
       /* 倒著播回許願鈕,播完才真的關。送出的話表單照原本的順序馬上送,畫面上的收回不擋它 */
       mWsBusy = true;
       const ae = document.activeElement; if (ae && ae.blur) ae.blur();
-      mWsMorph(false, () => { mWsBusy = false; mCloseWishSearchNow(sent); });
+      const morph = () => mWsMorph(false, () => { mWsBusy = false; mCloseWishSearchNow(sent); });
+      /* 收回反過來:底下的熱門地點那張先收掉,輸入區才縮回許願鈕 */
+      const sheet = el("m-ss-sheet");
+      const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (sheet && !sheet.hidden && !still) mWsSheetFade(sheet, false, morph); else morph();
       return;
     }
     mCloseWishSearchNow(sent);
