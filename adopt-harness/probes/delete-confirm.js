@@ -50,7 +50,7 @@ return (async function () {
 
   /* 花費 */
   q("#tab-cost").click(); await wait(200);
-  out.花費 = await three("花費", () => qa("#exp-list [data-del-exp]").find(b => b.textContent.trim() === "刪除"), "expenses");
+  out.花費 = await three("花費", () => qa("#exp-list [data-del-exp]").find(b => b.getAttribute("aria-label") === "刪除這筆" || b.textContent.trim() === "刪除"), "expenses");
   ok("花費:標題、講出名字和金額", out.花費.標題 === "刪除這筆花費?" && /^「.+」NT\$[\d,]+ 會從帳上刪掉/.test(out.花費.內容), out.花費);
 
   /* 交通:在「改這一段」的對話框裡按「刪掉這一段」,確認疊在它上面;取消後交通那張還開著 */
@@ -87,7 +87,7 @@ return (async function () {
   /* 「刪除」是 Figma 的 Button · Filled · Color=Error(160993:2481):底色 error、字 on error;
      其他每一項都要跟同一張對話框體系裡的 Filled 主按鈕(補基金的「記下來」)一模一樣 */
   q("#tab-cost").click(); await wait(150);
-  var eb = qa("#exp-list [data-del-exp]").find(b => b.textContent.trim() === "刪除");
+  var eb = qa("#exp-list [data-del-exp]").find(b => b.getAttribute("aria-label") === "刪除這筆" || b.textContent.trim() === "刪除");
   if (eb) {
     eb.click(); await wait(120);
     var root = w.getComputedStyle(d.documentElement), probe = d.createElement("i");
