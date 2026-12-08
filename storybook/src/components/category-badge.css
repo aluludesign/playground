@@ -1,5 +1,5 @@
 /* 分類圓章 category badge（Lulu 11-24，花費每一筆的分類）
- *   實心圓：分類的 custom 色；裡面的 icon（Font Awesome，Trippps 還沒有自己的）填 text 100
+ *   實心圓：分類的 custom 色；裡面的 icon 用 Trippps 自己的 sticker 版（12-08 Lulu），塗色換成分類色
  *   icon 預設 16（--cat-icon 可以改，例如跟旁邊文字的字級一樣），圓＝icon 上下左右各多 6
  */
 .ds-cat-badge {
@@ -18,7 +18,7 @@
 
 /* draw（預設，Lulu 11-25，Figma 162682:45489）：跟地點標記 pin/draw「icon」同一個樣子 ——
  *   28 的塗鴉底（同 .ds-pin-badge__bg 的形狀和位置），填分類色、不透明；
- *   中間 icon 12×12（Lulu 11-25），填 text 100（Lulu 11-25「icon 全都用 text 100 去填色」）、Elevation/text/xs（0 0.5 1.5 rgb(0 0 0 / .48)），跟號碼那顆一樣 */
+ *   中間 icon 12×12（Lulu 11-25）；12-08 起用 sticker 版、照 icon 自己的顏色（取代 11-25 的「填 text 100」）、Elevation/text/xs（0 0.5 1.5 rgb(0 0 0 / .48)），跟號碼那顆一樣 */
 .ds-cat-badge--draw {
   position: relative;
   width: 28px;
@@ -41,3 +41,13 @@
   height: 12px;
   filter: drop-shadow(0 0.5px 0.75px rgb(0 0 0 / 0.48));
 }
+
+/* sticker（預設，12-08 Lulu「不要圓章，直接放貼紙 icon」）：沒有底色、沒有陰影，只有 sticker 版 icon；
+ *   36×36（Lulu「貼紙可以大一點」；比 draw 的塗鴉章 28 大，sticker 外圈有白邊，圖本身才看得清楚） */
+.ds-cat-badge--sticker {
+  width: 36px;
+  height: 36px;
+  border-radius: 0;
+  background: none;
+}
+.ds-cat-badge--sticker .ds-cat-badge__icon { width: 36px; height: 36px; }

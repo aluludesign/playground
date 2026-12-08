@@ -1,10 +1,12 @@
 import "./location-pin.css";
 import "./divider.css";
 import { dividerDotHTML } from "./divider.js";
+import homeRaw from "../icons/general/icon_home_outlined.svg?raw";
 import { BADGE_BG, DOT_MARK, FOCUS_RING, PIN_S, PIN_L } from "./location-pin-shapes.js";
 
 // Figma「home」（161193:10356）
-export const HOME = "M6.66634 13.3333V9.33333H9.33301V13.3333H12.6663V8H14.6663L7.99967 2L1.33301 8H3.33301V13.3333H6.66634Z";
+// 城市標記裡的房子：12-08 換成 Trippps 自己的手繪房子（Gemini 照 Figma 162443:14521 的風格畫），線色吃 CSS 的 color
+export const HOME = homeRaw.replace(/stroke="#[0-9a-f]{3,8}"/gi, 'stroke="currentColor"').replace("<svg", '<svg class="ds-pin-badge__icon" aria-hidden="true"');
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -24,7 +26,7 @@ export function pinBadgeHTML({ number = 1, color = 8, state = "default", size = 
   const inner = state === "dot"
     ? `<svg class="ds-pin-badge__dot" viewBox="0 0 10 10" aria-hidden="true"><path d="${DOT_MARK}"/></svg>`
     : state === "icon"
-      ? `<svg class="ds-pin-badge__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="${HOME}"/></svg>`
+      ? HOME
       : `<span class="ds-pin-badge__num">${esc(number)}</span>`;
   return `<span class="${cls.join(" ")}"${style}>${ring}<svg class="ds-pin-badge__bg" viewBox="0 0 25.15 24.95" preserveAspectRatio="none" aria-hidden="true"><path d="${BADGE_BG}"/></svg>${inner}</span>`;
 }

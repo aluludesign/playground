@@ -13,7 +13,7 @@
  *     <svg class="ds-btn__icon">…</svg>          ← Trailing icon（預設沒有）
  *   </button>
  *   顏色：ds-btn--secondary / --tertiary / --error / --white（不加就是 Primary）
- *   樣式：ds-btn--outlined / --text / --icon / --icon-outlined（不加就是 Filled）
+ *   樣式：ds-btn--outlined / --text / --icon / --icon-outlined / --icon-plain（不加就是 Filled）
  *   尺寸：ds-btn--sm / --xs（不加就是 md）
  *
  * 圖層：
@@ -128,9 +128,16 @@
   --btn-fg: var(--btn-c);
   --btn-layer: var(--btn-c);
 }
+/* Icon plain（12-08 Lulu「不要圓圈，只要 icon」）：跟 icon 一樣大、一樣的點擊範圍，但沒有底色、沒有框，只剩 icon 本身（色＝按鈕的顏色） */
+.ds-btn--icon-plain {
+  --btn-bg: transparent;
+  --btn-fg: var(--btn-c);
+  --btn-layer: var(--btn-c);
+}
 /* 寫兩個 class 是為了蓋過後面尺寸 class 設的文字按鈕值 */
 .ds-btn.ds-btn--icon,
-.ds-btn.ds-btn--icon-outlined {
+.ds-btn.ds-btn--icon-outlined,
+.ds-btn.ds-btn--icon-plain {
   --btn-radius: var(--btn-icon-radius);
   --btn-ring-radius: var(--ds-comp-btn-normal-full-focus-ring-radius);
   --btn-pad-y: var(--btn-icon-pad);
@@ -222,7 +229,7 @@
 .ds-btn.is-hover {
   --btn-layer-op: 0.08;
 }
-.ds-btn:not(.ds-btn--outlined, .ds-btn--text, .ds-btn--icon-outlined):is(:hover:not(:disabled, .is-disabled), .is-hover) {
+.ds-btn:not(.ds-btn--outlined, .ds-btn--text, .ds-btn--icon-outlined, .ds-btn--icon-plain):is(:hover:not(:disabled, .is-disabled), .is-hover) {
   --btn-shadow: var(--ds-elevation-component-sm);
 }
 /* Focused（鍵盤）：10% ＋ focus ring */
@@ -250,7 +257,7 @@
   --btn-shadow: none;
   cursor: default;
 }
-.ds-btn:not(.ds-btn--outlined, .ds-btn--text, .ds-btn--icon-outlined):is(:disabled, .is-disabled) {
+.ds-btn:not(.ds-btn--outlined, .ds-btn--text, .ds-btn--icon-outlined, .ds-btn--icon-plain):is(:disabled, .is-disabled) {
   --btn-bg: var(--ds-sys-color-disable-container);
 }
 .ds-btn:is(.ds-btn--outlined, .ds-btn--icon-outlined):is(:disabled, .is-disabled) {

@@ -44,9 +44,10 @@
 .ds-acard__close--bare + .ds-acard__body .ds-acard__top { padding-right: var(--ds-sys-spacing-4xl); }
 .ds-acard__close--bare + .ds-acard__body .ds-acard__top--likes { padding-right: 120px; }
 .ds-acard__close--bare + .ds-acard__body .ds-acard__likes { right: var(--ds-sys-spacing-4xl); }
-/* 左上的刪除（垃圾筒，12-03 Lulu）：跟右上 ✕ 對稱（上 16、左 16）；沒有照片時標題左邊也多留 24 躲開它 */
-.ds-acard__delete { position: absolute; top: var(--ds-sys-spacing-2xl); left: var(--ds-sys-spacing-2xl); z-index: 1; }
-.ds-acard__delete--bare ~ .ds-acard__body .ds-acard__top { padding-left: var(--ds-sys-spacing-4xl); }
+/* 刪除（垃圾筒，12-03 Lulu）：卡片右下角（12-08 Lulu「左上角的刪除按鈕移到卡片的右下角」），離右、下各 16。
+   卡片拉長（細節卡至少跟外框一樣高）時一樣貼在最底；卡片底下多留 32，內容才不會壓到它 */
+.ds-acard__delete { position: absolute; right: var(--ds-sys-spacing-2xl); bottom: var(--ds-sys-spacing-2xl); z-index: 1; }
+.ds-acard--del { padding-bottom: calc(var(--ds-sys-spacing-2xl) * 2); }
 /* 照片下那排點點：Storybook「分頁點點 Pagination」，這裡只排成 18 高、置中 */
 .ds-acard__dots {
   display: flex;
