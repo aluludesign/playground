@@ -468,6 +468,38 @@ function randomCode(n) {
 
 const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) && !isNaN(Date.parse(v));
 
+/* **改日期時行程跟著搬**(2026-12-09,Lulu「京都團改日期後原本的排程都不見了」):
+   行程的每一列存的是「哪一天(日期)」,團的開始日、結束日改了,那些列還停在舊日期 ——
+   畫面只顯示新日期範圍裡的列,舊的就看不到了(資料其實還在)。
+   規則:第 N 天的還是第 N 天(跟著開始日一起位移);排在「最後一天 +1」(過夜)的,搬到新的最後一天 +1;
+   位移後落在新的最後一天之後的(團縮短了),退回願望區(清掉日期,許願人和票都還在),不刪。
+   回傳 { moved, wished } 給呼叫的地方寫動態。 */
+const addDay = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+async function shiftItinerary(code, oldStart, oldEnd, newStart, newEnd) {
+  const delta = Math.round((Date.parse(newStart) - Date.parse(oldStart)) / 864e5);
+  const oldOver = addDay(oldEnd, 1), newOver = addDay(newEnd, 1);
+  const rows = [];
+  let cursor;
+  do {
+    const page = await notion("/databases/" + DB.itinerary + "/query", { method: "POST", body: JSON.stringify({
+      page_size: 100, start_cursor: cursor,
+      filter: { and: [{ property: "團", rich_text: { equals: code } }, { property: "日期", date: { is_not_empty: true } }] } }) });
+    page.results.forEach(r => rows.push(r));
+    cursor = page.has_more ? page.next_cursor : null;
+  } while (cursor);
+  let moved = 0, wished = 0;
+  for (const r of rows) {
+    const day = dat(r.properties && r.properties["日期"]);
+    if (!isDate(day)) continue;
+    let to = day === oldOver ? newOver : addDay(day, delta);
+    if (to !== newOver && to > newEnd) to = null;
+    if (to === day) continue;
+    await notion("/pages/" + r.id, { method: "PATCH", body: JSON.stringify({ properties: { "日期": to ? { date: { start: to } } : { date: null } } }) });
+    if (to) moved++; else wished++;
+  }
+  return { moved, wished };
+}
+
 /* 這一團在當地是第幾天了。不靠存一個「已結束」的欄位 —— 時間到了就是結束,不需要誰去按 */
 function localToday(tz) {
   try { return new Intl.DateTimeFormat("en-CA", { timeZone: tz || "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
@@ -891,6 +923,12 @@ module.exports = async (req, res) => {
       }
       if (!Object.keys(props).length && !deputyChange) return res.status(400).json({ error: "沒有要改的東西" });
       if (Object.keys(props).length) await notion("/pages/" + c.trip.page, { method: "PATCH", body: JSON.stringify({ properties: props }) });
+      /* 日期改了 → 行程一起搬(見 shiftItinerary)。團的日期先存、再搬行程:
+         搬到一半斷掉的話,沒搬到的列會停在舊日期(畫面上看不到),要手動補 —— 跟改日期之前的情況一樣,不會更糟 */
+      let shifted = null;
+      if (props["開始日"] && c.trip.start && c.trip.end && (start !== c.trip.start || end !== c.trip.end)) {
+        shifted = await shiftItinerary(c.code, c.trip.start, c.trip.end, start, end);
+      }
       if (deputyChange) {
         const setRole = (m, role) => notion("/pages/" + m.page, { method: "PATCH", body: JSON.stringify({ properties: { "角色": { select: { name: role } } } }) });
         if (deputyChange.current) await setRole(deputyChange.current, "成員");
@@ -921,8 +959,18 @@ module.exports = async (req, res) => {
           }
         } catch (_) { /* 少一則通知 */ }
       }
+      if (shifted && (shifted.moved || shifted.wished)) {
+        try {
+          const line = "把日期改成 " + start.slice(5).replace("-", "/") + "–" + end.slice(5).replace("-", "/") +
+            (shifted.moved ? ",行程 " + shifted.moved + " 項跟著搬了" : "") +
+            (shifted.wished ? "," + shifted.wished + " 項排不下、退回願望區" : "");
+          await notion("/pages", { method: "POST", body: JSON.stringify({ parent: { database_id: DB.activity }, properties: {
+            "說明": { title: richText((c.mine.name + " " + line).slice(0, 300)) }, "團": { rich_text: richText(c.code) },
+            "誰": { rich_text: richText(c.mine.id) }, "類型": { select: { name: "行程" } } } }) });
+        } catch (_) { /* 少一則通知 */ }
+      }
       const { page, ...trip } = await findTrip(c.code);
-      return res.status(200).json({ trip });
+      return res.status(200).json({ trip, shifted });
     } catch (e) { return fail(e); }
   }
 

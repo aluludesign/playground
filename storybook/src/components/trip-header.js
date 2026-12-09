@@ -6,7 +6,7 @@ import { wireWiggle } from "../wiggle.js";
 import { avatarHTML } from "./avatar.js";
 import triangle from "../icons/general/icon_triangel_down_duotone.svg?raw";
 import people from "../icons/general/icon_peoploe_plus_sticker.svg?raw";
-import member from "../icons/general/icon_peoploe_sticker.svg?raw";
+import member from "../icons/general/icon_group_sticker.svg?raw";   // 12-09 Lulu：一般團員看全部成員改用 group（兩張臉）
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const svg = (raw, cls) => raw.replace("<svg", `<svg class="${cls}" aria-hidden="true"`);
@@ -17,7 +17,7 @@ const svg = (raw, cls) => raw.replace("<svg", `<svg class="${cls}" aria-hidden="
  * meta：副標那一排，例：["東京", "2026/10/28-11/05", "8 Days", "5☻"]，中間自動放「‧」
  * switchable：團名旁邊有 ▼、可以點（有別團可以切）
  * peopleLabel：右邊人頭鈕給讀螢幕的人聽的名字（一般團員＝「看成員名單」）；空字串就不放這顆
- * peopleIcon：右邊那顆用哪個 icon——"invite"＝綠臉加號（peoploe_plus，團主邀請朋友，預設）、"members"＝藍臉（peoploe，一般團員看成員名單）
+ * peopleIcon：右邊那顆用哪個 icon——"invite"＝綠臉加號（peoploe_plus，團主邀請朋友，預設）、"members"＝兩張臉（group，一般團員看全部成員）
  *
  * avatar：{ src, name, color }——「我」那頁：團名那格換成自己的大頭貼＋名字（沒照片用名字第一個字＋自己的顏色）
  *

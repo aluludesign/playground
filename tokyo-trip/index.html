@@ -1916,7 +1916,8 @@
     /* 原本頁面裡的「加一筆」(交通、費用)搬到頂列右上角了,頁面裡那顆藏起來 */
     body.member-ui #fly-add, body.member-ui #add-exp-btn{display:none !important;}
     #m-head .m-head-acts{display:flex; align-items:center; gap:var(--ds-sys-spacing-md); flex:none;}
-    #m-me-ops{display:flex; flex-direction:column; align-items:stretch; gap:var(--ds-sys-spacing-xl);}
+    /* 寬螢幕內容最寬 880、置中,跟其他頁的 .wrap 一樣(12-09 Lulu「這頁的內容也是太寬,一樣 880」) */
+    #m-me-ops{display:flex; flex-direction:column; align-items:stretch; gap:var(--ds-sys-spacing-xl); max-width:880px; margin-inline:auto;}
     /* 通知清單(原本鈴鐺彈出來的那一份):攤在頁面上,不是浮出來的小框 */
     #m-me-ops .m-me-bell{min-width:0; max-width:none; max-height:none; overflow:visible; display:flex; flex-direction:column; gap:var(--ds-sys-spacing-md);
       margin-bottom:var(--ds-sys-spacing-2xl);}
@@ -8234,7 +8235,7 @@
       : DS.tripHeaderHTML({
       title: trip.name, meta: mMeta(), ended: tripEnded(), expanded: menuOpen,
       switchable: mTrips === null || mTrips.length > 1, peopleLabel: "看成員名單",
-      /* 12-01 Lulu:一般團員右上那顆換成 icon/peoploe(藍臉,看成員名單);團主、副團主照舊綠臉加號(邀請朋友) */
+      /* 12-01 Lulu:一般團員右上那顆看成員名單(12-09 改用 icon/group 兩張臉);團主、副團主照舊綠臉加號(邀請朋友) */
       peopleIcon: bellBoss() ? "invite" : "members",
     });
     /* 右上角:這一頁有「加一筆」(行程、交通、費用)而且你能加 → 換成那顆(Button primary sm),取代綠臉(Lulu 11-27);
@@ -12995,7 +12996,9 @@
         const dep = MEMBERS.find(m => m.role === "副團主");
         if (!el("st-deputy").disabled && el("st-deputy").value !== (dep ? dep.id : "")) body.deputy = el("st-deputy").value;
         if (!el("st-rate-fld").hidden) body.rate = Number(el("st-rate").value) || 0;
-        await api("?resource=team", { method: "PATCH", body: JSON.stringify(body) });
+        const r = await api("?resource=team", { method: "PATCH", body: JSON.stringify(body) });
+        /* 改日期時伺服器會把行程一起搬(2026-12-09),手上這份是舊日期的 → 重抓一次 */
+        if (r && r.shifted && (r.shifted.moved || r.shifted.wished)) await pull().catch(() => {});
       }
       const mine = MEMBERS.find(m => m.id === myMember.id) || {};
       const name = el("st-myname").value.trim(), color = el("st-mycolor").value;

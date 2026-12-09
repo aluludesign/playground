@@ -9,7 +9,7 @@ el.innerHTML = tripHeaderHTML({
   ended: false,             // 結束了 → 團名前面加「回味中 - 」
   switchable: true,         // 有別團可以切 → 團名旁邊有 ▼、可以點
   peopleLabel: "看成員名單", // 右邊人頭鈕；空字串就不放
-  peopleIcon: "invite", // "invite"＝綠臉加號（團主邀請朋友）、"members"＝藍臉（一般團員看成員名單）
+  peopleIcon: "invite", // "invite"＝綠臉加號（團主邀請朋友）、"members"＝兩張臉 group（一般團員看全部成員）
 });
 wireTripHeader(el);
 el.addEventListener("ds-header-title", () => { /* 打開團名選單 */ });
