@@ -71,8 +71,10 @@
 .ds-dialog--has-desc .ds-dialog__scroll {
   padding-top: var(--ds-comp-dialog-gap);
 }
+/* 有按鈕時，內容和按鈕的間距 comp/dialog/gap 放在按鈕那排的上面（.ds-dialog__actions padding-top），不放在捲動區裡：
+ * 捲動時內容被切在按鈕上面 16，不會貼著按鈕（12-10 Lulu「這裡面的 top padding 16」）；沒捲動時一樣是 16 */
 .ds-dialog--has-actions .ds-dialog__scroll {
-  padding-bottom: var(--ds-comp-dialog-gap);
+  padding-bottom: 0;
 }
 
 /* 說明：在標題下 header-gap 的位置。捲動時 wireDialog 會把 --dialog-desc-collapse（0–1）調上去，高度從下往上收 */
@@ -140,7 +142,7 @@
 
 .ds-dialog__actions {
   flex: none;
-  padding: 0 var(--ds-comp-dialog-padding) var(--ds-comp-dialog-padding);
+  padding: var(--ds-comp-dialog-gap) var(--ds-comp-dialog-padding) var(--ds-comp-dialog-padding);
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
