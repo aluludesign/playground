@@ -2732,7 +2732,7 @@
 <div class="overlay" id="confirm-overlay" hidden>
   <form class="signin" id="confirm-form" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-body">
     <h2 id="cf-title"></h2>
-    <p id="cf-body"></p>
+    <p id="cf-body" style="white-space:pre-line"></p>
     <div class="ops">
       <button type="submit" class="btn btn-main btn-error" id="cf-ok">刪除</button>
       <button type="button" class="btn btn-ghost btn-sm" id="cf-cancel">取消</button>
@@ -13002,14 +13002,19 @@
         const dep = MEMBERS.find(m => m.role === "副團主");
         if (!el("st-deputy").disabled && el("st-deputy").value !== (dep ? dep.id : "")) body.deputy = el("st-deputy").value;
         if (!el("st-rate-fld").hidden) body.rate = Number(el("st-rate").value) || 0;
-        /* 縮短日期會刪掉排不下的行程(12-09 Lulu):伺服器先回 409 和要刪的項目,團主確認了才帶 confirmDrop 再送一次 */
+        /* 改日期會搬或刪行程(12-09 Lulu「只要有行程被搬就跳提醒」):伺服器先回 409 和要搬、要刪的項目,
+           團主確認了才帶 confirmDrop 再送一次 */
         let r;
         try { r = await api("?resource=team", { method: "PATCH", body: JSON.stringify(body) }); }
         catch (e) {
           if (e.why !== "drop") throw e;
-          const d = e.data || {}, names = (d.drops || []).slice(0, 5).map(t => "「" + t + "」").join("、");
-          const yes = await askConfirm("縮短日期會刪掉 " + d.dropped + " 項行程",
-            "新的最後一天之後排的行程" + (names ? ":" + names + ((d.drops || []).length > 5 ? " 等" : "") : "") + ",會一起刪掉,刪掉後沒辦法復原。", "縮短並刪除");
+          const d = e.data || {}, mv = d.moves || [], dr = d.drops || [];
+          const md = x => x.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/");
+          const lines = [];
+          if (mv.length) lines.push("會搬到新日期:" + mv.slice(0, 5).map(m => "「" + m.title + "」" + md(m.from) + " → " + md(m.to)).join("、") + (mv.length > 5 ? " 等 " + mv.length + " 項" : "") + "。");
+          if (dr.length) lines.push("排不下、會刪掉:" + dr.slice(0, 5).map(t => "「" + t + "」").join("、") + (dr.length > 5 ? " 等 " + dr.length + " 項" : "") + ",刪掉後沒辦法復原。");
+          const yes = await askConfirm(dr.length ? "改日期會刪掉 " + dr.length + " 項行程" : "改日期會搬動 " + mv.length + " 項行程",
+            lines.join("\n"), dr.length ? "改日期並刪除" : "改日期");
           if (!yes) { btn.disabled = false; return; }
           r = await api("?resource=team", { method: "PATCH", body: JSON.stringify({ ...body, confirmDrop: true }) });
         }
