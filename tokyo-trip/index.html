@@ -12294,9 +12294,14 @@
     if (aiMode === "transport") {
       const legs = [].concat(...parts.filter(p => p.intent === "transport").map(p => p.legs || []));
       if (!legs.length) { aiErr("ai-err", "沒讀到交通。寫清楚是哪一段(日期、班次、從哪到哪),或換一張截圖。"); return; }
-      /* 兩段以上:跟原本 AI 一樣疊成一批、一起存(Lulu 12-02「讀到兩段航班只加進去一段」—— 一張一張開的那條路存完第一張不會接著開下一張) */
-      if (legs.length >= 2) { aiLast = r; startBatch(legs.map(l => ({ kind: "transport", r: l })), []); return; }
-      aiLast = { intent: "transport", legs, items: [], parts: [], message: r.message || "" };
+      /* 車票上也印了票價、或一起丟了收據:AI 讀到的花費也一起疊進來、一起存,跟首頁的 AI 一樣(12-10 Lulu「交通上傳照片,
+         AI 讀到的費用沒有加到費用裡,但提示說會加」)。沒有記帳權限就跳過、講一聲;行程、許願還是不管 */
+      const exps = [].concat(...parts.filter(p => p.intent === "expense").map(p => itemsOf(p)));
+      const list = legs.map(l => ({ kind: "transport", r: l })), skipped = [];
+      if (exps.length) { if (editable("cost")) exps.forEach(x => list.push({ kind: "expense", r: x })); else skipped.push("花費那部分要團主或有權限的副團主來記。"); }
+      /* 兩筆以上:跟原本 AI 一樣疊成一批、一起存(Lulu 12-02「讀到兩段航班只加進去一段」—— 一張一張開的那條路存完第一張不會接著開下一張) */
+      if (list.length >= 2) { aiLast = r; startBatch(list, skipped); return; }
+      aiLast = { intent: "transport", legs, items: [], parts: [], message: [r.message || ""].concat(skipped).filter(Boolean).join(" ") };
       keepAIPhotos(aiSent); closeAI(); startAIQueue(aiLast);
     } else {
       const items = [].concat(...parts.filter(p => p.intent === "expense").map(p => itemsOf(p)));
