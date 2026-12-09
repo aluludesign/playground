@@ -492,8 +492,10 @@ async function shiftItinerary(code, oldStart, oldEnd, newStart, newEnd, dry) {
   for (const r of rows) {
     const day = dat(r.properties && r.properties["日期"]);
     if (!isDate(day)) continue;
+    /* 只有原本就排在「最後一天 +1」(過夜)的才搬到新的過夜那天;一般的那天位移後超出新的最後一天就刪 ——
+       不能因為剛好落在新的過夜那天就留下來,不然一般行程會變成過夜,下次延長時被搬到最後面(12-09 實測抓到) */
     let to = day === oldOver ? newOver : addDay(day, delta);
-    if (to !== newOver && to > newEnd) to = null;
+    if (day !== oldOver && to > newEnd) to = null;
     if (to === day) continue;
     if (to) moved++; else { dropped++; drops.push(ttl(r.properties && r.properties["項目"])); }
     if (dry) continue;
