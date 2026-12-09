@@ -1851,6 +1851,8 @@
     body.member-ui #panel-split .pay{padding:var(--ds-sys-spacing-xl) var(--ds-sys-spacing-2xl); margin-bottom:var(--ds-sys-spacing-xl);}
     body.member-ui #panel-split .fund .ds-progress{margin:var(--ds-sys-spacing-xl) 0 var(--ds-sys-spacing-xs);}
     body.member-ui #panel-split .fp .ds-progress{min-width:0;}
+    /* 分帳頁上面的提醒(沒指定付款人、寫預收付但沒預收):提示 Info,跟下面的區塊隔 2xl */
+    body.member-ui #split-warn .ds-info{margin-bottom:var(--ds-sys-spacing-2xl);}
     body.member-ui #panel-split .fund-top .used{font-family:var(--ds-sys-font-family-body); font-size:var(--ds-sys-font-size-body-lg); font-weight:700; letter-spacing:.05em; color:var(--ds-sys-color-text-100);}
     body.member-ui #panel-split .fund-top .left, body.member-ui #panel-split .fund-note, body.member-ui #panel-split .fp .amt, body.member-ui #panel-split .kv,
     body.member-ui #panel-split .st-hint{font-family:var(--ds-sys-font-family-label); font-size:var(--ds-sys-font-size-label-sm); letter-spacing:normal; color:var(--ds-sys-color-text-200);}
@@ -8129,10 +8131,14 @@
     /* 寫「預收付」但這一團沒有預收的帳,ledger 會把它算成沒付款人 —— 分開講,原因不一樣 */
     const fundNoPot = FUND.mode === "pot" ? 0 : state.expenses.filter(e => e.payerId === "fund").length;
     const noPayer = res.unassigned - fundNoPot;
-    const warn = t => '<div class="note" style="margin-bottom:18px"><span>⚠</span><span>' + t + "</span></div>";
+    /* 一般團員:用設計系統的提示 Info(淡藍、圓圈 i、整段攤開、沒有按鈕),不用黃底 ⚠(12-10 Lulu「改成提示 Info 樣式」) */
+    const dsWarn = memberUI() && !!DS;
+    const warn = t => dsWarn ? DS.infoHTML({ text: t, type: "info", expanded: true, collapseIcon: false, button: false })
+      : '<div class="note" style="margin-bottom:18px"><span>⚠</span><span>' + t + "</span></div>";
     el("split-warn").innerHTML =
       (noPayer ? warn("有 " + noPayer + " 筆花費還沒指定付款人,這些錢算進「該付」但沒算成任何人「已付」,結算金額會不準。") : "") +
       (fundNoPot ? warn(fundNoPot + " 筆寫預收付,但這一團沒有預收。把付款人改成實際付錢的人,或請團主在團的設定打開預收。") : "");
+    if (dsWarn) DS.wireInfo(el("split-warn"));
     const nt = nets(res), pot = FUND.mode === "pot";
     el("people").innerHTML = MEMBERS.map(m => {
       const b = res.book[m.id];
