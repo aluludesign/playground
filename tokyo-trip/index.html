@@ -2766,11 +2766,10 @@
 </div>
 
 <!-- 從相簿一次選超過 3 張(2026-10-12,Lulu):系統的相簿畫面網頁限制不了張數,所以回到 App 再挑。
-     勾滿 3 張其他的變灰不能勾,取消勾一張才能改勾別的 -->
+     勾滿 3 張其他的變灰不能勾,取消勾一張才能改勾別的。標題底下那句「選了 N 張…已勾 3 / 3」拿掉了(12-10 Lulu) -->
 <div class="overlay" id="pick-overlay" hidden>
   <form class="signin" id="pick-form" role="dialog" aria-modal="true" aria-labelledby="pk-title">
     <h2 id="pk-title">挑 3 張給 AI</h2>
-    <p id="pk-say"></p>
     <div class="pk-grid" id="pk-grid"></div>
     <div class="ops">
       <button type="submit" class="btn btn-main" id="pk-ok">用這幾張</button>
@@ -12197,7 +12196,6 @@
   function paintPicker() {
     const boxes = Array.from(el("pk-grid").querySelectorAll("[data-pk]")), n = boxes.filter(b => b.checked).length;
     boxes.forEach(b => { b.disabled = !b.checked && n >= AI_MAX_IMGS; });
-    el("pk-say").textContent = "選了 " + pickList.length + " 張,一次最多給 AI " + AI_MAX_IMGS + " 張。已勾 " + n + " / " + AI_MAX_IMGS + (n >= AI_MAX_IMGS ? ",要換別張先取消勾一張。" : "。");
     el("pk-ok").disabled = !n;
   }
   el("pk-grid").addEventListener("change", paintPicker);
