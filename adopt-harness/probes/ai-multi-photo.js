@@ -124,7 +124,7 @@ return (async function () {
     Object.assign({}, base, { title: "HANDS 收據", amount: 3256, currency: "JPY", date: "2026-10-05", category: "購物", photos: [1] })] }] });
   q("#ai-text").value = "收據和車票"; q("#ai-form").requestSubmit();
   for (var m = 0; m < 60 && q("#flight-overlay").hidden; m++) await wait(100);
-  out.混合 = { 交通開了: !q("#flight-overlay").hidden, 編號: qa("#flight-form .batch-tabs:not([hidden]) .rm-chip").map(c => c.textContent.trim()) };
+  out.混合 = { 交通開了: !q("#flight-overlay").hidden, 編號: qa("#flight-overlay .batch-bar:not([hidden]) .batch-tabs .rm-chip").map(c => c.textContent.trim()) };
   ok("收據＋車票 → 一批 3 張:1 交通、2 花費、3 花費", out.混合.交通開了 && out.混合.編號.length === 3 && /交通/.test(out.混合.編號[0]) && /花費/.test(out.混合.編號[2]), out.混合);
   q("#flight-overlay [data-batch-save]").click();
   for (var m2 = 0; m2 < 60 && calls(/resource=expenses/, "POST").length - ex2 < 2; m2++) await wait(100);
@@ -147,7 +147,7 @@ return (async function () {
         Object.assign({}, base, { title: "渋谷本店", amount: 21035, currency: "JPY", date: "2026-10-05", category: "購物", photos: [2] })] }] });
   q("#ai-text").value = ""; q("#ai-form").requestSubmit();
   for (var m3 = 0; m3 < 60 && q("#flight-overlay").hidden; m3++) await wait(100);
-  out.四張 = qa("#flight-form .batch-tabs:not([hidden]) .rm-chip").map(c => c.textContent.trim());
+  out.四張 = qa("#flight-overlay .batch-bar:not([hidden]) .batch-tabs .rm-chip").map(c => c.textContent.trim());
   ok("Klook＋收據＋車票 → 一批 4 張:交通、許願、花費、花費", out.四張.length === 4 && /交通/.test(out.四張[0]) && /許願/.test(out.四張[1]) && /花費/.test(out.四張[3]), out.四張);
   q("#flight-overlay [data-batch-save]").click();
   for (var m4 = 0; m4 < 80 && calls(/resource=expenses/, "POST").length - ex3 < 2; m4++) await wait(100);

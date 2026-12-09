@@ -24,8 +24,9 @@ return (async function () {
   var out = {}, bad = [];
   var ok = (n, c, g) => { if (!c) bad.push(n + " ← " + JSON.stringify(g)); };
   var wishes0 = (w.__rows.wishes || []).length;
-  var tabs = form => Array.prototype.map.call(d.querySelectorAll("#" + form + " .batch-tabs:not([hidden]) .rm-chip"), c => c.textContent.trim());
-  var tab = async (form, i) => { d.querySelectorAll("#" + form + " .batch-tabs input")[i].click(); await wait(120); };
+  var tabBox = form => { var st = d.querySelector("#" + form).closest(".stack"), bar = st && st.querySelector(":scope > .batch-bar"); return bar && !bar.hidden ? bar.querySelector(".batch-tabs") : null; };   /* 12-09 起編號在整疊下面那一塊 */
+  var tabs = form => { var t = tabBox(form); return t ? Array.prototype.map.call(t.querySelectorAll(".rm-chip"), c => c.textContent.trim()) : []; };
+  var tab = async (form, i) => { tabBox(form).querySelectorAll("input")[i].click(); await wait(120); };
   /* 2026-10-12 起好幾筆是「一批」:上面編號換筆、最後「全部存起來」一次存(不再存一張滑走一張) */
   if (member) {
     await ask("wish", [{ title: "淺草寺" }, { title: "晴空塔" }, { title: "上野公園" }]);

@@ -1455,20 +1455,27 @@
     .stack.advance .stack-ghost.g2{transform:translateY(16px) scale(.93); filter:brightness(.95); box-shadow:0 6px 16px rgba(60,30,15,.14);}
     .stack > .signin.slide-out{transform:translateX(-120%) rotate(-6deg); opacity:0; transition:transform .32s ease-in, opacity .32s ease-in;}
     /* 一批(2026-10-12,Lulu):「全部存起來」放在整疊卡片**外面、下面**;卡片往上讓一點位置給它 */
-    .stack > .batch-bar{position:absolute; left:0; right:0; top:calc(100% + 44px); z-index:3; display:flex; gap:8px; align-items:stretch;}
-    .stack > .batch-bar .btn-main{flex:1;}
+    /* 12-09 Lulu:分兩排 —— 上排「‹ 編號 ›」(編號從卡片上面搬下來,放在左右箭頭中間),下排「取消｜存檔(N)」 */
+    .stack > .batch-bar{position:absolute; left:0; right:0; top:calc(100% + 44px); z-index:3; display:flex; flex-direction:column; gap:12px;}
+    .batch-bar .batch-nav, .batch-bar .batch-acts{display:flex; gap:8px; align-items:center;}
+    .batch-bar .batch-acts > .btn{flex:1 1 0;}
+    /* 編號在兩顆箭頭中間置中;筆數多到放不下就左右滑(用 auto margin 置中,滑的時候最左邊那顆才不會被切掉) */
+    .batch-bar .batch-tabs{flex:1 1 auto; min-width:0; margin:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:3px 0;}
+    .batch-bar .batch-tabs::-webkit-scrollbar{display:none;}
+    .batch-bar .batch-tabs > .rm-chip{flex:none;}
+    .batch-bar .batch-tabs > :first-child{margin-left:auto;}
+    .batch-bar .batch-tabs > :last-child{margin-right:auto;}
     /* 左右兩顆:往左滑、往右滑(2026-10-12,Lulu)。設計系統的 Outlined 按鈕只放圖示,四邊一樣的間距、跟「全部存起來」一樣高 → 方的;
        箭頭用現有的 chevron-down 轉 90 度,不另外畫 */
     .btn.btn-sq{flex:none; aspect-ratio:1 / 1; padding:var(--ds-sys-spacing-md);}
     .btn.btn-sq .i.to-left{transform:rotate(90deg);}
     .btn.btn-sq .i.to-right{transform:rotate(-90deg);}
-    .overlay:has(> .stack.batching){padding-bottom:110px;}
+    .overlay:has(> .stack.batching){padding-bottom:170px;}
     /* 換筆的動畫:飛走/退後的是複製出來的那張(飛完就拿掉),真的那張已經換成下一筆 */
     .stack > .deck-fly{position:absolute; margin:0; pointer-events:none; z-index:3;}
     /* 一批的卡片可以左右拖(上下照樣捲) */
     .stack.batching > .signin{touch-action:pan-y;}
     /* 一批裡有問題的那一筆(2026-10-12):編號用 error 色 */
-    .batch-tabs{margin:-4px 0 0;}
     .batch-tabs .rm-chip.bt-bad{border-color:var(--ds-sys-color-error); color:var(--ds-sys-color-error);}
     .stack-n{position:absolute; top:26px; right:22px; font-family:var(--font-mono); font-size:12px; color:var(--muted);}
 
@@ -11583,16 +11590,16 @@
   let batch = null;   /* { items: [{ kind, r, draft, err }], at, shown, skipped: [講一聲的話], saving } */
   let quietSeek = false;   /* 換回已經看過的那一筆:不要再幫他搜一次地名(草稿裡已經是他挑好的) */
   const BATCH = {
-    transport: { ov: "flight-overlay", form: "flight-form", note: "fl-ai", ok: "fl-save", skip: "fl-skip", err: m => showFlightErr(m),
+    transport: { ov: "flight-overlay", form: "flight-form", note: "fl-ai", ok: "fl-save", skip: "fl-skip", cancel: "fl-cancel", err: m => showFlightErr(m),
       open: it => openFlightFromAI(it.r, 1, 1), resync: () => applyKind(flKind()), mid: () => whenMode(!!KIND[flKind()].pass), check: () => flightCheck(),
       save: async it => { const x = await flightSave(it.r.photos || []); return x.lost; }, tab: "fly" },
-    expense: { ov: "exp-edit-overlay", form: "exp-edit-form", note: "xe-ai", ok: "xe-save", skip: "xe-skip", err: m => showExpError(m),
+    expense: { ov: "exp-edit-overlay", form: "exp-edit-form", note: "xe-ai", ok: "xe-save", skip: "xe-skip", cancel: "xe-cancel", err: m => showExpError(m),
       open: it => openExpenseFromAI(it.r, batchSeated()), resync: () => syncExpSplit(), check: () => expCheck(),
       save: async it => { const x = await expSaveNew(it.r.photos || []); return x.lost; }, tab: "cost" },
-    stop: { ov: "ai-overlay", form: "ai-confirm", note: "ai-say", ok: "ai-ok", skip: "ai-skip", err: m => aiErr("ai-cerr", m),
+    stop: { ov: "ai-overlay", form: "ai-confirm", note: "ai-say", ok: "ai-ok", skip: "ai-skip", cancel: "ai-cancel2", err: m => aiErr("ai-cerr", m),
       open: it => openConfirmFor(it.kind, it.r), resync: () => aiShowKind(), check: () => aiConfirmCheck(),
       save: async () => { aiConfirmSave(); return false; }, tab: "plan" },
-    wishform: { ov: "wish-add-overlay", form: "wish-form", note: "wf-ai", ok: "wf-submit", skip: "wf-skip", err: m => showWishError(m),
+    wishform: { ov: "wish-add-overlay", form: "wish-form", note: "wf-ai", ok: "wf-submit", skip: "wf-skip", cancel: "wf-cancel", err: m => showWishError(m),
       open: it => openWishFromAI(it.r), resync: () => {}, check: () => wishCheck(),
       save: async () => { wishSave(); return false; }, tab: "wish" },
   };
@@ -11658,34 +11665,29 @@
     batch.items.forEach(it => { const k = KIND_NAME[it.kind]; count[k] = (count[k] || 0) + 1; });
     const kinds = Object.keys(count);
     return "AI 讀到 " + n + " 筆" + (kinds.length > 1 ? "(" + kinds.map(k => k + " " + count[k]).join("、") + ")" : "") +
-      ",點上面的編號換著看、改,全部好了按「全部存起來」。" + batch.skipped.join("");
-  }
-  /* 上面那排編號(放在標題下面)。用設計系統的 chip(radio),跟其他選一個的那排長得一樣 */
-  function batchTabs(formId) {
-    const form = el(formId);
-    let t = form.querySelector(":scope > .batch-tabs");
-    if (!t) {
-      t = document.createElement("div"); t.className = "batch-tabs who"; t.setAttribute("role", "tablist");
-      const h = form.querySelector(":scope > h2");
-      form.insertBefore(t, h ? h.nextSibling : form.firstChild);
-      t.addEventListener("change", ev => { const i = ev.target.closest("[data-bt]"); if (i && batch) batchShow(+i.dataset.bt, +i.dataset.bt > batch.at ? 1 : -1); });
-    }
-    return t;
+      ",點下面的編號換著看、改,全部好了按「存檔」。" + batch.skipped.join("");
   }
   function paintBatch() {
     const it = batch.items[batch.at], K = BATCH[it.kind], n = batch.items.length;
     const mixed = new Set(batch.items.map(x => KIND_NAME[x.kind])).size > 1;
-    const t = batchTabs(K.form);
+    /* 編號、存檔、取消都在卡片外面(下面);卡片裡原本的「存起來」「取消」藏起來,「不要這筆」留在卡片裡 */
+    const bar = batchBar(K.form), go = bar.querySelector("[data-batch-save]"), t = bar.querySelector(".batch-tabs");
     t.innerHTML = batch.items.map((x, i) => '<label class="rm-chip' + (x.err ? " bt-bad" : "") + '"><input type="radio" name="bt-' + K.form + '" data-bt="' + i + '"' + (i === batch.at ? " checked" : "") + ">" +
       (i + 1) + (mixed ? " " + KIND_NAME[x.kind] : "") + "</label>").join("");
-    t.hidden = false;
-    /* 「全部存起來」在卡片外面(下面);卡片裡原本那顆藏起來 */
-    const bar = batchBar(K.form), go = bar.querySelector("[data-batch-save]");
-    go.textContent = batch.saving ? batch.saving : "全部存起來(" + n + " 筆)";
+    go.textContent = batch.saving ? batch.saving : "存檔(" + n + ")";
     go.disabled = !!batch.saving;
+    bar.querySelector("[data-batch-cancel]").disabled = !!batch.saving;
     bar.querySelectorAll(".btn-sq").forEach(x => { x.hidden = n < 2; x.disabled = !!batch.saving; });
+    bar.querySelectorAll(".batch-tabs input").forEach(x => { x.disabled = !!batch.saving; });
     bar.hidden = false;
+    /* 編號多到要滑:現在這一筆捲進看得到的地方(只捲那一排,不動整頁) */
+    const cur = t.children[batch.at];
+    if (cur && t.scrollWidth > t.clientWidth) {
+      const l = cur.offsetLeft - t.offsetLeft, r = l + cur.offsetWidth;
+      if (l < t.scrollLeft) t.scrollLeft = l - 8; else if (r > t.scrollLeft + t.clientWidth) t.scrollLeft = r - t.clientWidth + 8;
+    }
     el(K.ok).hidden = true;
+    el(K.cancel).hidden = true;
     el(K.skip).textContent = "不要這筆"; el(K.skip).hidden = false;
     stackPaint(K.form, batch.at + 1, n, n - 1);
     stackOf(K.form).st.classList.add("batching");
@@ -11697,16 +11699,24 @@
     /* 確認卡在一批裡只換行程/許願:換成交通、記帳要開別的表,一批裡不做 */
     ["transport", "expense"].forEach(v => { const o = el("ai-kind").querySelector('option[value="' + v + '"]'); if (o) o.disabled = true; });
   }
-  /* 卡片外面那顆「全部存起來」(每一疊各一顆,放在整疊下面) */
+  /* 卡片外面、整疊下面那一塊(每一疊各一塊,12-09 Lulu 改成兩排):
+     上排 ‹ 編號 ›:點編號換到那一筆(設計系統的 chip radio,跟其他選一個的那排長得一樣)
+     下排 取消｜存檔(N):取消＝整批不要(按那一張表原本的取消,各張表要收拾的不一樣);存檔＝先每一筆檢查、都好了才一筆一筆存 */
   function batchBar(formId) {
     const st = stackOf(formId).st;
     let bar = st.querySelector(":scope > .batch-bar");
     if (!bar) {
       bar = document.createElement("div"); bar.className = "batch-bar"; bar.hidden = true;
       /* ‹ 往左滑(卡片往左飛、上一筆)、› 往右滑(往右飛、下一筆)—— 跟手指拖的方向一樣 */
-      bar.innerHTML = '<button type="button" class="btn btn-sq" data-batch-left aria-label="往左滑(上一筆)"><svg class="i to-left" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>' +
-        '<button type="button" class="btn btn-main" data-batch-save></button>' +
-        '<button type="button" class="btn btn-sq" data-batch-right aria-label="往右滑(下一筆)"><svg class="i to-right" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>';
+      bar.innerHTML = '<div class="batch-nav">' +
+        '<button type="button" class="btn btn-sq" data-batch-left aria-label="往左滑(上一筆)"><svg class="i to-left" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>' +
+        '<div class="batch-tabs who" role="radiogroup" aria-label="換到第幾筆"></div>' +
+        '<button type="button" class="btn btn-sq" data-batch-right aria-label="往右滑(下一筆)"><svg class="i to-right" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>' +
+        '</div><div class="batch-acts">' +
+        '<button type="button" class="btn" data-batch-cancel>取消</button>' +
+        '<button type="button" class="btn btn-main" data-batch-save></button></div>';
+      bar.querySelector(".batch-tabs").addEventListener("change", ev => { const i = ev.target.closest("[data-bt]"); if (i && batch) batchShow(+i.dataset.bt, +i.dataset.bt > batch.at ? 1 : -1); });
+      bar.querySelector("[data-batch-cancel]").addEventListener("click", () => { if (batch) el(BATCH[batch.items[batch.at].kind].cancel).click(); });
       bar.querySelector("[data-batch-save]").addEventListener("click", () => batchSaveAll());
       bar.querySelector("[data-batch-left]").addEventListener("click", () => batchStep(-1));
       bar.querySelector("[data-batch-right]").addEventListener("click", () => batchStep(1));
@@ -11806,7 +11816,8 @@
       if (bar) bar.hidden = true;
       st.classList.remove("batching");
       el(k.skip).textContent = BATCH_LABEL[k.skip]; el(k.skip).hidden = true;
-      const t = el(k.form).querySelector(":scope > .batch-tabs"); if (t) { t.hidden = true; t.innerHTML = ""; }
+      el(k.cancel).hidden = false;
+      const t = bar && bar.querySelector(".batch-tabs"); if (t) t.innerHTML = "";
       stackPaint(k.form, 0, 0);
     });
     ["transport", "expense"].forEach(v => { const o = el("ai-kind").querySelector('option[value="' + v + '"]'); if (o) o.disabled = false; });
@@ -13792,6 +13803,17 @@
     };
     proxy(primary, dlg.querySelector("[data-dialog=confirm]"), ".ds-marker__label");
     proxy(cancel, dlg.querySelector("[data-dialog=cancel]"), ".ds-btn__label");
+    /* 「不要這筆」(AI 讀到好幾筆、一批的時候才有)也搬到下面那排,排在取消前面,長得跟取消一樣。
+       一批的時候取消、存起來都藏著(換成整疊外面的「取消｜存檔」),它就剛好在右下角、原本取消的位置(12-09 Lulu) */
+    const skip = btns.find(b => /-skip$/.test(b.id)) || null, acts = dlg.querySelector(".ds-dialog__actions");
+    if (skip && acts) {
+      const w2 = document.createElement("div");
+      w2.innerHTML = DS.buttonHTML({ label: skip.textContent.trim(), color: "secondary", variant: "text", size: "md", leadingIcon: false });
+      const dsSkip = w2.firstElementChild;
+      acts.insertBefore(dsSkip, acts.firstChild);
+      proxy(skip, dsSkip, ".ds-btn__label");
+      dsSkip.addEventListener("click", () => skip.click());
+    }
     dlg.addEventListener("ds-dialog-confirm", () => { if (primary && !primary.disabled) primary.click(); });
     dlg.addEventListener("ds-dialog-close", () => {
       /* ✕ 和取消一樣(按原本的取消,各張表取消時要收拾的東西不一樣);沒有取消鈕的話照點外面的規則 */

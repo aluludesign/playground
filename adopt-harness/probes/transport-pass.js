@@ -80,14 +80,14 @@ return (async function () {
   q("#ai-btn").click(); await wait(100); q("#ai-text").value = "這張"; q("#ai-form").requestSubmit();
   for (var i = 0; i < 40 && q("#flight-overlay").hidden; i++) await wait(100);
   out.AI第一張 = { 種類: (q("#fl-kinds input:checked") || {}).value, 型別: q("#fl-depart").type, 第一天: q("#fl-depart").value, 最後一天: q("#fl-arrive").value, 票名: q("#fl-no").value,
-    編號: qa("#flight-form .batch-tabs:not([hidden]) .rm-chip").map(c => c.textContent.trim()) };
+    編號: qa("#flight-overlay .batch-bar:not([hidden]) .batch-tabs .rm-chip").map(c => c.textContent.trim()) };
   ok("AI:第一張是通票,日期填好(只有日期),編號「1 交通」「2 花費」", out.AI第一張.種類 === "通票" && out.AI第一張.型別 === "date" && out.AI第一張.第一天 === "2026-03-20" &&
     out.AI第一張.最後一天 === "2026-03-22" && out.AI第一張.票名 === "青春18きっぷ" && out.AI第一張.編號.join() === "1 交通,2 花費", out.AI第一張);
   q('#fl-drivers input[value="chang_yalun"]').click();
-  qa("#flight-form .batch-tabs input")[1].click(); await wait(700);
+  qa("#flight-overlay .batch-bar .batch-tabs input")[1].click(); await wait(700);
   out.AI第二張 = { 記一筆: !q("#exp-edit-overlay").hidden, 金額: q("#xe-amount").value, 誰分攤: qa("#xe-who input:checked").map(i => i.value) };
   ok("換到花費:金額 10000,誰分攤先勾有票的雅倫", out.AI第二張.記一筆 && out.AI第二張.金額 === "10000" && JSON.stringify(out.AI第二張.誰分攤) === '["chang_yalun"]', out.AI第二張);
-  qa("#exp-edit-form .batch-tabs input")[0].click(); await wait(700);
+  qa("#exp-edit-overlay .batch-bar .batch-tabs input")[0].click(); await wait(700);
   out.AI回來 = { 種類: (q("#fl-kinds input:checked") || {}).value, 型別: q("#fl-depart").type, 第一天: q("#fl-depart").value, 最後一天: q("#fl-arrive").value,
     勾著: !!(q('#fl-drivers input[value="chang_yalun"]') || {}).checked };
   ok("換回通票那張:日期還在、雅倫還勾著(草稿倒回來時日期格先換好型別)", out.AI回來.種類 === "通票" && out.AI回來.型別 === "date" && out.AI回來.第一天 === "2026-03-20" &&

@@ -1,5 +1,6 @@
 /* AI 讀到好幾筆:隨意換筆編、最後一起存(2026-10-12,Lulu:「不一定要照順序編完一筆才能下一筆,可隨時換筆編;
- * 全部編完才有一個最後的確定存檔,不需要每筆有一個存檔」)。她選的:上面一排編號 + 左右滑;每一筆都看得到「全部存起來」。
+ * 全部編完才有一個最後的確定存檔,不需要每筆有一個存檔」)。她選的:一排編號 + 左右滑;每一筆都看得到最後那顆存檔。
+ * 12-09 Lulu:編號搬到整疊下面、夾在 ‹ › 中間;再下面一排「取消｜存檔(N)」;「不要這筆」在卡片右下角(原本取消的位置)。
  *   WIDTH=390 ./probe.sh probes/ai-batch.js                       團主:交通 3 段、交通+花費、行程 2 筆、取消、單筆
  *   PAGE='/index.html?fake=member' WIDTH=390 ./probe.sh probes/ai-batch.js   一般成員:許願 2 筆(許願表) */
 var q = s => d.querySelector(s), qa = s => Array.prototype.slice.call(d.querySelectorAll(s));
@@ -15,13 +16,16 @@ var base = { title: "", day: "", time: "", note: "", amount: 0, currency: "", da
 var L = { kind: "船", no: "", company: "東海汽船", code: "", dir: "", match: "", note: "", seats: [], arrive: "" };
 var calls = (re, m) => (w.__calls || []).filter(c => re.test(c.url) && (!m || c.method === m));
 var vis = id => !q("#" + id).hidden;
-var tabs = form => qa("#" + form + " .batch-tabs:not([hidden]) .rm-chip").map(c => c.textContent.trim());
-var tabOn = form => { var c = qa("#" + form + " .batch-tabs .rm-chip").findIndex(c => c.querySelector("input").checked); return c; };
-var bad = form => qa("#" + form + " .batch-tabs .rm-chip.bt-bad").map(c => c.textContent.trim());
-/* 「全部存起來」在卡片外面(整疊下面),卡片裡原本那顆藏起來(2026-10-12,Lulu) */
+/* 編號(12-09 Lulu 起):不在卡片裡了,在整疊下面那一塊的上排、夾在 ‹ › 中間 */
+var tabBox = form => { var f = q("#" + form), st = f && f.closest(".stack"), bar = st && st.querySelector(":scope > .batch-bar"); return bar && !bar.hidden ? bar.querySelector(".batch-tabs") : null; };
+var chips = form => { var t = tabBox(form); return t ? Array.prototype.slice.call(t.querySelectorAll(".rm-chip")) : []; };
+var tabs = form => chips(form).map(c => c.textContent.trim());
+var tabOn = form => chips(form).findIndex(c => c.querySelector("input").checked);
+var bad = form => chips(form).filter(c => c.classList.contains("bt-bad")).map(c => c.textContent.trim());
+/* 「存檔(N)」(以前叫「全部存起來(N 筆)」)在卡片外面(整疊下面)的下排,左邊是「取消」;卡片裡原本的「存起來」「取消」藏起來(2026-10-12、12-09,Lulu) */
 var barBtn = ov => q("#" + ov + " .batch-bar:not([hidden]) [data-batch-save]");
 var barTxt = ov => { var b = barBtn(ov); return b ? b.textContent.trim() : ""; };
-var clickTab = async (form, i) => { var inp = qa("#" + form + " .batch-tabs input")[i]; inp.click(); await wait(120); };
+var clickTab = async (form, i) => { var inp = chips(form)[i].querySelector("input"); inp.click(); await wait(120); };
 async function ask(result) { next = result; q("#ai-btn").click(); await wait(100); q("#ai-text").value = "好幾筆"; q("#ai-form").requestSubmit(); await wait(450); }
 function swipe(form, dx) {
   var f = q("#" + form), r = f.getBoundingClientRect(), h = f.querySelector("h2").getBoundingClientRect();
@@ -49,7 +53,7 @@ return (async function () {
     var w0 = (w.__rows.wishes || []).length;
     await ask(Object.assign({}, base, { intent: "wish", items: [Object.assign({}, base, { title: "淺草寺" }), Object.assign({}, base, { title: "晴空塔" })] }));
     out.許願 = { 許願表: vis("wish-add-overlay"), 編號: tabs("wish-form"), 按鈕: barTxt("wish-add-overlay"), 卡片裡的藏了: q("#wf-submit").hidden, 標題: q("#wf-title").value };
-    ok("一般成員許願 2 筆:許願表、兩個編號、按鈕「全部存起來(2 筆)」", out.許願.許願表 && out.許願.編號.join() === "1,2" && out.許願.按鈕 === "全部存起來(2 筆)" && out.許願.卡片裡的藏了 && out.許願.標題 === "淺草寺", out.許願);
+    ok("一般成員許願 2 筆:許願表、兩個編號、按鈕「存檔(2)」", out.許願.許願表 && out.許願.編號.join() === "1,2" && out.許願.按鈕 === "存檔(2)" && out.許願.卡片裡的藏了 && out.許願.標題 === "淺草寺", out.許願);
     q("#wf-note").value = "要排隊";
     await clickTab("wish-form", 1);
     ok("點 2 → 晴空塔", q("#wf-title").value === "晴空塔", q("#wf-title").value);
@@ -57,7 +61,7 @@ return (async function () {
     ok("點回 1 → 改的備註還在", q("#wf-note").value === "要排隊", q("#wf-note").value);
     q("#wish-form").requestSubmit(); await wait(600);
     var ws = (w.__rows.wishes || []).slice(w0).map(x => x.title + "/" + (x.note || ""));
-    ok("全部存起來 → 兩筆都許了(第一筆帶改過的備註)、關掉", !vis("wish-add-overlay") && ws.join() === "淺草寺/要排隊,晴空塔/", ws);
+    ok("存檔 → 兩筆都許了(第一筆帶改過的備註)、關掉", !vis("wish-add-overlay") && ws.join() === "淺草寺/要排隊,晴空塔/", ws);
   } else {
     /* ---- 1. 交通 3 段 ---- */
     var f0 = calls(/resource=flights/, "POST").length;
@@ -68,10 +72,10 @@ return (async function () {
     var fr = q("#flight-form").getBoundingClientRect(), g2 = q("#flight-form").parentElement.querySelector(".g2").getBoundingClientRect(), br = barBtn("flight-overlay") && barBtn("flight-overlay").getBoundingClientRect();
     out.交通 = { 開著: vis("flight-overlay"), 編號: tabs("flight-form"), 選著: tabOn("flight-form"), 按鈕: barTxt("flight-overlay"), 卡片裡的藏了: q("#fl-save").hidden, 不要: txt("#fl-skip"), 從: q("#fl-from").value,
       按鈕在整疊下面: !!br && br.top > g2.bottom && br.top > fr.bottom && br.bottom <= w.innerHeight, 後面疊: [!!q("#flight-form").parentElement.querySelector(".g1:not([hidden])"), !!q("#flight-form").parentElement.querySelector(".g2:not([hidden])")] };
-    ok("交通 3 段:一批、上面 1 2 3、選著 1;「全部存起來(3 筆)」在整疊卡片外面下面(卡片裡那顆藏起來)、卡片裡有「不要這筆」", out.交通.開著 && out.交通.編號.join() === "1,2,3" && out.交通.選著 === 0 &&
-      out.交通.按鈕 === "全部存起來(3 筆)" && out.交通.卡片裡的藏了 && out.交通.按鈕在整疊下面 && out.交通.不要 === "不要這筆" && out.交通.從 === "竹芝碼頭", out.交通);
+    ok("交通 3 段:一批、上面 1 2 3、選著 1;「存檔(3)」在整疊卡片外面下面(卡片裡那顆藏起來)、卡片裡有「不要這筆」", out.交通.開著 && out.交通.編號.join() === "1,2,3" && out.交通.選著 === 0 &&
+      out.交通.按鈕 === "存檔(3)" && out.交通.卡片裡的藏了 && out.交通.按鈕在整疊下面 && out.交通.不要 === "不要這筆" && out.交通.從 === "竹芝碼頭", out.交通);
     q("#fl-note").value = "第一段改過";
-    var inp3 = qa("#flight-form .batch-tabs input")[2]; inp3.click(); await wait(40);
+    var inp3 = chips("flight-form")[2].querySelector("input"); inp3.click(); await wait(40);
     var fly = q("#flight-form").parentElement.querySelector(".deck-fly");
     out.翻牌 = { 有飛的那張: !!fly, 飛的沒有id: !!fly && !fly.querySelector("[id]"), 真的那張已經換: q("#fl-from").value };
     ok("點 3 → 翻牌:一張複製的卡飛走(不帶 id),真的那張已經換成第 3 段", out.翻牌.有飛的那張 && out.翻牌.飛的沒有id && out.翻牌.真的那張已經換 === "神津島", out.翻牌);
@@ -106,14 +110,19 @@ return (async function () {
     var tfs4 = await drag("flight-form", q("#fl-from"), [-30, -80, -130]); await wait(300);
     ok("從打字的格子開始拖:卡片不動、不換筆", !tfs4[2] && q("#fl-from").value === "竹芝碼頭", { 跟著走: tfs4[2], 還是: q("#fl-from").value });
 
-    /* 「全部存起來」左右各一顆:‹ 往左滑(上一筆)、› 往右滑(下一筆);中間那顆變短。兩顆是 Outlined、方的、跟中間一樣高 */
-    var bL = q("#flight-overlay [data-batch-left]"), bR = q("#flight-overlay [data-batch-right]"), bM = barBtn("flight-overlay");
-    var lr = bL.getBoundingClientRect(), mr = bM.getBoundingClientRect(), rr = bR.getBoundingClientRect(), barR = bM.parentElement.getBoundingClientRect(), ls = w.getComputedStyle(bL), ms = w.getComputedStyle(bM);
+    /* 整疊下面兩排(12-09 Lulu):上排 ‹ 編號 ›(兩顆 Outlined 方鈕、跟存檔一樣高),下排 取消｜存檔(一樣寬);
+       卡片裡:「存起來」「取消」藏起來,新版對話框下面那排只剩「不要這筆」(在右下角、原本取消的位置) */
+    var bL = q("#flight-overlay [data-batch-left]"), bR = q("#flight-overlay [data-batch-right]"), bM = barBtn("flight-overlay"), bC = q("#flight-overlay .batch-bar [data-batch-cancel]"), tb = tabBox("flight-form");
+    var lr = bL.getBoundingClientRect(), mr = bM.getBoundingClientRect(), rr = bR.getBoundingClientRect(), cr = bC.getBoundingClientRect(), tr = tb.getBoundingClientRect(), ls = w.getComputedStyle(bL), ms = w.getComputedStyle(bM);
     var tok = v => { var i = d.createElement("i"); d.body.appendChild(i); i.style.color = "var(" + v + ")"; var c = w.getComputedStyle(i).color; i.remove(); return c; };
-    out.左右鈕 = { 順序: lr.right <= mr.left && mr.right <= rr.left, 方的: Math.abs(lr.width - lr.height) <= 1 && Math.abs(rr.width - rr.height) <= 1, 一樣高: Math.abs(lr.height - mr.height) <= 1 && Math.abs(rr.height - mr.height) <= 1,
-      中間變短: mr.width < barR.width - lr.width - rr.width, 框: ls.borderTopColor === tok("--ds-sys-color-outline-100") && parseFloat(ls.borderTopWidth) > 0, 圖示色: ls.color === tok("--ds-sys-color-primary"),
-      圓角一樣: ls.borderTopLeftRadius === ms.borderTopLeftRadius, 有說明: !!bL.getAttribute("aria-label") && !!bR.getAttribute("aria-label") };
-    ok("「全部存起來」左右各一顆圖示鈕:← 中 →、方的、跟中間一樣高、中間變短;Outlined 的框和字色、圓角跟中間一樣", Object.values(out.左右鈕).every(Boolean), out.左右鈕);
+    var mid = r => r.top + r.height / 2, dlgActs = qa("#flight-form .ds-dialog__actions > *").filter(b => !b.hidden && w.getComputedStyle(b).display !== "none").map(b => b.textContent.trim());
+    out.左右鈕 = { 上排順序: lr.right <= tr.left && tr.right <= rr.left && Math.abs(mid(lr) - mid(tr)) <= 2 && Math.abs(mid(rr) - mid(tr)) <= 2,
+      方的: Math.abs(lr.width - lr.height) <= 1 && Math.abs(rr.width - rr.height) <= 1, 跟存檔一樣高: Math.abs(lr.height - mr.height) <= 1 && Math.abs(rr.height - mr.height) <= 1,
+      下排: cr.right <= mr.left && Math.abs(mid(cr) - mid(mr)) <= 1 && cr.top >= lr.bottom && Math.abs(cr.width - mr.width) <= 1 && bC.textContent.trim() === "取消",
+      框: ls.borderTopColor === tok("--ds-sys-color-outline-100") && parseFloat(ls.borderTopWidth) > 0, 圖示色: ls.color === tok("--ds-sys-color-primary"),
+      圓角一樣: ls.borderTopLeftRadius === ms.borderTopLeftRadius, 有說明: !!bL.getAttribute("aria-label") && !!bR.getAttribute("aria-label"),
+      卡片裡的取消藏了: q("#fl-cancel").hidden, 對話框下面只剩不要這筆: !q("#flight-form.m-dlg") || dlgActs.join() === "不要這筆" };
+    ok("整疊下面:上排 ‹ 編號 ›(方鈕、跟存檔一樣高、Outlined)、下排 取消｜存檔 一樣寬;卡片裡的取消藏起來,對話框下面只剩「不要這筆」", Object.values(out.左右鈕).every(Boolean), Object.assign({ 對話框下面: dlgActs }, out.左右鈕));
     await clickTab("flight-form", 0); await wait(500);
     bR.click(); await wait(80);
     ok("按 › → 卡片往右翻、到下一筆(第 2 段)", q("#fl-from").value === "大島" && !!q("#flight-form").parentElement.querySelector(".deck-fly"), q("#fl-from").value);
@@ -126,7 +135,7 @@ return (async function () {
     await clickTab("flight-form", 1);
     q("#fl-skip").click(); await wait(150);
     out.拿掉 = { 編號: tabs("flight-form"), 按鈕: barTxt("flight-overlay"), 從: q("#fl-from").value };
-    ok("第 2 段按「不要這筆」→ 剩 2 筆、換到下一筆(原本的第 3 段)", out.拿掉.編號.join() === "1,2" && out.拿掉.按鈕 === "全部存起來(2 筆)" && out.拿掉.從 === "神津島", out.拿掉);
+    ok("第 2 段按「不要這筆」→ 剩 2 筆、換到下一筆(原本的第 3 段)", out.拿掉.編號.join() === "1,2" && out.拿掉.按鈕 === "存檔(2)" && out.拿掉.從 === "神津島", out.拿掉);
     q("#fl-depart").value = "";
     await clickTab("flight-form", 0);
     q("#flight-form").requestSubmit(); await wait(300);
@@ -136,7 +145,7 @@ return (async function () {
     q("#flight-form").requestSubmit(); await wait(1200);
     var fp = calls(/resource=flights/, "POST").slice(f0).map(c => c.body.from + "/" + (c.body.note || ""));
     out.存 = { 存了: fp, 關了: !vis("flight-overlay"), 說: txt("#sync"), 按鈕換回: txt("#fl-save"), 卡片裡的回來了: !q("#fl-save").hidden, 外面的收了: !barBtn("flight-overlay") };
-    ok("全部存起來 → 兩段都存(第一段帶改過的備註)、關掉、講「存好了 2 筆」、卡片裡的「存起來」回來、外面那顆收起來", out.存.存了.join() === "竹芝碼頭/第一段改過,神津島/" && out.存.關了 &&
+    ok("存檔 → 兩段都存(第一段帶改過的備註)、關掉、講「存好了 2 筆」、卡片裡的「存起來」回來、外面那顆收起來", out.存.存了.join() === "竹芝碼頭/第一段改過,神津島/" && out.存.關了 &&
       /存好了 2 筆/.test(out.存.說) && out.存.按鈕換回 === "存起來" && out.存.卡片裡的回來了 && out.存.外面的收了, out.存);
 
     /* ---- 2. 交通 + 花費(複合) ---- */
@@ -154,13 +163,13 @@ return (async function () {
     ok("在記一筆往右滑 → 回到交通(換回交通那張)", vis("flight-overlay") && !vis("exp-edit-overlay") && q("#fl-no").value === "125", "");
     q("#flight-form").requestSubmit(); await wait(1200);
     out.複合存 = { 交通: calls(/resource=flights/, "POST").length - fl1, 花費: calls(/resource=expenses/, "POST").length - ex1, 關: !vis("flight-overlay") && !vis("exp-edit-overlay") };
-    ok("在交通那張按「全部存起來」→ 交通、花費都存、都關", out.複合存.交通 === 1 && out.複合存.花費 === 1 && out.複合存.關, out.複合存);
+    ok("在交通那張按「存檔」→ 交通、花費都存、都關", out.複合存.交通 === 1 && out.複合存.花費 === 1 && out.複合存.關, out.複合存);
 
     /* ---- 3. 行程 2 筆(確認卡) ---- */
     var s0 = (w.__rows.itinerary || []).length;
     await ask(Object.assign({}, base, { intent: "stop", items: [Object.assign({}, base, { title: "築地", day: "2026-10-04", time: "08:00" }), Object.assign({}, base, { title: "銀座", day: "2026-10-04", time: "" })] }));
     out.行程 = { 確認卡: vis("ai-overlay") && !q("#ai-confirm").hidden, 編號: tabs("ai-confirm"), 按鈕: barTxt("ai-overlay") };
-    ok("行程 2 筆:確認卡、兩個編號、「全部存起來(2 筆)」", out.行程.確認卡 && out.行程.編號.join() === "1,2" && out.行程.按鈕 === "全部存起來(2 筆)", out.行程);
+    ok("行程 2 筆:確認卡、兩個編號、「存檔(2)」", out.行程.確認卡 && out.行程.編號.join() === "1,2" && out.行程.按鈕 === "存檔(2)", out.行程);
     q("#ai-confirm").requestSubmit(); await wait(300);
     ok("第 2 筆沒填時間 → 跳到 2、標紅、講要時間", tabOn("ai-confirm") === 1 && bad("ai-confirm").join() === "2" && /要有時間/.test(txt("#ai-cerr")), { 跳: tabOn("ai-confirm"), 紅: bad("ai-confirm"), 講: txt("#ai-cerr") });
     q("#ai-time").value = "11:00";
@@ -171,9 +180,9 @@ return (async function () {
     /* ---- 4. 取消 = 整批不要 ---- */
     var f2 = calls(/resource=flights/, "POST").length;
     await ask(Object.assign({}, base, { intent: "transport", legs: [Object.assign({}, L, { depart: "2026-10-04T08:00", from: "A", to: "B" }), Object.assign({}, L, { depart: "2026-10-04T10:00", from: "B", to: "C" })] }));
-    q("#fl-cancel").click(); await wait(200);
-    ok("取消 → 全部關掉、什麼都沒存、卡片裡的「存起來」回來、外面那顆和編號收起來", !vis("flight-overlay") && calls(/resource=flights/, "POST").length === f2 && txt("#fl-save") === "存起來" &&
-      !q("#fl-save").hidden && !barBtn("flight-overlay") && !tabs("flight-form").length, txt("#fl-save"));
+    q("#flight-overlay .batch-bar [data-batch-cancel]").click(); await wait(200);
+    ok("按整疊下面的「取消」→ 全部關掉、什麼都沒存、卡片裡的「存起來」「取消」回來、外面那塊和編號收起來", !vis("flight-overlay") && calls(/resource=flights/, "POST").length === f2 && txt("#fl-save") === "存起來" &&
+      !q("#fl-save").hidden && !q("#fl-cancel").hidden && !barBtn("flight-overlay") && !tabs("flight-form").length, txt("#fl-save"));
 
     /* ---- 5. 只有一筆:照舊 ---- */
     await ask(Object.assign({}, base, { intent: "expense", items: [Object.assign({}, base, { title: "便利商店", amount: 600, currency: "JPY", date: "2026-10-05", category: "餐飲" })] }));

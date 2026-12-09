@@ -25,7 +25,7 @@ return (async function () {
   out.大小 = { 前: Math.round(rf.width), 後一: Math.round(r1.width), 後二: Math.round(r2.width), 前底: Math.round(rf.bottom), 後一底: Math.round(r1.bottom), 後二底: Math.round(r2.bottom) };
   ok("好幾段:卡片一律螢幕 60% 高", Math.abs(rf.height - w.innerHeight * 0.6) <= 2, { 高: Math.round(rf.height), 六成: Math.round(w.innerHeight * 0.6) });
   ok("景深:越後面越窄、底邊越往下露出來", rf.width > r1.width && r1.width > r2.width && r1.bottom > rf.bottom && r2.bottom > r1.bottom, out.大小);
-  var tab = async i => { d.querySelectorAll("#flight-form .batch-tabs input")[i].click(); await wait(120); };
+  var tab = async i => { d.querySelectorAll("#flight-overlay .batch-bar .batch-tabs input")[i].click(); await wait(120); };
   await tab(1);
   out.第2 = st();
   ok("點 2:換第 2 段,「2 / 5」,這張在中間(不滑走)", out.第2.數 === "2 / 5" && out.第2.從 === "大島" && !q("#flight-form").classList.contains("slide-out") && out.第2.後二, out.第2);
