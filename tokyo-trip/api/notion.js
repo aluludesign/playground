@@ -472,7 +472,7 @@ const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) && !isNaN(Date.p
    行程的每一列存的是「哪一天(日期)」,團的開始日、結束日改了,那些列還停在舊日期 ——
    畫面只顯示新日期範圍裡的列,舊的就看不到了(資料其實還在)。
    規則:第 N 天的還是第 N 天(跟著開始日一起位移);排在「最後一天 +1」(過夜)的,搬到新的最後一天 +1;
-   位移後落在新的最後一天之後的(團縮短了)**刪掉**(12-09 Lulu:會被刪除、無法復原,要跟團主二次確認)。
+   位移後落在新的最後一天之後的(團縮短了)**退回許願區**(清掉日期,不刪)(12-09 Lulu「排不下會全部退到許願區」)。
    dry=true 只算不寫:回傳要搬、要刪哪幾項,讓前端先問團主。回傳 { moved, dropped, moves:[{title,from,to}], drops:[名稱] }。
    12-09 Lulu「只要有行程被搬就跳提醒」:有搬或有刪,都要團主確認才存(過夜那筆跟著走也算搬)。 */
 const addDay = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
@@ -501,7 +501,7 @@ async function shiftItinerary(code, oldStart, oldEnd, newStart, newEnd, dry) {
     const title = ttl(r.properties && r.properties["項目"]);
     if (to) { moved++; moves.push({ title, from: day, to }); } else { dropped++; drops.push(title); }
     if (dry) continue;
-    await notion("/pages/" + r.id, { method: "PATCH", body: JSON.stringify(to ? { properties: { "日期": { date: { start: to } } } } : { archived: true }) });
+    await notion("/pages/" + r.id, { method: "PATCH", body: JSON.stringify({ properties: { "日期": to ? { date: { start: to } } : { date: null } } }) });
   }
   return { moved, dropped, moves, drops };
 }
@@ -933,7 +933,7 @@ module.exports = async (req, res) => {
       const dateChanged = props["開始日"] && c.trip.start && c.trip.end && (start !== c.trip.start || end !== c.trip.end);
       if (dateChanged && !body.confirmDrop) {
         const plan = await shiftItinerary(c.code, c.trip.start, c.trip.end, start, end, true);
-        if (plan.dropped || plan.moved) return res.status(409).json({ why: "drop", error: "改日期會" + (plan.dropped ? "刪掉 " + plan.dropped + " 項" : "搬動 " + plan.moved + " 項") + "行程",
+        if (plan.dropped || plan.moved) return res.status(409).json({ why: "drop", error: "改日期會" + (plan.dropped ? "把 " + plan.dropped + " 項行程退回許願區" : "搬動 " + plan.moved + " 項行程"),
           dropped: plan.dropped, drops: plan.drops, moved: plan.moved, moves: plan.moves.slice(0, 50) });
       }
       if (Object.keys(props).length) await notion("/pages/" + c.trip.page, { method: "PATCH", body: JSON.stringify({ properties: props }) });
@@ -977,7 +977,7 @@ module.exports = async (req, res) => {
         try {
           const line = "把日期改成 " + start.slice(5).replace("-", "/") + "–" + end.slice(5).replace("-", "/") +
             (shifted.moved ? ",行程 " + shifted.moved + " 項跟著搬了" : "") +
-            (shifted.dropped ? "," + shifted.dropped + " 項排不下、刪掉了" : "");
+            (shifted.dropped ? "," + shifted.dropped + " 項排不下、退回許願區" : "");
           await notion("/pages", { method: "POST", body: JSON.stringify({ parent: { database_id: DB.activity }, properties: {
             "說明": { title: richText((c.mine.name + " " + line).slice(0, 300)) }, "團": { rich_text: richText(c.code) },
             "誰": { rich_text: richText(c.mine.id) }, "類型": { select: { name: "行程" } } } }) });
