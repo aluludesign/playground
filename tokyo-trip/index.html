@@ -1248,6 +1248,16 @@
     .signin p{font-size:12.5px; color:var(--muted); line-height:1.55;}
     .signin .err{font-size:12.5px; color:var(--neg); line-height:1.5;}
     .signin .ops{display:grid; gap:8px;}
+    /* 改日期提醒的清單(12-09 Lulu「排一下版」):一組一個小標,一筆一張小卡 —— 名稱一行、日期變化一行。樣式照 .home-trip */
+    .cf-list{display:grid; gap:14px;}
+    .cf-list[hidden]{display:none;}
+    .cf-group{display:grid; gap:6px;}
+    .cf-group h3{font-size:12.5px; font-weight:600; color:var(--ink);}
+    .cf-item{display:grid; gap:2px; padding:8px 12px; border:var(--ds-sys-border-xs) solid var(--line); border-radius:10px; background:var(--surface);}
+    .cf-item b{font-size:14px; font-weight:600; color:var(--ink);}
+    .cf-item small{font-size:12px; color:var(--muted);}
+    .cf-item small i{font-style:normal; color:var(--ink); font-weight:600;}
+    .cf-more{font-size:12px; color:var(--muted);}
     /* 第 2 期的入口卡片 */
     #home-overlay{z-index:80;}
     .home-list{display:grid; gap:8px;}
@@ -2733,6 +2743,7 @@
   <form class="signin" id="confirm-form" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-body">
     <h2 id="cf-title"></h2>
     <p id="cf-body" style="white-space:pre-line"></p>
+    <div id="cf-list" class="cf-list" hidden></div>
     <div class="ops">
       <button type="submit" class="btn btn-main btn-error" id="cf-ok">刪除</button>
       <button type="button" class="btn btn-ghost btn-sm" id="cf-cancel">取消</button>
@@ -10629,7 +10640,27 @@
   function askConfirm(title, body, ok, no) {
     if (confirmDone) confirmDone(false);
     el("cf-title").textContent = title;
-    el("cf-body").textContent = body;
+    /* body 可以是字串,或 { text, groups:[{ head, items:[{ name, from, to }], more }] }(改日期提醒用) */
+    const o = typeof body === "string" ? { text: body } : (body || {});
+    el("cf-body").textContent = o.text || "";
+    el("cf-body").hidden = !o.text;
+    const box = el("cf-list"); box.replaceChildren();
+    for (const g of o.groups || []) {
+      const sec = document.createElement("div"); sec.className = "cf-group";
+      const h = document.createElement("h3"); h.textContent = g.head; sec.append(h);
+      for (const it of g.items) {
+        const c = document.createElement("div"); c.className = "cf-item";
+        const n = document.createElement("b"); n.textContent = it.name; c.append(n);
+        if (it.from) {
+          const sm = document.createElement("small"), to = document.createElement("i");
+          to.textContent = it.to; sm.append(it.from + " → ", to); c.append(sm);
+        }
+        sec.append(c);
+      }
+      if (g.more) { const m = document.createElement("p"); m.className = "cf-more"; m.textContent = g.more; sec.append(m); }
+      box.append(sec);
+    }
+    box.hidden = !(o.groups || []).length;
     el("cf-ok").textContent = ok || "刪除";
     el("cf-cancel").textContent = no || "取消";
     el("confirm-overlay").hidden = false;
@@ -13010,15 +13041,19 @@
           if (e.why !== "drop") throw e;
           const d = e.data || {}, mv = d.moves || [], dr = d.drops || [];
           const md = x => x.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/");
-          const lines = [];
-          /* 12-09 Lulu「看不懂」:講畫面上看得到的 —— 第幾天(幾月幾號);排在最後一天半夜(+1)的那筆講「最後一天半夜」,
-             不講資料庫裡的隔天日期。一筆一行 */
+          /* 12-09 Lulu「看不懂」→「排一下版」:一筆一張小卡,名稱一行、「原本 → 改成」一行。
+             講畫面上看得到的 —— 幾月幾號(第幾天);排在最後一天半夜(+1)的那筆講「最後一天半夜」,不講資料庫裡的隔天日期 */
           const dayN = (d, st) => Math.round((Date.parse(d) - Date.parse(st)) / 864e5) + 1;
-          const where = (d, st, en) => d === addDays(en, 1) ? "最後一天(" + md(en) + ")半夜" : "第 " + dayN(d, st) + " 天(" + md(d) + ")";
-          if (mv.length) lines.push("這些行程會換日期:\n" + mv.slice(0, 5).map(m => "・「" + m.title + "」" + where(m.from, trip.start, trip.end) + " → " + where(m.to, body.start, body.end)).join("\n") + (mv.length > 5 ? "\n…共 " + mv.length + " 項" : ""));
-          if (dr.length) lines.push("這些行程排不下,會退回許願區:\n" + dr.slice(0, 5).map(t => "・「" + t + "」").join("\n") + (dr.length > 5 ? "\n…共 " + dr.length + " 項" : ""));
+          const where = (d, st, en) => d === addDays(en, 1) ? md(en) + " 半夜(最後一天)" : md(d) + "(第 " + dayN(d, st) + " 天)";
+          const groups = [];
+          if (mv.length) groups.push({ head: "換日期(" + mv.length + " 項)",
+            items: mv.slice(0, 5).map(m => ({ name: m.title, from: where(m.from, trip.start, trip.end), to: where(m.to, body.start, body.end) })),
+            more: mv.length > 5 ? "還有 " + (mv.length - 5) + " 項" : "" });
+          if (dr.length) groups.push({ head: "排不下,退回許願區(" + dr.length + " 項)",
+            items: dr.slice(0, 5).map(t => ({ name: t })),
+            more: dr.length > 5 ? "還有 " + (dr.length - 5) + " 項" : "" });
           const yes = await askConfirm(dr.length ? "改日期會把 " + dr.length + " 項行程退回許願區" : "改日期會搬動 " + mv.length + " 項行程",
-            lines.join("\n\n"), "改日期");
+            { groups }, "改日期");
           if (!yes) { btn.disabled = false; return; }
           r = await api("?resource=team", { method: "PATCH", body: JSON.stringify({ ...body, confirmDrop: true }) });
         }
