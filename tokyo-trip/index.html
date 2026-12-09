@@ -2287,6 +2287,8 @@
     .m-dlg .m-dlg-moved{display:none !important;}
     .m-dlg .ops:not(:has(> :not([hidden]):not(.m-dlg-moved))){display:none;}
     .m-dlg .ops{display:flex; flex-wrap:wrap; gap:var(--ds-sys-spacing-md);}
+    /* 「不要這筆」(一批的跳過、改交通的刪掉)搬到下面那排的最左邊,取消、存起來照舊靠右(12-10 Lulu) */
+    .m-dlg .ds-dialog__actions > .m-dlg-drop{margin-right:auto;}
     /* 交通一次讀到好幾段:疊在後面的那幾張也換成對話框的底 */
     .ds-app .stack-ghost{background:var(--ds-comp-dialog-container); border:0; border-radius:var(--ds-comp-dialog-radius);}
     .stack > .signin.m-dlg{box-shadow:none;}
@@ -2839,7 +2841,7 @@
     <div class="ops">
       <button type="submit" class="btn btn-main" id="fl-save">存起來</button>
       <button type="button" class="btn btn-ghost btn-sm" id="fl-skip" hidden>跳過這一段</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="fl-del" hidden>刪掉這一段</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="fl-del" hidden>不要這筆</button>
       <button type="button" class="btn btn-ghost btn-sm" id="fl-cancel">取消</button>
     </div>
   </form>
@@ -13812,17 +13814,19 @@
     };
     proxy(primary, dlg.querySelector("[data-dialog=confirm]"), ".ds-marker__label");
     proxy(cancel, dlg.querySelector("[data-dialog=cancel]"), ".ds-btn__label");
-    /* 「不要這筆」(AI 讀到好幾筆、一批的時候才有)也搬到下面那排,排在取消前面,長得跟取消一樣。
-       一批的時候取消、存起來都藏著(換成整疊外面的「取消｜存檔」),它就剛好在右下角、原本取消的位置(12-09 Lulu) */
-    const skip = btns.find(b => /-skip$/.test(b.id)) || null, acts = dlg.querySelector(".ds-dialog__actions");
-    if (skip && acts) {
+    /* 「不要這筆」也搬到下面那排、放最左邊:跟取消同一款(Text 按鈕),只是用 error 色;取消、存起來照舊靠右(12-09、12-10 Lulu)。
+       兩個地方有:AI 讀到好幾筆時的跳過(-skip,一批的時候取消、存起來藏著,就只剩它)、改交通的刪掉這一段(-del,以前叫「刪掉這一段」) */
+    const acts = dlg.querySelector(".ds-dialog__actions");
+    [btns.find(b => /-skip$/.test(b.id)), btns.find(b => /-del$/.test(b.id))].forEach(orig => {
+      if (!orig || !acts) return;
       const w2 = document.createElement("div");
-      w2.innerHTML = DS.buttonHTML({ label: skip.textContent.trim(), color: "secondary", variant: "text", size: "md", leadingIcon: false });
-      const dsSkip = w2.firstElementChild;
-      acts.insertBefore(dsSkip, acts.firstChild);
-      proxy(skip, dsSkip, ".ds-btn__label");
-      dsSkip.addEventListener("click", () => skip.click());
-    }
+      w2.innerHTML = DS.buttonHTML({ label: orig.textContent.trim(), color: "error", variant: "text", size: "md", leadingIcon: false });
+      const b = w2.firstElementChild;
+      b.classList.add("m-dlg-drop");
+      acts.insertBefore(b, acts.firstChild);
+      proxy(orig, b, ".ds-btn__label");
+      b.addEventListener("click", () => orig.click());
+    });
     dlg.addEventListener("ds-dialog-confirm", () => { if (primary && !primary.disabled) primary.click(); });
     dlg.addEventListener("ds-dialog-close", () => {
       /* ✕ 和取消一樣(按原本的取消,各張表取消時要收拾的東西不一樣);沒有取消鈕的話照點外面的規則 */
