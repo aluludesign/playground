@@ -13011,10 +13011,14 @@
           const d = e.data || {}, mv = d.moves || [], dr = d.drops || [];
           const md = x => x.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/");
           const lines = [];
-          if (mv.length) lines.push("會搬到新日期:" + mv.slice(0, 5).map(m => "「" + m.title + "」" + md(m.from) + " → " + md(m.to)).join("、") + (mv.length > 5 ? " 等 " + mv.length + " 項" : "") + "。");
-          if (dr.length) lines.push("排不下、會刪掉:" + dr.slice(0, 5).map(t => "「" + t + "」").join("、") + (dr.length > 5 ? " 等 " + dr.length + " 項" : "") + ",刪掉後沒辦法復原。");
-          const yes = await askConfirm(dr.length ? "改日期會刪掉 " + dr.length + " 項行程" : "改日期會搬動 " + mv.length + " 項行程",
-            lines.join("\n"), dr.length ? "改日期並刪除" : "改日期");
+          /* 12-09 Lulu「看不懂」:講畫面上看得到的 —— 第幾天(幾月幾號);排在最後一天半夜(+1)的那筆講「最後一天半夜」,
+             不講資料庫裡的隔天日期。一筆一行 */
+          const dayN = (d, st) => Math.round((Date.parse(d) - Date.parse(st)) / 864e5) + 1;
+          const where = (d, st, en) => d === addDays(en, 1) ? "最後一天(" + md(en) + ")半夜" : "第 " + dayN(d, st) + " 天(" + md(d) + ")";
+          if (mv.length) lines.push("這些行程會換日期:\n" + mv.slice(0, 5).map(m => "・「" + m.title + "」" + where(m.from, trip.start, trip.end) + " → " + where(m.to, body.start, body.end)).join("\n") + (mv.length > 5 ? "\n…共 " + mv.length + " 項" : ""));
+          if (dr.length) lines.push("這些行程排不下,會退回許願區:\n" + dr.slice(0, 5).map(t => "・「" + t + "」").join("\n") + (dr.length > 5 ? "\n…共 " + dr.length + " 項" : ""));
+          const yes = await askConfirm(dr.length ? "改日期會把 " + dr.length + " 項行程退回許願區" : "改日期會搬動 " + mv.length + " 項行程",
+            lines.join("\n\n"), "改日期");
           if (!yes) { btn.disabled = false; return; }
           r = await api("?resource=team", { method: "PATCH", body: JSON.stringify({ ...body, confirmDrop: true }) });
         }
