@@ -1916,7 +1916,8 @@
     /* 原本頁面裡的「加一筆」(交通、費用)搬到頂列右上角了,頁面裡那顆藏起來 */
     body.member-ui #fly-add, body.member-ui #add-exp-btn{display:none !important;}
     #m-head .m-head-acts{display:flex; align-items:center; gap:var(--ds-sys-spacing-md); flex:none;}
-    #m-me-ops{display:flex; flex-direction:column; align-items:stretch; gap:var(--ds-sys-spacing-xl);}
+    /* 寬螢幕內容最寬 880、置中,跟其他頁的 .wrap 一樣(12-09 Lulu「這頁的內容也是太寬,一樣 880」) */
+    #m-me-ops{display:flex; flex-direction:column; align-items:stretch; gap:var(--ds-sys-spacing-xl); max-width:880px; margin-inline:auto;}
     /* 通知清單(原本鈴鐺彈出來的那一份):攤在頁面上,不是浮出來的小框 */
     #m-me-ops .m-me-bell{min-width:0; max-width:none; max-height:none; overflow:visible; display:flex; flex-direction:column; gap:var(--ds-sys-spacing-md);
       margin-bottom:var(--ds-sys-spacing-2xl);}
@@ -2292,6 +2293,8 @@
     #m-pe .m-pe-head .ds-trip-header{padding-top:calc(var(--ds-sys-spacing-lg) + env(safe-area-inset-top,0px));}
     #m-pe .m-pe-head .ds-dialog__close{flex:none;}
     #m-pe-days{flex:none; margin-top:var(--ds-sys-spacing-4xl);}   /* 12-01 Lulu:離頂列 24 */
+    /* 寬螢幕最寬 880、置中,跟其他頁的 .wrap 一樣(12-09 Lulu「這頁也變 880」) */
+    #m-pe-days, #m-pe-list{width:100%; max-width:880px; margin-inline:auto; box-sizing:border-box;}
     #m-pe-list .m-pe-row.m-pe-addrow{justify-content:center; padding:var(--ds-sys-spacing-md) 0; background:none; box-shadow:none;}
     /* ===== 從許願挑點加進行程(12-01 Lulu)=====
        編輯行程的 ＋ → 整個許願頁由下往上推進來(沒有許願鈕);點卡片＝選/不選,可以選很多個,下面一顆確認 */
@@ -2311,7 +2314,7 @@
     body.m-pick #m-wall .ds-wcard.m-picked{outline:var(--ds-sys-border-lg, 3px) solid var(--ds-sys-color-primary); outline-offset:2px;}
     #m-wall .m-pick-check{position:absolute; top:var(--ds-sys-spacing-md); right:var(--ds-sys-spacing-md); z-index:2; display:grid; place-items:center;
       width:24px; height:24px; border-radius:50%; background:var(--ds-sys-color-primary); color:#fff; font:700 14px/1 var(--ds-sys-font-family-label); pointer-events:none;}
-    #m-pe-list{position:relative; list-style:none; margin:0; padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-2xl) calc(var(--ds-sys-spacing-5xl) + env(safe-area-inset-bottom));
+    #m-pe-list{position:relative; list-style:none; margin:0 auto; padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-2xl) calc(var(--ds-sys-spacing-5xl) + env(safe-area-inset-bottom));
       flex:1 1 auto; overflow-y:auto; display:flex; flex-direction:column; gap:var(--ds-sys-spacing-md);}
     #m-pe-list .m-pe-row{display:flex; align-items:center; gap:var(--ds-sys-spacing-xl); padding:var(--ds-sys-spacing-md) var(--ds-sys-spacing-xl);
       border-radius:var(--ds-comp-dialog-radius, var(--ds-sys-radius-sm)); box-shadow:var(--ds-elevation-component-sm);
@@ -3389,6 +3392,7 @@
       const err = new Error(body.error || ("HTTP " + res.status));
       err.why = body.why || "";
       err.status = res.status;
+      err.data = body;
       throw err;
     }
     return body;
@@ -8235,7 +8239,7 @@
       : DS.tripHeaderHTML({
       title: trip.name, meta: mMeta(), ended: tripEnded(), expanded: menuOpen,
       switchable: mTrips === null || mTrips.length > 1, peopleLabel: "看成員名單",
-      /* 12-01 Lulu:一般團員右上那顆換成 icon/peoploe(藍臉,看成員名單);團主、副團主照舊綠臉加號(邀請朋友) */
+      /* 12-01 Lulu:一般團員右上那顆看成員名單(12-09 改用 icon/group 兩張臉);團主、副團主照舊綠臉加號(邀請朋友) */
       peopleIcon: bellBoss() ? "invite" : "members",
     });
     /* 右上角:這一頁有「加一筆」(行程、交通、費用)而且你能加 → 換成那顆(Button primary sm),取代綠臉(Lulu 11-27);
@@ -8246,7 +8250,8 @@
       let addBtn = DS.buttonHTML({ label: addOrig.textContent.trim(), color: "primary", variant: "icon", size: "sm", icon: DS.ICON_PLUS }).replace("<button ", '<button data-m-add="' + addOrig.id + '" ');
       /* 行程頁:＋ 旁邊再一顆筆＝編輯行程(改天、刪、拖順序) */
       /* 12-01 Lulu:行程頁的 ＋ 先藏起來(新增行程改從編輯行程裡的 ＋ 挑願望),只留筆 */
-      if (state.tab === "plan") addBtn = DS.buttonHTML({ label: "編輯行程", color: "primary", variant: "icon", size: "sm", icon: DS.ICON_PEN }).replace("<button ", '<button data-m-plan-edit ');
+      /* 12-09 Lulu「這邊一樣變 ＋ 號」:icon 跟交通、花費那顆一樣用 ＋,按了還是打開編輯行程(在那裡挑願望加進來) */
+      if (state.tab === "plan") addBtn = DS.buttonHTML({ label: "編輯行程", color: "primary", variant: "icon", size: "sm", icon: DS.ICON_PLUS }).replace("<button ", '<button data-m-plan-edit ');
       /* 行程頁(Lulu 11-27 第二次):綠臉留著,右邊再加一顆;交通、費用照第一次說的,綠臉換成那一顆 */
       headHTML = headHTML.replace(/<button type="button" class="ds-trip-header__people"[\s\S]*?<\/button>/,
         /* 花費(費用、分帳兩個分頁)、交通也跟行程頁一樣:綠臉＋那一顆並排(12-01 Lulu) */
@@ -12875,16 +12880,17 @@
     el("st-city").value = trip.city || "";
     el("st-start").value = trip.start || "";
     el("st-end").value = trip.end || "";
-    /* **延長日期只能在旅程裡做**(2026-10-01,Lulu):開始之後第一天不能動、最後一天只能往後延;
-       結束之後日期鎖住(團不會再打開)。伺服器也照這條擋 */
+    /* **延長日期只能在旅程裡做**(2026-10-01,Lulu):開始之後第一天不能動;
+       結束之後日期鎖住(團不會再打開)。伺服器也照這條擋。
+       12-09 Lulu:開始之後最後一天可以延後,也可以縮短,但不能早於今天 */
     el("st-start").disabled = !!trip.started;
     el("st-end").disabled = !!trip.ended;
-    el("st-end").min = trip.started ? (trip.end || "") : "";
+    el("st-end").min = trip.started ? (trip.today || todayISO()) : "";
     const dn = el("st-date-note");
     dn.hidden = !trip.started;
     dn.textContent = trip.ended
       ? "這一團已經結束了,日期不能再改。"
-      : "旅程已經開始了:第一天不能改,最後一天只能往後延。沒延長的話,最後一天過完這一團就結束(只能看)。";
+      : "旅程已經開始了:第一天不能改。最後一天可以延後,也可以縮短到今天。最後一天過完這一團就結束(只能看)。";
     el("st-rate").value = trip.rate || "";
     el("st-rate-fld").hidden = trip.currency === "TWD";
     fillFundSettings();
@@ -12996,7 +13002,19 @@
         const dep = MEMBERS.find(m => m.role === "副團主");
         if (!el("st-deputy").disabled && el("st-deputy").value !== (dep ? dep.id : "")) body.deputy = el("st-deputy").value;
         if (!el("st-rate-fld").hidden) body.rate = Number(el("st-rate").value) || 0;
-        await api("?resource=team", { method: "PATCH", body: JSON.stringify(body) });
+        /* 縮短日期會刪掉排不下的行程(12-09 Lulu):伺服器先回 409 和要刪的項目,團主確認了才帶 confirmDrop 再送一次 */
+        let r;
+        try { r = await api("?resource=team", { method: "PATCH", body: JSON.stringify(body) }); }
+        catch (e) {
+          if (e.why !== "drop") throw e;
+          const d = e.data || {}, names = (d.drops || []).slice(0, 5).map(t => "「" + t + "」").join("、");
+          const yes = await askConfirm("縮短日期會刪掉 " + d.dropped + " 項行程",
+            "新的最後一天之後排的行程" + (names ? ":" + names + ((d.drops || []).length > 5 ? " 等" : "") : "") + ",會一起刪掉,刪掉後沒辦法復原。", "縮短並刪除");
+          if (!yes) { btn.disabled = false; return; }
+          r = await api("?resource=team", { method: "PATCH", body: JSON.stringify({ ...body, confirmDrop: true }) });
+        }
+        /* 改日期時伺服器會把行程一起搬(2026-12-09),手上這份是舊日期的 → 重抓一次 */
+        if (r && r.shifted && (r.shifted.moved || r.shifted.dropped)) await pull().catch(() => {});
       }
       const mine = MEMBERS.find(m => m.id === myMember.id) || {};
       const name = el("st-myname").value.trim(), color = el("st-mycolor").value;
