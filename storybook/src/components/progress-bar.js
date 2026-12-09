@@ -23,8 +23,17 @@ export function progressItemHTML({ value = 1, color = "primary", label = "" } = 
     `<svg class="ds-progress__edge ds-progress__edge--r" viewBox="82.2405 0 5.7595 17" preserveAspectRatio="none" aria-hidden="true"><path d="${RIGHT}"/><path class="shade" d="${SHADE}"/></svg></span>`;
 }
 
-/** 整條：items 依序排，寬度照 value 的比例分 */
-export function progressBarHTML({ items = [], label = "" } = {}) {
+/**
+ * 整條：items 依序排，寬度照 value 的比例分
+ * pen：給一個唯一的 key，整條就像馬克筆由左往右畫出來（跟螢光筆同一套：插進畫面後呼叫 revealPens(root)，
+ *      捲進畫面才畫；同一個 key 畫過就記住，畫面重畫時直接是畫好的樣子）。想再畫一次就換一個 key。
+ * penDelay：晚幾秒才開始畫（同一區好幾條時一條接一條）
+ */
+export function progressBarHTML({ items = [], label = "", pen = "", penDelay = 0 } = {}) {
   const shown = items.filter((i) => +i.value > 0);
-  return `<div class="ds-progress" role="img"${label ? ` aria-label="${esc(label)}"` : ""}>${shown.map(progressItemHTML).join("")}</div>`;
+  const segs = shown.map(progressItemHTML).join("");
+  // 畫出來的那條多包一層 __ink 給 clip-path 裁：外層不裁，revealPens 才量得到它捲進畫面多少（被裁掉的元素量起來是 0）
+  return `<div class="ds-progress${pen ? " ds-progress--pen" : ""}" role="img"${label ? ` aria-label="${esc(label)}"` : ""}` +
+    `${pen ? ` data-pen="${esc(pen)}"${penDelay ? ` data-pen-delay="${+penDelay}"` : ""}` : ""}>` +
+    `${pen ? `<span class="ds-progress__ink">${segs}</span>` : segs}</div>`;
 }

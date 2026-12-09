@@ -3,6 +3,8 @@
 //
 //   在元件裡用 penMarkerHTML()／penLineSVG()（不要 drawn: true），外層加 data-pen="唯一的 key"，
 //   然後 revealPens(root)。key 一樣就當成同一筆（例：日期 + 是不是選到）。
+//   長條圖 progressBarHTML({ pen: key }) 自己就帶 data-pen，一樣交給 revealPens。
+//   data-pen-delay="0.2"：整格晚 0.2 秒才開始畫（同一區好幾格時一格接一格）。
 import { drawPenLine } from "./pen-line.js";
 
 const seen = new Set();
@@ -14,13 +16,16 @@ const io = typeof IntersectionObserver !== "undefined"
     }), { threshold: 0.6 })
   : null;
 
+const PENS = ".ds-pen-marker, .ds-pen-line, .ds-progress--pen";
 function pens(el) {
-  return el.querySelectorAll(":scope .ds-pen-marker, :scope .ds-pen-line");
+  const inner = [...el.querySelectorAll(PENS)];
+  return el.matches(PENS) ? [el, ...inner] : inner;
 }
 function draw(el) {
   seen.add(el.dataset.pen);
+  const base = parseFloat(el.dataset.penDelay) || 0;
   pens(el).forEach((p, i) => {
-    p.style.setProperty("--pen-line-delay", (i * 0.08).toFixed(2) + "s");
+    p.style.setProperty("--pen-line-delay", (base + i * 0.08).toFixed(2) + "s");
     drawPenLine(p, true);
   });
 }

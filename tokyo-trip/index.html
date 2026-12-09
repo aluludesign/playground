@@ -7968,6 +7968,13 @@
 
   /* 一般團員的花費頁:分類的顏色是設計系統的 custom 色(DS.CATEGORIES,長條、小色塊、每一筆的分類圓章同一組) */
   const mCatColor = id => (DS.CATEGORIES[id] || DS.CATEGORIES.other).color;
+  /* **長條進到頁面時由左往右畫出來**(12-10 Lulu「用馬克筆畫的長條圖,進到頁面載入時由左往右畫」)。
+     用設計系統的 pen(跟螢光筆同一套):key 沒畫過的捲進畫面才畫,畫過的直接是畫好的樣子。
+     每次切進花費、分帳頁 key 就換一次(switchTab 把 mPenSeq 加一再重畫),所以每次進來都畫;
+     停在這頁時資料更新、重畫,key 沒變,長條直接換成新的長度、不會重播。
+     不在這頁時(面板藏著)畫的長條不帶 pen,免得一直排隊等一個看不到的長條 */
+  let mPenSeq = 0;
+  const mPen = (tab, key) => state.tab === tab ? key + "#" + mPenSeq : "";
   function renderCost() {
     const dsOn = memberUI() && !!DS;
     el("panel-cost").classList.toggle("ds-app", dsOn);
@@ -7997,8 +8004,11 @@
     el("catbar").hidden = dsOn;
     const bar = el("panel-cost").querySelector(".ds-progress");
     if (bar) bar.remove();
-    if (dsOn && total > 0) el("catbar").insertAdjacentHTML("afterend", DS.progressBarHTML({ label: "分類佔比",
-      items: shown.map(c => ({ value: c.v, color: mCatColor(c.id), label: c.name + " " + Math.round(c.v / total * 100) + "%" })) }));
+    if (dsOn && total > 0) {
+      el("catbar").insertAdjacentHTML("afterend", DS.progressBarHTML({ label: "分類佔比", pen: mPen("cost", "cat"),
+        items: shown.map(c => ({ value: c.v, color: mCatColor(c.id), label: c.name + " " + Math.round(c.v / total * 100) + "%" })) }));
+      DS.revealPens(el("panel-cost"));
+    }
     el("catbar").innerHTML = total > 0
       ? shown.map(c => '<span style="width:' + (c.v / total * 100) + "%;background:" + c.color + '" title="' + c.name + '"></span>').join("") : "";
     el("catlist").innerHTML = (shown.length ? shown : sums).map(c =>
@@ -8088,26 +8098,28 @@
        沒自己另外付錢的人,「剩」就是結清時收款人要退給他的錢 */
     /* 一般團員:長條換成紙膠帶(跟分類佔比同一個元件):用掉的 primary、還剩的 disable;不夠時整條 custom 14(紅) */
     const dsOn = memberUI() && !!DS;
-    const tape = (u, all, lbl) => DS.progressBarHTML({ label: lbl, items: u > all
+    /* 進到分帳頁時由左往右畫:上面那條先畫,每個人那條一條接一條晚 0.12 秒(見 mPen) */
+    const tape = (u, all, lbl, key, delay) => DS.progressBarHTML({ label: lbl, pen: mPen("split", key), penDelay: delay || 0, items: u > all
       ? [{ value: 1, color: "custom 14", label: "不夠 " + twd(u - all) }]
       : [{ value: u, color: "primary", label: "用了 " + twd(u) }, { value: all - u, color: "disable", label: "還剩 " + twd(all - u) }] });
-    const rows = who.map(m => {
+    const rows = who.map((m, i) => {
       const put = FUND.shares[m.id], u = res.book[m.id].owed, rest = put - u;
       const p = put > 0 ? Math.min(100, u / put * 100) : 0;
       return '<div class="fp fp2' + (rest < 0 ? " over" : "") + '" style="--fc:' + m.color + '">' +
         '<span class="nm"><span class="dot" style="background:' + m.color + '"></span>' + esc(nameOf(m.id)) + "</span>" +
-        (dsOn ? tape(u, put, nameOf(m.id) + "的預收") : '<span class="track"><i style="width:' + p + '%"></i></span>') +
+        (dsOn ? tape(u, put, nameOf(m.id) + "的預收", "fund-" + m.id, (i + 1) * 0.12) : '<span class="track"><i style="width:' + p + '%"></i></span>') +
         '<span class="amt">交了 ' + twd(put) + " · 用 <b>" + twd(u) + "</b> · " + (rest < 0 ? "不夠 " : "剩 ") + twd(Math.abs(rest)) + "</span></div>";
     }).join("");
     el("fund").innerHTML =
       '<div class="fund-top"><span class="used">用了 ' + twd(used) + "</span>" +
       '<span class="left">' + (left < 0 ? "不夠 <b style=\"color:var(--neg)\">" + twd(-left) + "</b>" : "還剩 <b>" + twd(left) + "</b>") + "</span></div>" +
-      (dsOn ? tape(used, pot, "預收用了多少") : '<div class="fund-bar' + (left < 0 ? " over" : "") + '"><i style="width:' + pct + '%"></i></div>') +
+      (dsOn ? tape(used, pot, "預收用了多少", "fund") : '<div class="fund-bar' + (left < 0 ? " over" : "") + '"><i style="width:' + pct + '%"></i></div>') +
       '<div class="fund-note">' + (kname ? "錢在 " + esc(kname) + " 手上 · " : FUND.keeperGone ? "收款人已經不在這一團,請團主重選 · " : "") + "收了 " + twd(pot) +
       (left < 0 ? " · 不夠的照結清方式補" : left > 0 ? " · 剩的照結清方式退" : "") +
       " · 用了 = 交錢的人分到的花費" + (res.fundPaid >= 0.5 ? " · 其中 " + twd(res.fundPaid) + " 直接用預收付" : "") + "</div>" +
       '<div class="fund-people">' + rows + "</div>" +
       (canTop ? '<div class="fund-ops"><button type="button" class="btn btn-sm" id="fund-top-btn">補交預收</button></div>' : "");
+    if (dsOn) DS.revealPens(el("fund"));
     if (el("fund-top-btn")) el("fund-top-btn").addEventListener("click", openTopup);
     mDressSplit();
   }
@@ -10499,6 +10511,8 @@
     syncWishBar();
     syncHeadH();
     renderMemberShell();   /* 一般團員的新外框:面板、日曆鈕、花費／分帳分頁跟著頁換 */
+    /* 切進花費、分帳頁:長條換一組 key 重畫,進來就由左往右畫一次(見 mPenSeq) */
+    if ((name === "cost" || name === "split") && memberUI() && DS) { mPenSeq++; if (name === "cost") renderCost(); else renderFund(); }
   }
   document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
   /* 使用者在寬桌機上還是點得到那個 summary。點了就再開回去 ——
