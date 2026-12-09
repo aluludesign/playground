@@ -1,6 +1,6 @@
 /* 照片預覽 —— Figma 161747:16541
  *
- *   背景：黑 10%＋背景模糊（後面的畫面糊掉）
+ *   背景：scrim 80%＋背景模糊（12-08 Lulu「照片展示的背景都改深色」；Figma 原本是黑 10%）
  *   內容：寬 358、離頂 97，間距 spacing/2xl
  *     大圖 358×358、圓角 radius/3xl
  *     名稱 Headline/xs/semi-bold、text inverse 100、置中
@@ -15,7 +15,7 @@
   display: flex;
   justify-content: center;
   overflow-y: auto;
-  background: rgb(0 0 0 / 0.1);
+  background: color-mix(in srgb, var(--ds-sys-color-scrim) 80%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -35,6 +35,18 @@
   object-fit: cover;
   border-radius: var(--ds-sys-radius-3xl);
   background: var(--ds-sys-color-surf-container-low);
+}
+/* fit: "contain"（收據、票券）：整張照片完整顯示、不裁成正方形（12-08 Lulu「收據完整顯示不要裁」）。
+   高度最多到畫面扣掉下面的名稱、縮圖、關閉鈕；空出來的地方透出背景，不墊底色。
+   寬度跟著照片縮（width:auto），框和照片一樣大，radius/3xl 圓角才會落在照片的四個角上 */
+.ds-photo--contain .ds-photo__big {
+  aspect-ratio: auto;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100vh - 360px);
+  object-fit: contain;
+  background: none;
 }
 .ds-photo .ds-photo__title {
   margin: 0;

@@ -12,10 +12,11 @@ const CROSS = `<svg class="ds-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
  * 照片預覽（Figma 161747:16541）：整頁蓋在畫面上，背景模糊
  * photos：[{ src, thumb }]（thumb 不給就用 src）；at：現在是第幾張
  * title：名稱；credit／creditURL：出處（例：「照片:維基共享資源」，點了開那一頁）
+ * fit："cover"（預設，照 Figma 裁成正方形）｜"contain"（收據、票券：整張完整顯示，不裁）
  * 左右箭頭、點縮圖換張、在大圖上左右滑 → 發出 ds-photo-at（detail.index）；✕ → ds-photo-close
  * 換張時新的那張從那一側滑進來（同一個元件換狀態一律位移漸變）：重畫後呼叫 slidePhotoIn(root, dir)
  */
-export function photoPreviewHTML({ photos = [], at = 0, title = "", credit = "", creditURL = "" } = {}) {
+export function photoPreviewHTML({ photos = [], at = 0, title = "", credit = "", creditURL = "", fit = "cover" } = {}) {
   const list = photos.filter((p) => p && p.src);
   const cur = list[at] || list[0] || { src: "" };
   const thumbs = list.length > 1
@@ -26,7 +27,7 @@ export function photoPreviewHTML({ photos = [], at = 0, title = "", credit = "",
 </div>`
     : "";
   const cr = credit ? (creditURL ? `<a class="ds-photo__credit" href="${esc(creditURL)}" target="_blank" rel="noopener">${esc(credit)}</a>` : `<span class="ds-photo__credit">${esc(credit)}</span>`) : "";
-  return `<div class="ds-photo" role="dialog" aria-modal="true" aria-label="${esc(title || "照片")}">
+  return `<div class="ds-photo${fit === "contain" ? " ds-photo--contain" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title || "照片")}">
 <div class="ds-photo__content">
 <img class="ds-photo__big" src="${esc(cur.src)}" alt="${esc(title)}">
 ${title ? `<h2 class="ds-photo__title">${esc(title)}</h2>` : ""}

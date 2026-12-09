@@ -911,7 +911,6 @@
       background:color-mix(in srgb, var(--ds-sys-color-shadow) 70%, transparent); color:#fff;}
     #photo-overlay .ph-nav{display:flex; align-items:center; gap:12px;}
     #photo-overlay .ph-n{color:#fff; font-size:13px; min-width:44px; text-align:center;}
-    .board .seats.ph-line{display:flex; align-items:center; justify-content:space-between; gap:10px;}
     #photo-overlay{z-index:62; background:color-mix(in srgb, var(--ds-sys-color-shadow) 88%, transparent); padding:16px; flex-direction:column; align-items:center;}
     #photo-overlay .ph-box{margin:auto; display:flex; flex-direction:column; align-items:center; gap:12px; max-width:100%;}
     #ph-img{max-width:100%; max-height:calc(100vh - 110px); object-fit:contain; border-radius:var(--ds-sys-radius-sm); cursor:zoom-in; background:var(--surface);}
@@ -1328,7 +1327,15 @@
     .tleg .pen{margin-left:auto;}
     /* 交通卡右下的筆和垃圾桶(12-08):靠右、一排 */
     .leg-ops{display:flex; justify-content:flex-end; gap:6px;}
-    .board .leg-ops{margin-top:8px; grid-column:1/-1; justify-self:end;}
+    /* 卡片最底下一行:左照片、右改／刪除(cardFoot) */
+    .card-foot{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+    .board .card-foot{margin-top:8px; grid-column:1/-1;}
+    .exp .card-foot{grid-column:1/-1;}
+    /* 有照片時,照片離上面那行(誰付、誰分)16(12-08 Lulu「離太近，加個 16」)。.exp 的列距本來就有 2px,這裡補到剛好 16 */
+    .exp .card-foot:has(.ph-thumb){margin-top:calc(var(--ds-sys-spacing-2xl) - 2px);}
+    /* 交通卡也統一 16(12-08 Lulu):登機證的 .leg 列距 6、淺色卡 .tleg 列距 10,各自補到 16 */
+    .board .card-foot:has(.ph-thumb){margin-top:calc(var(--ds-sys-spacing-2xl) - 6px);}
+    .tleg .card-foot:has(.ph-thumb){margin-top:calc(var(--ds-sys-spacing-2xl) - 10px);}
     .tl-route{display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:10px;}
     #flight-form.is-pass .grid2:has(#fl-depart),#flight-form.is-pass .grid2:has(#fl-arrive){grid-template-columns:1fr;}
     .tl-pt{display:flex; flex-direction:column; gap:1px; min-width:0;}
@@ -1888,13 +1895,14 @@
          Elevation/surface/medium 往上 24、往左右 32、往下 40 —— 牆的內距至少要這麼多,而且不能再用負的 margin 收回去
          (元件那條 margin 是給「牆不捲、外面捲」用的,在這裡會把卡片拉進切線裡)。
          右邊多 8 給陰影 → 這一欄寬 8;上面的 16(頂列下面那條)併進牆的內距 24,卡片往下 8 */
-      #m-wish-box .ds-sheet{right:auto; width:calc(250px * 2 + var(--ds-sys-spacing-2xl) + var(--ds-sys-spacing-4xl) + var(--ds-sys-blur-lg)); left:0; border-radius:0; pointer-events:auto;}
-      #m-wish-box .ds-sheet .ds-sheet__handle, #m-wb-close{display:none !important;}
-      #m-wish-box .ds-sheet__header{height:0;}
-      body.member-ui #m-wish-box .ds-sheet__body{overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; flex:1 1 auto; min-height:0;}
-      #m-wish-box .ds-wboard{overflow:visible; margin-top:0; margin-bottom:0;}
-      #m-wish-box .ds-wboard__wall{display:grid; grid-template-columns:repeat(2, 250px); width:auto; padding-right:var(--ds-sys-blur-lg);}
-      #m-wish-box .ds-wboard__col{display:contents;}
+      /* 寬度不夠(許願鈕會疊到卡片)時 body 加 m-wish-narrow,下面這幾條就不套,許願牆回到手機版(mWishFit) */
+      body:not(.m-wish-narrow) #m-wish-box .ds-sheet{right:auto; width:calc(250px * 2 + var(--ds-sys-spacing-2xl) + var(--ds-sys-spacing-4xl) + var(--ds-sys-blur-lg)); left:0; border-radius:0; pointer-events:auto;}
+      body:not(.m-wish-narrow) #m-wish-box .ds-sheet .ds-sheet__handle, body:not(.m-wish-narrow) #m-wb-close{display:none !important;}
+      body:not(.m-wish-narrow) #m-wish-box .ds-sheet__header{height:0;}
+      body.member-ui:not(.m-wish-narrow) #m-wish-box .ds-sheet__body{overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; flex:1 1 auto; min-height:0;}
+      body:not(.m-wish-narrow) #m-wish-box .ds-wboard{overflow:visible; margin-top:0; margin-bottom:0;}
+      body:not(.m-wish-narrow) #m-wish-box .ds-wboard__wall{display:grid; grid-template-columns:repeat(2, 250px); width:auto; padding-right:var(--ds-sys-blur-lg);}
+      body:not(.m-wish-narrow) #m-wish-box .ds-wboard__col{display:contents;}
       /* 許願鈕跟底部導覽一樣,一直在整個畫面的正中間(Lulu 12-02) */
     }
     /* 「我」頁:原本右上角漢堡選單裡的東西(Lulu 11-21),一般團員的漢堡就不放了 */
@@ -1999,6 +2007,9 @@
     #m-ss > *{pointer-events:auto;}
     #m-ss-frame{position:absolute; left:var(--ds-sys-spacing-2xl); right:var(--ds-sys-spacing-2xl); top:calc(16px + env(safe-area-inset-top,0px));}
     #m-ss-cal{position:absolute; right:var(--ds-sys-spacing-2xl);}
+    /* 寬螢幕不要整排拉滿(12-08 Lulu「桌機版不要拉那麼長」):搜尋框、熱門地點那張、直接許願、景點卡、Google 清單最寬 480,靠左,
+       右邊留給地圖。手機(比 480＋左右 16 窄)照舊左右貼齊。left/right 都有設時 max-width 會讓它靠左、右邊不管 */
+    #m-ss-frame, #m-ss-sheet, #m-ss-direct, #m-ss-card, body.m-ws #ss-q-out.m-show-uikit{max-width:480px;}
     /* Figma:打字時那張接在搜尋框下面(搜尋框底 +16),往下到底 */
     #m-ss-sheet{position:absolute; left:var(--ds-sys-spacing-2xl); right:var(--ds-sys-spacing-2xl); top:var(--m-ss-under,160px); bottom:var(--ds-sys-spacing-2xl); overflow:visible; display:flex; flex-direction:column; pointer-events:none;}
     /* 不能在外框 overflow:auto —— 會把整塊的陰影切掉(Lulu 11-23)。外框只定範圍,卡片照內容高、最高到外框底,超出的在內容區裡捲 */
@@ -4490,11 +4501,18 @@
       "</div>" +
       '<div class="seatmap">' + chips + "</div>" +
       /* 照片放最下面那一行:放在上面那排會把航空公司擠成直的(2026-10-04 截圖看到的) */
-      (bits.length || f.photo ? '<div class="seats' + (f.photo ? " ph-line" : "") + '">' + (bits.length ? "<span>" + bits.join(" · ") + "</span>" : "") + photoThumb(f.photos && f.photos.length ? f.photos : f.photo) + "</div>" : "") + (can ? legOps(f) : "") + "</div></div>";
+      (bits.length ? '<div class="seats"><span>' + bits.join(" · ") + "</span></div>" : "") + legFoot(f, can) + "</div></div>";
   }
   /* 交通卡的「改」「刪除」(12-08 Lulu:跟花費一樣,右下只剩筆和垃圾桶,沒有圓圈)。
      設計系統還沒載好(舊畫面)就照舊:右上角一支筆,刪除在對話框裡 */
   function legOpsDS() { return !!(DS && DS.ICON_TRASH); }
+  /* 卡片最底下一行:照片在左、改／刪除在右(12-08 Lulu「照片一律放在卡片左下，跟右邊編輯、刪除同行」)。
+     沒照片就只有右邊的按鈕;不能改的人只看到照片 */
+  function cardFoot(ph, ops) {
+    if (!ph && !ops) return "";
+    return '<div class="card-foot">' + (ph || "<span></span>") + ops + "</div>";
+  }
+  function legFoot(f, can) { return cardFoot(photoThumb(f.photos && f.photos.length ? f.photos : f.photo), can ? legOps(f) : ""); }
   function legOps(f) {
     if (!legOpsDS()) return "";
     return '<div class="leg-ops">' +
@@ -4531,10 +4549,10 @@
       : pt(K.t0, hhmm(f.depart), f.from) + '<span class="tl-arrow" aria-hidden="true">→</span>' + pt(K.t1, later + hhmm(f.arrive), f.to);
     return '<div class="tleg" data-kind="' + esc(k) + '">' +
       '<div class="tl-hd"><span class="tl-kind">' + kstk(k) + esc(k) + (f.dir && f.dir !== "其他" ? " · " + esc(f.dir) : "") + "</span>" +
-      '<span class="tl-no">' + esc([f.no, f.airline].filter(Boolean).join(" · ")) + "</span>" + photoThumb(f.photos && f.photos.length ? f.photos : f.photo) +
+      '<span class="tl-no">' + esc([f.no, f.airline].filter(Boolean).join(" · ")) + "</span>" +
       (can && !legOpsDS() ? '<button type="button" class="pen" data-flight-edit="' + esc(f.id) + '" aria-label="改這一段"><svg class="i" aria-hidden="true"><use href="#i-pen"></use></svg></button>' : "") + "</div>" +
       '<div class="tl-route">' + route + "</div>" +
-      who + (bits.length ? '<div class="tl-bits">' + bits.join(" · ") + "</div>" : "") + (can ? legOps(f) : "") + "</div>";
+      who + (bits.length ? '<div class="tl-bits">' + bits.join(" · ") + "</div>" : "") + legFoot(f, can) + "</div>";
   }
 
   function renderSeats() {
@@ -7981,12 +7999,12 @@
     /* 一般團員:分類改成名稱前面一顆實心圓＋icon(Lulu 11-24),不放 chip */
     const mBadge = memberUI() && DS;
     return '<div class="exp"><div class="hd">' + (mBadge ? DS.categoryBadgeHTML({ key: c.id, label: c.name }) : "") + '<span class="ti">' + linkify(e.title) + "</span>" +
-      (mBadge ? "" : '<span class="rm-chip cat" style="background:' + c.color + '">' + c.name + "</span>") + photoThumb(e.photos && e.photos.length ? e.photos : e.photo) + "</div>" +
+      (mBadge ? "" : '<span class="rm-chip cat" style="background:' + c.color + '">' + c.name + "</span>") + "</div>" +
       '<div class="amt">' + twd(v) + (e.currency === "JPY" ? '<span class="sub">¥' + Math.round(e.amount).toLocaleString("en-US") + "</span>" : "") + "</div>" +
       '<div class="mt"><span>' + payer + "</span><span>·</span><span>" + whoShared + "</span>" +
       (ps.length && !custom ? '<span>·</span><span class="num">每人 ' + twd(v / ps.length) + "</span>" : "") +
       (e.note ? "<span>·</span><span>" + linkify(e.note) + "</span>" : "") + "</div>" + wait +
-      (editable("cost") && !e.pending ? '<div class="ops">' + expOps(e) + "</div>" : "") + "</div>";
+      cardFoot(photoThumb(e.photos && e.photos.length ? e.photos : e.photo), editable("cost") && !e.pending ? '<div class="ops">' + expOps(e) + "</div>" : "") + "</div>";
   }
 
   /* 預收那一塊(2026-10-19 起;預算模式拿掉了):收了多少、預收付了多少、剩多少(在收款人手上) */
@@ -8862,6 +8880,14 @@
     mPhotoState = { pics, title: x.title || "", credit: isCommons(x.photo) ? x.photo : "" };
     mPaintPhoto(at || 0);
   }
+  /* 照片預覽的左右換張、關閉:只接一次(行程的大圖和收據／交通的照片共用同一個 #m-photo) */
+  function mWirePhoto() {
+    const box = el("m-photo");
+    if (!box || box._wired) return;
+    box._wired = 1;
+    box.addEventListener("ds-photo-at", e => mPaintPhoto(e.detail.index));
+    box.addEventListener("ds-photo-close", () => { box.innerHTML = ""; mPhotoState = null; });
+  }
   function mPaintPhoto(at) {
     const p = mPhotoState;
     /* 換張:新的那張從那一側滑進來(左右滑、箭頭、點縮圖都一樣;Lulu 11-25 要能在照片上左右滑) */
@@ -8869,7 +8895,7 @@
     p.at = at;
     /* 許願搜尋那一層不在 #m-shell 裡(疊在它上面):照片預覽放到最外層,哪一層點開都蓋得過去 */
     if (el("m-photo").parentNode !== document.body) { el("m-photo").classList.add("ds-app"); document.body.appendChild(el("m-photo")); }
-    el("m-photo").innerHTML = DS.photoPreviewHTML({ photos: p.pics, at, title: p.title,
+    el("m-photo").innerHTML = DS.photoPreviewHTML({ photos: p.pics, at, title: p.title, fit: p.fit || "cover",
       credit: p.credit ? "照片:維基共享資源" : "", creditURL: p.credit });
     DS.wirePhotoPreview(el("m-photo"), { count: p.pics.length });
     DS.slidePhotoIn(el("m-photo"), dir);
@@ -8968,8 +8994,7 @@
       mDetailMakeCur(c);
       mDetailOpen(true, true);
     });
-    el("m-photo").addEventListener("ds-photo-at", e => mPaintPhoto(e.detail.index));
-    el("m-photo").addEventListener("ds-photo-close", () => { el("m-photo").innerHTML = ""; mPhotoState = null; });
+    mWirePhoto();
     el("m-me-ops").addEventListener("click", e => {
       if (e.target.closest("[data-bell-all]")) { mOpenBellAll(); return; }
       const li = e.target.closest("[data-bell-go]");
@@ -9333,7 +9358,7 @@
     /* 下拉:上 16 ＋ 最高那張 ＋ 下 16(Figma 162264:33359 內距 16);上拉:上 24 ＋ 最高那一欄 ＋ 下 24(162182:13525 內距 24),坐在底部導覽上 */
     /* 上拉沒有底部導覽(Figma 162182:13499 上拉卡片組裡沒有 nav):牆從螢幕底往上 hug;上面留 ✕ 那 24 */
     /* 電腦版(Lulu 12-02):許願牆是左邊固定的一欄,一直是上拉那種排法、整欄上下捲,不拖 */
-    if (mDesk()) return [H, H, H];
+    if (mWishDesk()) return [H, H, H];
     const min = 16 + tallest + 16, def = Math.round(H * 450 / 844);
     const hug = 24 + colH + 24, cap = H - mSafeTop() - 16 - 24;
     document.body.classList.toggle("m-wish-scroll", hug > cap);
@@ -9382,10 +9407,25 @@
     mWishKey = k;
     mWishSheet.refresh();
   }
+  /* 許願頁的電腦版排法(左邊固定一欄、一排兩張)只在「卡片和許願鈕不會疊到」的寬度用;
+     疊到了就換回手機版的許願牆(12-08 Lulu「只要這兩個開始重疊就換成手機版」)。
+     許願鈕在整個畫面正中間,寬度跟著城市名字變,所以用量的:鈕的左緣要在卡片右緣再過去 16 */
+  const M_WISH_CARDS_RIGHT = 24 + 250 * 2 + 16;   /* 牆左內距 4xl 24 ＋ 兩張 250 ＋ 中間 2xl 16(同 CSS 那一條) */
+  function mWishDesk() { return mDesk() && !document.body.classList.contains("m-wish-narrow"); }
+  function mWishFit() {
+    const ib = el("m-iris") && el("m-iris").querySelector(".ds-iris-btn");
+    const iw = (ib && ib.getBoundingClientRect().width) || 218;
+    const narrow = mDesk() && window.innerWidth / 2 - iw / 2 < M_WISH_CARDS_RIGHT + 16;
+    if (narrow === document.body.classList.contains("m-wish-narrow")) return;
+    document.body.classList.toggle("m-wish-narrow", narrow);
+    document.body.classList.remove("m-wish-min", "m-wish-max", "m-wb-off", "m-iris-off");
+    if (mWishSheet) mWishSheet.refresh();
+  }
+  window.addEventListener("resize", () => { if (memberUI() && DS) mWishFit(); });
   /* 牆的上緣碰到許願鈕 → 許願鈕淡出;牆下去 → 淡回來 */
   function mWishIris(shown) {
     const iris = el("m-iris");
-    const on = !mDesk() && !iris.hidden && !el("m-wish-box").hidden && window.innerHeight - shown < iris.getBoundingClientRect().bottom;
+    const on = !mWishDesk() && !iris.hidden && !el("m-wish-box").hidden && window.innerHeight - shown < iris.getBoundingClientRect().bottom;
     document.body.classList.toggle("m-iris-off", on);
   }
   let mSafe = null;
@@ -9425,6 +9465,7 @@
       DS.wireIris(el("m-iris"));
       el("m-iris").addEventListener("click", mOpenWishSearch);
     }
+    mWishFit();
     if (!mWishSheet) {
       el("m-wish-box").innerHTML = DS.bottomSheetHTML({ content: '<div id="m-wall"></div>', label: "許願牆", bare: true });
       mWishSheet = DS.wireBottomSheet(el("m-wish-box").querySelector(".ds-sheet"), { snaps: mWishSnaps, at: 1, scroller: ".ds-sheet__body" });
@@ -9435,20 +9476,20 @@
       el("m-wish-box").addEventListener("ds-sheet-snap", e => {
         const min = e.detail.index === 0;
         const go = () => {
-          document.body.classList.toggle("m-wish-min", min && !mDesk());
-          document.body.classList.toggle("m-wish-max", e.detail.index === mWishSnaps().length - 1 && !mDesk());
+          document.body.classList.toggle("m-wish-min", min && !mWishDesk());
+          document.body.classList.toggle("m-wish-max", e.detail.index === mWishSnaps().length - 1 && !mWishDesk());
         };
         /* 兩排 ↔ 一整排:卡片從原本的位置滑到新位置(Lulu 11-22「下滑變整排也是用位移漸變」) */
-        if (!mDesk() && min !== document.body.classList.contains("m-wish-min")) mWishFlip(go); else go();
+        if (!mWishDesk() && min !== document.body.classList.contains("m-wish-min")) mWishFlip(go); else go();
       });
       el("m-wish-box").addEventListener("ds-sheet-move", e => {
         mWishIris(e.detail.shown);
         /* 拖離預設那一段:把手、底部導覽先收起來(上拉、下拉都沒有它們) */
-        document.body.classList.toggle("m-wb-off", !mDesk() && Math.abs(e.detail.shown - mWishSnaps()[1]) > 8);
+        document.body.classList.toggle("m-wb-off", !mWishDesk() && Math.abs(e.detail.shown - mWishSnaps()[1]) > 8);
       });
       /* 許願牆在預設高度時滑動地圖 → 牆自動縮成一排(Lulu 11-23),把地圖讓出來;跟拖的一樣用位移漸變 */
       document.addEventListener("m-map-drag", e => {
-        if (e.target.id !== "map" || el("m-wish-box").hidden || mWishSheet.index() !== 1 || mDesk()) return;
+        if (e.target.id !== "map" || el("m-wish-box").hidden || mWishSheet.index() !== 1 || mWishDesk()) return;
         mWishSheet.snapTo(0);
       });
       if (typeof ResizeObserver === "function") new ResizeObserver(mWishRefit).observe(el("m-wall"));
@@ -9517,6 +9558,13 @@
      - 後面的地圖:淡入(底下原本的地圖撐著,不會閃一塊空白)
      關掉(按 ✕、送出許願)整段倒著播,播完才真的關。prefers-reduced-motion → 直接換 */
   let mIrisB = null, mWsBusy = false;
+  /* 熱門地點那張的出現／收起:由上往下滑一點點＋淡入,收起反過來。出現 240ms、收起 180ms(收比出快) */
+  function mWsSheetFade(sheet, show, done) {
+    const a = sheet.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }],
+      { duration: show ? 240 : 180, easing: show ? "cubic-bezier(.2,0,0,1)" : "cubic-bezier(.4,0,1,1)", fill: "both", direction: show ? "normal" : "reverse" });
+    a.onfinish = () => { if (show) a.cancel(); if (done) done(); };
+    return a;
+  }
   function mWsMorph(open, done) {
     const fin = () => { if (done) done(); };
     const f = el("m-ss-frame") && el("m-ss-frame").querySelector(".ds-search-frame"), root = el("m-ss"), B = mIrisB;
@@ -9566,6 +9614,10 @@
     /* 底下那一頁(許願牆、導覽、地圖鈕)同時淡出;許願鈕本身整段藏著(它就是正在變形的那個) */
     ["#map .mapzoom", "#m-cal", "#m-wish-box", "#m-nav"].forEach(q => { const e = document.querySelector(q); if (e) anims.push(e.animate([{ opacity: 1 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], lin)); });
     if (el("m-iris")) anims.push(el("m-iris").animate([{ opacity: 0 }, { opacity: 0 }], lin));
+    /* 熱門地點那張(底下的分頁區):輸入區變形的整段都先藏著。打開時等輸入區長完才出來;收回時 mCloseWishSearch 先把它收掉才開始變形
+       (12-08 Lulu「想去哪的輸入區展開後,底下的熱門分頁區再出現,收回反之」) */
+    const sheet = el("m-ss-sheet") && !el("m-ss-sheet").hidden ? el("m-ss-sheet") : null;
+    if (sheet) anims.push(sheet.animate([{ opacity: 0 }, { opacity: 0 }], lin));
     /* 後面那塊不透明的底先拿掉,地圖淡入時看到的是底下原本的地圖 */
     const scr = el("seek-screen"); scr.style.background = "transparent";
     let left = anims.length;
@@ -9576,6 +9628,7 @@
       if (t) t.style.transformOrigin = "";
       fin();
       anims.forEach(a => a.cancel());
+      if (open && sheet) mWsSheetFade(sheet, true);
     };
     anims.forEach(a => { a.onfinish = end; a.oncancel = null; });
     /* 先停在第一格,等畫面蓋好(建搜尋畫面、畫地圖會卡住頭一兩格,手機上一格要 75～100ms)才開始計時 ——
@@ -9622,7 +9675,11 @@
       /* 倒著播回許願鈕,播完才真的關。送出的話表單照原本的順序馬上送,畫面上的收回不擋它 */
       mWsBusy = true;
       const ae = document.activeElement; if (ae && ae.blur) ae.blur();
-      mWsMorph(false, () => { mWsBusy = false; mCloseWishSearchNow(sent); });
+      const morph = () => mWsMorph(false, () => { mWsBusy = false; mCloseWishSearchNow(sent); });
+      /* 收回反過來:底下的熱門地點那張先收掉,輸入區才縮回許願鈕 */
+      const sheet = el("m-ss-sheet");
+      const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (sheet && !sheet.hidden && !still) mWsSheetFade(sheet, false, morph); else morph();
       return;
     }
     mCloseWishSearchNow(sent);
@@ -10504,9 +10561,18 @@
     el("ph-prev").hidden = el("ph-next").hidden = el("ph-n").hidden = !many;
     el("ph-n").textContent = many ? (phAt + 1) + " / " + phList.length : "";
   }
-  function openPhoto(urls, credit) {
+  function openPhoto(urls, credit, title) {
     phList = String(urls || "").split(" ").filter(Boolean);
     if (!phList.length) return;
+    /* 收據、交通的照片也用行程大圖那一頁(設計系統的照片預覽 Figma 161747:16541;12-08 Lulu「這一頁看圖要跟行程點大圖一樣的樣式」)。
+       設計系統沒載好才用下面舊的那層 */
+    if (DS && DS.photoPreviewHTML && el("m-photo")) {
+      mWirePhoto();
+      /* 收據、票券要看得到全部(金額在最底下):整張顯示、不裁(12-08 Lulu) */
+      mPhotoState = { pics: phList.map(u => ({ src: u, thumb: u })), title: title || "", credit: credit || "", fit: "contain" };
+      mPaintPhoto(0);
+      return;
+    }
     /* 維基的照片:放大那一頁標出處,點了開 Commons 那一頁 */
     el("ph-credit").hidden = !credit;
     if (credit) el("ph-credit").href = credit; else el("ph-credit").removeAttribute("href");
@@ -10526,7 +10592,10 @@
     const t = ev.target.closest && ev.target.closest("[data-photo]");
     if (!t) return;
     ev.preventDefault(); ev.stopPropagation();
-    openPhoto(t.dataset.photo, t.dataset.credit || "");
+    /* 預覽頁上的標題:花費是那一筆的名字;交通是「去程 OUT · MM626」那樣 */
+    const card = t.closest(".exp, .board, .tleg"), txt = q => { const x = card && card.querySelector(q); return x ? x.textContent.trim() : ""; };
+    const title = !card ? "" : card.classList.contains("exp") ? txt(".ti") : [txt(".leg-tag, .tl-kind"), txt(".leg-no, .tl-no")].filter(Boolean).join(" · ");
+    openPhoto(t.dataset.photo, t.dataset.credit || "", title);
   }, true);
   /* Notion 的網址 1 小時後失效:縮圖載不出來 → 有網路就重讀一次資料(一分鐘最多一次),沒網路就先藏起來 */
   let photoRetryAt = 0;
