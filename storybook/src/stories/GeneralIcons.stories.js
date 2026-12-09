@@ -45,6 +45,7 @@ const ITEMS = [
   "grip",
   "minus",
   "question", // 12-08 交通「其他」用的 ?（照 info 的圓框畫）
+  "group", // 12-09 邀請好友／多人：Gemini 照 peoploe 的臉畫，後面那個戴鴨舌帽
 ];
 
 // icon 的規則（12-08 Lulu 定的）
