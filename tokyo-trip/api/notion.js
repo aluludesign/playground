@@ -473,7 +473,8 @@ const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) && !isNaN(Date.p
    畫面只顯示新日期範圍裡的列,舊的就看不到了(資料其實還在)。
    規則:第 N 天的還是第 N 天(跟著開始日一起位移);排在「最後一天 +1」(過夜)的,搬到新的最後一天 +1;
    位移後落在新的最後一天之後的(團縮短了)**刪掉**(12-09 Lulu:會被刪除、無法復原,要跟團主二次確認)。
-   dry=true 只算不寫:回傳要刪哪幾項,讓前端先問團主。回傳 { moved, dropped, drops:[名稱] }。 */
+   dry=true 只算不寫:回傳要搬、要刪哪幾項,讓前端先問團主。回傳 { moved, dropped, moves:[{title,from,to}], drops:[名稱] }。
+   12-09 Lulu「只要有行程被搬就跳提醒」:有搬或有刪,都要團主確認才存(過夜那筆跟著走也算搬)。 */
 const addDay = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 async function shiftItinerary(code, oldStart, oldEnd, newStart, newEnd, dry) {
   const delta = Math.round((Date.parse(newStart) - Date.parse(oldStart)) / 864e5);
@@ -488,7 +489,7 @@ async function shiftItinerary(code, oldStart, oldEnd, newStart, newEnd, dry) {
     cursor = page.has_more ? page.next_cursor : null;
   } while (cursor);
   let moved = 0, dropped = 0;
-  const drops = [];
+  const drops = [], moves = [];
   for (const r of rows) {
     const day = dat(r.properties && r.properties["日期"]);
     if (!isDate(day)) continue;
@@ -497,11 +498,12 @@ async function shiftItinerary(code, oldStart, oldEnd, newStart, newEnd, dry) {
     let to = day === oldOver ? newOver : addDay(day, delta);
     if (day !== oldOver && to > newEnd) to = null;
     if (to === day) continue;
-    if (to) moved++; else { dropped++; drops.push(ttl(r.properties && r.properties["項目"])); }
+    const title = ttl(r.properties && r.properties["項目"]);
+    if (to) { moved++; moves.push({ title, from: day, to }); } else { dropped++; drops.push(title); }
     if (dry) continue;
     await notion("/pages/" + r.id, { method: "PATCH", body: JSON.stringify(to ? { properties: { "日期": { date: { start: to } } } } : { archived: true }) });
   }
-  return { moved, dropped, drops };
+  return { moved, dropped, moves, drops };
 }
 
 /* 這一團在當地是第幾天了。不靠存一個「已結束」的欄位 —— 時間到了就是結束,不需要誰去按 */
@@ -927,11 +929,12 @@ module.exports = async (req, res) => {
         }
       }
       if (!Object.keys(props).length && !deputyChange) return res.status(400).json({ error: "沒有要改的東西" });
-      /* 日期縮短會刪行程 → 先算會刪哪些;團主還沒確認(confirmDrop)就先不存,回 409 讓前端問 */
+      /* 改日期會搬或刪行程 → 先算;團主還沒確認(confirmDrop)就先不存,回 409 讓前端列出來問 */
       const dateChanged = props["開始日"] && c.trip.start && c.trip.end && (start !== c.trip.start || end !== c.trip.end);
       if (dateChanged && !body.confirmDrop) {
         const plan = await shiftItinerary(c.code, c.trip.start, c.trip.end, start, end, true);
-        if (plan.dropped) return res.status(409).json({ why: "drop", error: "縮短日期會刪掉 " + plan.dropped + " 項行程", dropped: plan.dropped, drops: plan.drops });
+        if (plan.dropped || plan.moved) return res.status(409).json({ why: "drop", error: "改日期會" + (plan.dropped ? "刪掉 " + plan.dropped + " 項" : "搬動 " + plan.moved + " 項") + "行程",
+          dropped: plan.dropped, drops: plan.drops, moved: plan.moved, moves: plan.moves.slice(0, 50) });
       }
       if (Object.keys(props).length) await notion("/pages/" + c.trip.page, { method: "PATCH", body: JSON.stringify({ properties: props }) });
       /* 日期改了 → 行程一起搬(見 shiftItinerary)。團的日期先存、再搬行程:
