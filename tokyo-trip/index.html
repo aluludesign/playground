@@ -1941,8 +1941,9 @@
       body:not(.m-wish-narrow) #m-wish-box .ds-sheet__header{height:0;}
       body.member-ui:not(.m-wish-narrow) #m-wish-box .ds-sheet__body{overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; flex:1 1 auto; min-height:0;}
       body:not(.m-wish-narrow) #m-wish-box .ds-wboard{overflow:visible; margin-top:0; margin-bottom:0;}
-      body:not(.m-wish-narrow) #m-wish-box .ds-wboard__wall{display:grid; grid-template-columns:repeat(2, 250px); width:auto; padding-right:var(--ds-sys-blur-lg);}
-      body:not(.m-wish-narrow) #m-wish-box .ds-wboard__col{display:contents;}
+      /* 兩欄各自往下疊(元件本來的欄),不再拆成 grid:同一排兩張被拉成同一列高,右邊短的那張底下會空一大塊
+         (Lulu 12-09「右排的卡片上下間距太大 要跟左邊一樣」)。電腦版的兩欄是 mRenderWish 排好的 */
+      body:not(.m-wish-narrow) #m-wish-box .ds-wboard__wall{width:auto; padding-right:var(--ds-sys-blur-lg);}
       /* 許願鈕跟底部導覽一樣,一直在整個畫面的正中間(Lulu 12-02) */
     }
     /* 「我」頁:原本右上角漢堡選單裡的東西(Lulu 11-21),一般團員的漢堡就不放了 */
@@ -9565,7 +9566,13 @@
     document.body.classList.remove("m-wish-min", "m-wish-max", "m-wb-off", "m-iris-off");
     if (mWishSheet) mWishSheet.refresh();
   }
-  window.addEventListener("resize", () => { if (memberUI() && DS) mWishFit(); });
+  /* 電腦版 ⇄ 手機版的許願牆欄數不一樣(兩欄 ⇄ 每欄兩張),換了就重排 */
+  window.addEventListener("resize", () => {
+    if (!memberUI() || !DS) return;
+    mWishFit();
+    const wall = el("m-wall");
+    if (wall && wall._desk !== undefined && wall._desk !== mWishDesk()) mRenderWish();
+  });
   /* 牆的上緣碰到許願鈕 → 許願鈕淡出;牆下去 → 淡回來 */
   function mWishIris(shown) {
     const iris = el("m-iris");
@@ -9655,7 +9662,12 @@
           animate: n > 0 && mHeartAnimating(w.id), label: "喜歡" },
       };
     });
-    const wallHTML = DS.wishBoardHTML({ cards, empty: "還沒有人許願。按上面的「許個願」丟一個進來。" });
+    /* 電腦版(左邊一欄、一排兩張)直接交給元件排成兩欄,各自往下疊(Lulu 12-09「右排的卡片上下間距太大」)。
+       哪張在左、哪張在右照舊:手機版上面那排在左欄、下面那排在右欄 → 先交錯成 上0、下0、上1、下1…,元件再一張左一張右 */
+    const desk = mWishDesk(), half = Math.ceil(cards.length / 2);
+    const wallCards = desk ? cards.slice(0, half).flatMap((c, i) => cards[half + i] ? [c, cards[half + i]] : [c]) : cards;
+    const wallHTML = DS.wishBoardHTML({ cards: wallCards, cols: desk ? 2 : 0, empty: "還沒有人許願。按上面的「許個願」丟一個進來。" });
+    el("m-wall")._desk = desk;
     if (el("m-wall")._html === wallHTML) return;
     /* 只有喜歡變了(按讚):就地換喜歡那一塊,照片不重載、不閃(Lulu 11-22) */
     if (DS.patchLikes && DS.patchLikes(el("m-wall"), el("m-wall")._html, wallHTML)) { el("m-wall")._html = wallHTML; return; }
