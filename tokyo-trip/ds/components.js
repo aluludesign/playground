@@ -8,43 +8,43 @@ function S2(C, e, t) {
   const n = C.length, o = (r) => C[(r + n) % n], s = Math.max(0, Math.min(1, e)) / 2;
   if (t) {
     const r = T(o(0), o(1), s);
-    let l = `M${_(r[0])} ${_(r[1])}`;
+    let d = `M${_(r[0])} ${_(r[1])}`;
     for (let a = 1; a <= n; a++) {
-      const c = o(a), d = T(c, o(a - 1), s), k = T(c, o(a + 1), s);
-      l += ` L${_(d[0])} ${_(d[1])} Q${_(c[0])} ${_(c[1])} ${_(k[0])} ${_(k[1])}`;
+      const c = o(a), l = T(c, o(a - 1), s), k = T(c, o(a + 1), s);
+      d += ` L${_(l[0])} ${_(l[1])} Q${_(c[0])} ${_(c[1])} ${_(k[0])} ${_(k[1])}`;
     }
-    return l + "Z";
+    return d + "Z";
   }
   let i = `M${_(C[0][0])} ${_(C[0][1])}`;
   for (let r = 1; r < n - 1; r++) {
-    const l = C[r], a = T(l, C[r - 1], s), c = T(l, C[r + 1], s);
-    i += ` L${_(a[0])} ${_(a[1])} Q${_(l[0])} ${_(l[1])} ${_(c[0])} ${_(c[1])}`;
+    const d = C[r], a = T(d, C[r - 1], s), c = T(d, C[r + 1], s);
+    i += ` L${_(a[0])} ${_(a[1])} Q${_(d[0])} ${_(d[1])} ${_(c[0])} ${_(c[1])}`;
   }
   return i + ` L${_(C[n - 1][0])} ${_(C[n - 1][1])}`;
 }
 function N5(C, { frequency: e = 10, amount: t = 1.5, smoothen: n = 0.5, seed: o = 1 } = {}) {
-  const s = V2(o), i = 100 / Math.max(1, e), r = Math.max(2, Math.round(C / i)), l = [];
-  for (let a = 0; a <= r; a++) l.push([C * a / r, (s() * 2 - 1) * t]);
-  return S2(l, n, !1);
+  const s = V2(o), i = 100 / Math.max(1, e), r = Math.max(2, Math.round(C / i)), d = [];
+  for (let a = 0; a <= r; a++) d.push([C * a / r, (s() * 2 - 1) * t]);
+  return S2(d, n, !1);
 }
 function U5(C, e, t, { frequency: n = 10, amount: o = 0.3, smoothen: s = 0.5, seed: i = 1 } = {}) {
-  const r = V2(i), l = 100 / Math.max(1, n), a = (Array.isArray(t) ? t : [t, t, t, t]).map((g) => Math.max(0, g || 0)), c = Math.min(1, C / (a[0] + a[1] || 1), e / (a[1] + a[2] || 1), C / (a[2] + a[3] || 1), e / (a[3] + a[0] || 1)), [d, k, h, L] = a.map((g) => g * c), p = (g) => g * Math.PI / 180, u = (g, Z, F, E) => ({
+  const r = V2(i), d = 100 / Math.max(1, n), a = (Array.isArray(t) ? t : [t, t, t, t]).map((g) => Math.max(0, g || 0)), c = Math.min(1, C / (a[0] + a[1] || 1), e / (a[1] + a[2] || 1), C / (a[2] + a[3] || 1), e / (a[3] + a[0] || 1)), [l, k, h, L] = a.map((g) => g * c), p = (g) => g * Math.PI / 180, u = (g, Z, F, E) => ({
     len: Math.PI * F / 2,
     pt: (x) => [g + F * Math.cos(p(E + 90 * x)), Z + F * Math.sin(p(E + 90 * x))],
     nm: (x) => [Math.cos(p(E + 90 * x)), Math.sin(p(E + 90 * x))]
   }), w = [
-    { len: C - d - k, pt: (g) => [d + g * (C - d - k), 0], nm: () => [0, -1] },
+    { len: C - l - k, pt: (g) => [l + g * (C - l - k), 0], nm: () => [0, -1] },
     u(C - k, k, k, -90),
     { len: e - k - h, pt: (g) => [C, k + g * (e - k - h)], nm: () => [1, 0] },
     u(C - h, e - h, h, 0),
     { len: C - h - L, pt: (g) => [C - h - g * (C - h - L), e], nm: () => [0, 1] },
     u(L, e - L, L, 90),
-    { len: e - L - d, pt: (g) => [0, e - L - g * (e - L - d)], nm: () => [-1, 0] },
-    u(d, d, d, 180)
+    { len: e - L - l, pt: (g) => [0, e - L - g * (e - L - l)], nm: () => [-1, 0] },
+    u(l, l, l, 180)
   ], M = [];
   for (const g of w) {
     if (g.len <= 0.01) continue;
-    const Z = Math.max(1, Math.round(g.len / l));
+    const Z = Math.max(1, Math.round(g.len / d));
     for (let F = 0; F < Z; F++) {
       const E = F / Z, [x, O5] = g.pt(E), [I5, P5] = g.nm(E), k2 = (r() * 2 - 1) * o;
       M.push([x + I5 * k2, O5 + P5 * k2]);
@@ -73,8 +73,8 @@ function m1(C) {
   if (r.setAttribute("stroke-width", s), C.classList.contains("ds-wiggle-line"))
     r.setAttribute("d", N5(t, o)), r.setAttribute("transform", `translate(0 ${n / 2})`);
   else {
-    const l = [e.borderTopLeftRadius, e.borderTopRightRadius, e.borderBottomRightRadius, e.borderBottomLeftRadius].map((a) => R(a, 0));
-    r.setAttribute("d", U5(t, n, l, o)), r.removeAttribute("transform");
+    const d = [e.borderTopLeftRadius, e.borderTopRightRadius, e.borderBottomRightRadius, e.borderBottomLeftRadius].map((a) => R(a, 0));
+    r.setAttribute("d", U5(t, n, d, o)), r.removeAttribute("transform");
   }
 }
 const u2 = typeof ResizeObserver < "u" ? new ResizeObserver((C) => C.forEach((e) => m1(e.target))) : null;
@@ -895,10 +895,10 @@ function b1(C) {
     "beforeend",
     `<linearGradient id="${o}" x1="0" y1="0" x2="1" y2="1"><stop offset=".44" stop-color="#fff"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/></linearGradient>`
   ), e.map((i, r) => r).sort((i, r) => t[i].x + t[i].y - (t[r].x + t[r].y)).forEach((i, r) => {
-    const l = t[i], a = 2, c = l.x - a, d = l.y - a, k = l.width + a * 2, h = l.height + a * 2, L = `ds-pen-sweep-${++M2}`;
+    const d = t[i], a = 2, c = d.x - a, l = d.y - a, k = d.width + a * 2, h = d.height + a * 2, L = `ds-pen-sweep-${++M2}`;
     n.insertAdjacentHTML(
       "beforeend",
-      `<mask id="${L}" maskUnits="userSpaceOnUse" x="${c}" y="${d}" width="${k}" height="${h}"><rect class="ds-pen-brush__sweep" x="${c - k}" y="${d - h}" width="${k * 2}" height="${h * 2}" fill="url(#${o})" style="--i:${r};--sx:${k}px;--sy:${h}px"/></mask>`
+      `<mask id="${L}" maskUnits="userSpaceOnUse" x="${c}" y="${l}" width="${k}" height="${h}"><rect class="ds-pen-brush__sweep" x="${c - k}" y="${l - h}" width="${k * 2}" height="${h * 2}" fill="url(#${o})" style="--i:${r};--sx:${k}px;--sy:${h}px"/></mask>`
     ), e[i].setAttribute("mask", `url(#${L})`), e[i].style.setProperty("--i", r);
   });
 }
@@ -945,18 +945,18 @@ function d6(C) {
     const t = getComputedStyle(e), n = parseFloat(t.getPropertyValue("--ds-sys-icon-md")), o = parseFloat(t.getPropertyValue("--ds-comp-bottom-nav-active-icon"));
     n && o && e.style.setProperty("--nav-scale", String(n / o)), e.querySelectorAll(".is-active-style").forEach((s) => {
       b1(s);
-      const i = getComputedStyle(s), r = (d, k) => {
-        const h = i.getPropertyValue(d).trim(), L = parseFloat(h);
+      const i = getComputedStyle(s), r = (l, k) => {
+        const h = i.getPropertyValue(l).trim(), L = parseFloat(h);
         return Number.isFinite(L) ? h.endsWith("ms") ? L / 1e3 : L : k;
-      }, l = s.querySelectorAll(".ds-pen-brush__layer").length, a = Math.max(0, l - 1) * r("--pen-gap", 0.07) + r("--pen-draw", 0.3), c = s.closest(".ds-bottom-nav__item");
-      c && l && c.style.setProperty("--nav-duo-delay", `${(r("--pen-start", 0.2) + a * 0.1).toFixed(3)}s`);
+      }, d = s.querySelectorAll(".ds-pen-brush__layer").length, a = Math.max(0, d - 1) * r("--pen-gap", 0.07) + r("--pen-draw", 0.3), c = s.closest(".ds-bottom-nav__item");
+      c && d && c.style.setProperty("--nav-duo-delay", `${(r("--pen-start", 0.2) + a * 0.1).toFixed(3)}s`);
     }), e.addEventListener("click", (s) => {
       const i = s.target.closest(".ds-bottom-nav__item");
       i && e.querySelectorAll(".ds-bottom-nav__item").forEach((r) => {
-        const l = r === i;
-        r.classList.toggle("is-active", l), l ? r.setAttribute("aria-current", "page") : r.removeAttribute("aria-current");
+        const d = r === i;
+        r.classList.toggle("is-active", d), d ? r.setAttribute("aria-current", "page") : r.removeAttribute("aria-current");
         const a = r.querySelector(".is-active-style");
-        a && g1(a, l);
+        a && g1(a, d);
       });
     });
   }), D(C);
@@ -971,13 +971,13 @@ function y({
   trailingIcon: s = !1,
   icon: i = _2,
   trailingIconSvg: r = _2,
-  disabled: l = !1,
+  disabled: d = !1,
   state: a
 } = {}) {
   const c = ["ds-btn"];
   e !== "primary" && c.push("ds-btn--" + e), t !== "filled" && c.push("ds-btn--" + t), n !== "md" && n !== "default" && c.push("ds-btn--" + n), a && c.push("is-" + a);
-  const d = t === "icon" || t === "icon-outlined" || t === "icon-plain", k = d ? i : `${o ? i : ""}<span class="ds-btn__label">${v2(C)}</span>${s ? r : ""}`;
-  return `<button type="button" class="${c.join(" ")}"${l ? " disabled" : ""}${d ? ` aria-label="${v2(C)}"` : ""}>${k}</button>`;
+  const l = t === "icon" || t === "icon-outlined" || t === "icon-plain", k = l ? i : `${o ? i : ""}<span class="ds-btn__label">${v2(C)}</span>${s ? r : ""}`;
+  return `<button type="button" class="${c.join(" ")}"${d ? " disabled" : ""}${l ? ` aria-label="${v2(C)}"` : ""}>${k}</button>`;
 }
 function c6({ color: C = "outline-200" } = {}) {
   return `<div class="ds-divider ds-wiggle-line${C === "primary" ? " ds-divider--primary" : C === "outline-100" ? " ds-divider--outline-100" : C === "outline-300" ? " ds-divider--outline-300" : ""}" role="separator"></div>`;
@@ -996,8 +996,8 @@ function k6({
   button: s = !0,
   buttonLabel: i = "不再提醒"
 } = {}) {
-  const r = o ? `<button type="button" class="ds-info__toggle" aria-expanded="${e}" aria-label="${e ? "收合" : "展開"}">${e ? Z5 : f5}</button>` : "", l = s === "close" ? y({ label: i === "不再提醒" ? "關閉提示" : i, color: t === "default" ? "secondary" : "tertiary", variant: "icon-outlined", size: "xs", icon: J5 }).replace('class="ds-btn', 'class="ds-info__close ds-btn') : s === "filled" ? y({ label: i, color: "primary", variant: "filled", size: "sm", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-info__action ds-btn') : s ? y({ label: i, color: t === "default" ? "secondary" : "tertiary", variant: "text", size: "xs", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-info__btn ds-btn') : "";
-  return `<div class="ds-info${t === "default" ? " ds-info--default" : ""}${e ? " is-expanded" : ""}" role="note"><span class="ds-info__bg" aria-hidden="true"></span><div class="ds-info__body ds-wiggle-border">${n ? _5 : ""}<p class="ds-info__text">${C3(C)}</p>${r}${l}</div></div>`;
+  const r = o ? `<button type="button" class="ds-info__toggle" aria-expanded="${e}" aria-label="${e ? "收合" : "展開"}">${e ? Z5 : f5}</button>` : "", d = s === "close" ? y({ label: i === "不再提醒" ? "關閉提示" : i, color: t === "default" ? "secondary" : "tertiary", variant: "icon-outlined", size: "xs", icon: J5 }).replace('class="ds-btn', 'class="ds-info__close ds-btn') : s === "filled" ? y({ label: i, color: "primary", variant: "filled", size: "sm", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-info__action ds-btn') : s ? y({ label: i, color: t === "default" ? "secondary" : "tertiary", variant: "text", size: "xs", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-info__btn ds-btn') : "";
+  return `<div class="ds-info${t === "default" ? " ds-info--default" : ""}${e ? " is-expanded" : ""}" role="note"><span class="ds-info__bg" aria-hidden="true"></span><div class="ds-info__body ds-wiggle-border">${n ? _5 : ""}<p class="ds-info__text">${C3(C)}</p>${r}${d}</div></div>`;
 }
 function p6(C = document) {
   C.querySelectorAll(".ds-info").forEach((e) => {
@@ -1024,27 +1024,27 @@ function e3(C = window) {
   if (f2) return;
   f2 = !0;
   const e = C.document.documentElement, t = C.matchMedia && C.matchMedia("(prefers-reduced-motion: reduce)").matches, n = { x: 50, y: 50 }, o = { x: 50, y: 50 };
-  let s = 0, i = C.scrollY || 0, r = !1, l = !1;
+  let s = 0, i = C.scrollY || 0, r = !1, d = !1;
   const a = () => {
     const h = 90 + (n.x - 50) * 1.8 + (n.y - 50) * 0.9 + s * 0.4, L = 0.5 + Math.abs(n.x - 50) * 8e-3;
     e.style.setProperty("--sheen-x", n.x.toFixed(1) + "%"), e.style.setProperty("--sheen-y", n.y.toFixed(1) + "%"), e.style.setProperty("--sheen-angle", h.toFixed(1) + "deg"), e.style.setProperty("--sheen-intensity", L.toFixed(2));
   }, c = () => {
     const h = o.x - n.x, L = o.y - n.y;
     if (n.x += h * 0.18, n.y += L * 0.18, s *= 0.88, a(), Math.abs(h) < 0.05 && Math.abs(L) < 0.05 && Math.abs(s) < 0.05) {
-      l = !1;
+      d = !1;
       return;
     }
     C.requestAnimationFrame(c);
-  }, d = () => {
-    l || t || (l = !0, C.requestAnimationFrame(c));
+  }, l = () => {
+    d || t || (d = !0, C.requestAnimationFrame(c));
   }, k = (h, L) => {
-    o.x = Math.max(5, Math.min(95, h)), o.y = Math.max(5, Math.min(95, L)), d();
+    o.x = Math.max(5, Math.min(95, h)), o.y = Math.max(5, Math.min(95, L)), l();
   };
   a(), !t && (C.addEventListener(
     "scroll",
     () => {
       const h = C.scrollY || 0;
-      if (s = h - i, i = h, r) return d();
+      if (s = h - i, i = h, r) return l();
       const L = Math.max(1, C.document.documentElement.scrollHeight - C.innerHeight), p = h / L;
       k(50 + Math.sin(p * Math.PI * 3) * 35, 50 + Math.cos(p * Math.PI * 2) * 30);
     },
@@ -1210,8 +1210,8 @@ function w1(C = document) {
 }
 const f3 = /* @__PURE__ */ Object.assign({ "../icons/general/icon_bag_outlined.svg": $1, "../icons/general/icon_bed_outlined.svg": B1, "../icons/general/icon_bulb_outlined.svg": I, "../icons/general/icon_bus_outlined.svg": e1, "../icons/general/icon_calender_outlined.svg": q1, "../icons/general/icon_camera_outlined.svg": T1, "../icons/general/icon_car_outlined.svg": t1, "../icons/general/icon_check_line_outlined.svg": P1, "../icons/general/icon_circle_triangel_down_outlined.svg": N1, "../icons/general/icon_cross_outlined.svg": S, "../icons/general/icon_ellipsis_outlined.svg": U1, "../icons/general/icon_eye_outlined.svg": W1, "../icons/general/icon_flight_outlined.svg": n1, "../icons/general/icon_grip_outlined.svg": o1, "../icons/general/icon_heart_outlined.svg": K1, "../icons/general/icon_history_outlined.svg": s1, "../icons/general/icon_home_outlined.svg": P, "../icons/general/icon_info_outlined.svg": i1, "../icons/general/icon_location_outlined.svg": N, "../icons/general/icon_minus_outlined.svg": r1, "../icons/general/icon_money_outlined.svg": J1, "../icons/general/icon_pen_outlined.svg": l1, "../icons/general/icon_peoploe_outlined.svg": C2, "../icons/general/icon_plus_outlined.svg": d1, "../icons/general/icon_question_outlined.svg": a1, "../icons/general/icon_ship_outlined.svg": L1, "../icons/general/icon_start_heart_outlined.svg": s2, "../icons/general/icon_stopwatch_outlined.svg": c1, "../icons/general/icon_subdirectory_arrow_right_outlined.svg": U, "../icons/general/icon_ticket_outlined.svg": h1, "../icons/general/icon_train_outlined.svg": k1, "../icons/general/icon_trash_outlined.svg": u1, "../icons/general/icon_triangel_down_outlined.svg": r2, "../icons/general/icon_triangel_up_outlined.svg": d2, "../icons/general/icon_utensils_outlined.svg": a2 }), Z3 = (C) => (f3[`../icons/general/icon_${C}_outlined.svg`] || "").replace(/fill="#[0-9a-f]{3,8}"/gi, 'fill="currentColor"').replace("<svg", '<svg class="ds-scrim-btn__icon" aria-hidden="true"'), D3 = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]);
 function K({ icon: C = "calender", color: e = "scrim", size: t = "lg", label: n = "", pressed: o, disabled: s = !1, state: i } = {}) {
-  const r = ["ds-scrim-btn", `ds-scrim-btn--${e}`, `ds-scrim-btn--${t}`, i ? `is-${i}` : ""].filter(Boolean).join(" "), l = o === void 0 ? "" : ` aria-pressed="${!!o}"`;
-  return `<button type="button" class="${r}" aria-label="${D3(n)}"${l}${s ? " disabled" : ""}>${Z3(C)}</button>`;
+  const r = ["ds-scrim-btn", `ds-scrim-btn--${e}`, `ds-scrim-btn--${t}`, i ? `is-${i}` : ""].filter(Boolean).join(" "), d = o === void 0 ? "" : ` aria-pressed="${!!o}"`;
+  return `<button type="button" class="${r}" aria-label="${D3(n)}"${d}${s ? " disabled" : ""}>${Z3(C)}</button>`;
 }
 function F3({ count: C = 3, active: e = 0, label: t = "" } = {}) {
   const n = Math.max(1, C | 0), o = Math.min(Math.max(0, e | 0), n - 1), s = Array.from({ length: n }, (i, r) => `<span class="ds-pagination__dot${r === o ? " is-active" : ""}"></span>`).join("");
@@ -1463,22 +1463,22 @@ function z3(C = []) {
     if ((t.photos || []).some(Boolean)) return null;
     const o = x5("sticker|" + (t.key || t.title || ""));
     if (n > 0 && o % 3 === 0) return null;
-    const s = [...(t.meta || []).slice(1), t.title || ""].join(" "), i = (a) => a ? N3.filter(([c]) => c.test(a)).map(([, c]) => c) : [], r = (a) => a.map((c, d) => a[((o >> 2) + d) % a.length]).find((c) => !e.has(c)), l = [...i(t.topic), ...i(s)].map(r).find(Boolean) || r(U3);
-    return l ? (e.add(l), { name: l, tilt: (o >> 5) % 11 - 5 }) : null;
+    const s = [...(t.meta || []).slice(1), t.title || ""].join(" "), i = (a) => a ? N3.filter(([c]) => c.test(a)).map(([, c]) => c) : [], r = (a) => a.map((c, l) => a[((o >> 2) + l) % a.length]).find((c) => !e.has(c)), d = [...i(t.topic), ...i(s)].map(r).find(Boolean) || r(U3);
+    return d ? (e.add(d), { name: d, tilt: (o >> 5) % 11 - 5 }) : null;
   });
 }
 function Q5({ photos: C = [], key: e = "", label: t = "看照片", variant: n, sticker: o } = {}) {
   const s = C.filter(Boolean).slice(0, 3);
   if (!s.length)
     return `<span class="ds-photos ds-photos--empty" aria-hidden="true">${o && $5[o.name] ? `<img class="ds-photos__sticker" src="${P3(o.name)}" alt="" data-sticker="${o.name}" style="transform:rotate(${o.tilt || 0}deg)">` : ""}</span>`;
-  const i = O3[s.length], r = I3[n], l = r && r[0] === s.length ? i[r[1]] : i[x5(String(e || s[0])) % i.length], a = s.slice().reverse().map((c, d) => {
-    const [k, h, L] = l[d];
+  const i = O3[s.length], r = I3[n], d = r && r[0] === s.length ? i[r[1]] : i[x5(String(e || s[0])) % i.length], a = s.slice().reverse().map((c, l) => {
+    const [k, h, L] = d[l];
     return `<img class="ds-photos__img" src="${A(c)}" alt="" loading="lazy" style="transform:translate(${k}px,${h}px) rotate(${-L}deg)">`;
   }).join("");
   return `<button type="button" class="ds-photos" data-key="${A(e)}" aria-label="${A(t)}"><span class="ds-photos__stack">${a}</span></button>`;
 }
 function W3({ key: C = "", title: e = "淺草寺", meta: t = ["日本，東京都", "景點"], wiki: n = "", note: o = "", align: s = "left", color: i = 5 } = {}) {
-  const r = t.filter(Boolean).map((l) => `<span>${A(l)}</span>`).join('<span aria-hidden="true">‧</span>');
+  const r = t.filter(Boolean).map((d) => `<span>${A(d)}</span>`).join('<span aria-hidden="true">‧</span>');
   return `<button type="button" class="ds-stop ds-stop--${s}" data-key="${A(C)}">
 <span class="ds-stop__title"><span class="ds-stop__mark" data-pen="stop-${A(C)}-${A(e)}">${V({ look: "title" })}<span>${A(e)}</span></span></span>
 ${r ? `<span class="ds-stop__info">${r}</span>` : ""}
@@ -1487,10 +1487,10 @@ ${o ? `<span class="ds-stop__note"><span class="ds-stop__note-text">${A(o)}</spa
 </button>`;
 }
 function Z6({ items: C = [], start: e = "Scheduled", end: t = "Day end", empty: n = "這天還沒有行程。", stickers: o = !0 } = {}) {
-  const s = o ? z3(C) : [], i = C.map((r, l) => {
-    const a = l % 2 === 0, c = v1({ type: "time", time: r.time || "", badge: { number: r.n ?? l + 1, color: r.color || 5 }, dotTop: !1, dotBottom: !1 }), d = Q5({ photos: r.photos || [], key: r.key, label: "看「" + (r.title || "") + "」的照片", sticker: s[l] }), k = W3({ ...r, align: a ? "left" : "right" });
+  const s = o ? z3(C) : [], i = C.map((r, d) => {
+    const a = d % 2 === 0, c = v1({ type: "time", time: r.time || "", badge: { number: r.n ?? d + 1, color: r.color || 5 }, dotTop: !1, dotBottom: !1 }), l = Q5({ photos: r.photos || [], key: r.key, label: "看「" + (r.title || "") + "」的照片", sticker: s[d] }), k = W3({ ...r, align: a ? "left" : "right" });
     return `<div class="ds-tl__set">
-<div class="ds-tl__point">${a ? `<div class="ds-tl__side ds-tl__side--photos">${d}</div>` : `<div class="ds-tl__side ds-tl__side--card">${k}</div>`}<div class="ds-tl__pin">${c}</div>${a ? `<div class="ds-tl__side ds-tl__side--card">${k}</div>` : `<div class="ds-tl__side ds-tl__side--photos">${d}</div>`}</div>
+<div class="ds-tl__point">${a ? `<div class="ds-tl__side ds-tl__side--photos">${l}</div>` : `<div class="ds-tl__side ds-tl__side--card">${k}</div>`}<div class="ds-tl__pin">${c}</div>${a ? `<div class="ds-tl__side ds-tl__side--card">${k}</div>` : `<div class="ds-tl__side ds-tl__side--photos">${l}</div>`}</div>
 <div class="ds-tl__line" aria-hidden="true"></div>
 </div>`;
   }).join("");
@@ -1526,7 +1526,7 @@ ${G3({ hearts: t, animate: s })}
 <span class="ds-likes__num"><span class="ds-likes__plus">+</span><span class="ds-likes__n">${f(e)}</span>${n.length ? `<span class="ds-likes__givers">${n.slice(0, 3).map((r) => B5(r, "sm")).join("")}</span>` : ""}</span>
 </button>`;
 }
-function Y3({ key: C = "", title: e = "淺草寺", meta: t = ["日本，東京都", "景點"], photos: n = [], wiki: o = "", wisher: s = null, note: i = "", likes: r = {}, color: l = 5 } = {}) {
+function Y3({ key: C = "", title: e = "淺草寺", meta: t = ["日本，東京都", "景點"], photos: n = [], wiki: o = "", wisher: s = null, note: i = "", likes: r = {}, color: d = 5 } = {}) {
   const a = t.filter(Boolean).map((c) => `<span>${f(c)}</span>`).join('<span aria-hidden="true">‧</span>');
   return `<article class="ds-wcard ds-pattern" data-key="${f(C)}">
 <div class="ds-wcard__head">
@@ -1559,8 +1559,8 @@ function A6(C, e, t) {
   const n = (r) => r.replace(F1, "\0");
   if (n(e) !== n(t)) return !1;
   const o = e.match(F1) || [], s = t.match(F1) || [], i = C.querySelectorAll(".ds-likes");
-  return i.length !== s.length || o.length !== s.length ? !1 : (s.forEach((r, l) => {
-    r !== o[l] && (i[l].outerHTML = r);
+  return i.length !== s.length || o.length !== s.length ? !1 : (s.forEach((r, d) => {
+    r !== o[d] && (i[d].outerHTML = r);
   }), h2(C), !0);
 }
 function j6(C = document) {
@@ -1577,7 +1577,7 @@ function j6(C = document) {
   }), h2(C), D(C), w1(C);
 }
 const j = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]), b2 = (C, e) => C.replace(/fill="#[0-9a-f]{3,8}"/gi, 'fill="currentColor"').replace("<svg", `<svg class="${e}" aria-hidden="true"`), K3 = '<svg viewBox="0 0 24 24"><path fill="#652D15" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7ZM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Z"/></svg>', X3 = (C) => /^https?:\/\/\S+$/i.test(String(C || ""));
-function m6({ photos: C = [], title: e = "淺草寺", meta: t = ["日本，東京都", "景點"], mapURL: n = "", info: o = [], wisher: s = "", note: i = "", likes: r = null, footer: l = "", color: a = 5, closeLabel: c = "關閉", deleteLabel: d = "" } = {}) {
+function m6({ photos: C = [], title: e = "淺草寺", meta: t = ["日本，東京都", "景點"], mapURL: n = "", info: o = [], wisher: s = "", note: i = "", likes: r = null, footer: d = "", color: a = 5, closeLabel: c = "關閉", deleteLabel: l = "" } = {}) {
   const k = C.filter(Boolean).slice(0, 6), h = k.length ? `<div class="ds-acard__photos">
 <div class="ds-acard__track">${k.map((M, g) => `<button type="button" class="ds-acard__photo" data-index="${g}" aria-label="看第 ${g + 1} 張照片"><img src="${j(M)}" alt="" loading="${g ? "lazy" : "eager"}"></button>`).join("")}</div>
 ${c ? `<div class="ds-acard__close">${K({ icon: "cross", size: "md", label: c })}</div>` : ""}
@@ -1586,7 +1586,7 @@ ${c ? `<div class="ds-acard__close">${K({ icon: "cross", size: "md", label: c })
 ${s ? `<span class="ds-acard__wisher">${b2(U, "ds-acard__wisher-icon")}${j(s)}</span>` : ""}
 ${i ? `<p class="ds-acard__note">${j5(i)}<span class="ds-wiggle-line ds-wiggle--outline-300" aria-hidden="true"></span></p>` : ""}
 </div>` : "";
-  return `<article class="ds-acard ds-pattern${d ? " ds-acard--del" : ""}">
+  return `<article class="ds-acard ds-pattern${l ? " ds-acard--del" : ""}">
 ${h}
 <div class="ds-acard__body">
 <div class="ds-acard__top${r ? " ds-acard__top--likes" : ""}">
@@ -1597,8 +1597,8 @@ ${p}
 ${u ? `<ul class="ds-acard__info">${u}</ul>` : ""}
 ${w}
 </div>
-${l ? `<div class="ds-acard__footer">${l}</div>` : ""}
-${d ? `<div class="ds-acard__delete">${K({ icon: "trash", size: "md", label: d })}</div>` : ""}
+${d ? `<div class="ds-acard__footer">${d}</div>` : ""}
+${l ? `<div class="ds-acard__delete">${K({ icon: "trash", size: "md", label: l })}</div>` : ""}
 </article>`;
 }
 function b6(C = document) {
@@ -2050,9 +2050,9 @@ const J3 = `<svg width="18" height="18" viewBox="-1 -1 18 18" fill="none" xmlns=
 </svg>
 `, b8 = c1.replace(/(fill|stroke)="#[0-9a-f]{3,8}"/gi, '$1="currentColor"').replace("<svg", '<svg class="ds-date__count-icon" aria-hidden="true"'), V5 = /* @__PURE__ */ Object.assign({ "../icons/weather/weather_clear_night_color.svg": J3, "../icons/weather/weather_cloudy_color.svg": C8, "../icons/weather/weather_cold_color.svg": e8, "../icons/weather/weather_drizzle_color.svg": t8, "../icons/weather/weather_drop_color.svg": n8, "../icons/weather/weather_dust_color.svg": o8, "../icons/weather/weather_fog_color.svg": s8, "../icons/weather/weather_freezing_rain_color.svg": i8, "../icons/weather/weather_hail_color.svg": r8, "../icons/weather/weather_haze_color.svg": l8, "../icons/weather/weather_heavy_rain_color.svg": d8, "../icons/weather/weather_heavy_snow_color.svg": a8, "../icons/weather/weather_hot_color.svg": L8, "../icons/weather/weather_mist_color.svg": c8, "../icons/weather/weather_night_shower_color.svg": h8, "../icons/weather/weather_overcast_color.svg": k8, "../icons/weather/weather_partly_cloudy_day_color.svg": p8, "../icons/weather/weather_partly_cloudy_night_color.svg": u8, "../icons/weather/weather_rain_color.svg": g8, "../icons/weather/weather_rainbow_color.svg": M8, "../icons/weather/weather_sleet_color.svg": w8, "../icons/weather/weather_snow_color.svg": _8, "../icons/weather/weather_strong_wind_color.svg": v8, "../icons/weather/weather_sun_color.svg": f8, "../icons/weather/weather_sun_shower_color.svg": Z8, "../icons/weather/weather_sunny_color.svg": D8, "../icons/weather/weather_thunder_color.svg": F8, "../icons/weather/weather_thunderstorm_color.svg": A8, "../icons/weather/weather_tornado_color.svg": j8, "../icons/weather/weather_wind_color.svg": m8 }), y6 = Object.keys(V5).map((C) => C.replace(/^.*weather_|_color\.svg$/g, "")), y2 = (C) => (V5[`../icons/weather/weather_${C}_color.svg`] || "").replace("<svg", '<svg class="ds-date__wx-icon" aria-hidden="true"'), v = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]), y8 = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 function E8(C = {}) {
-  const { state: e = "default", key: t = "", day: n = "Day1", week: o = "TUE", date: s = "10/06", color: i = 5, weather: r = null, title: l = "正在倒數", value: a = "38 天", count: c = null, today: d = null, todayLabel: k = "今天" } = C, h = ["ds-date", `ds-date--${e}`], L = ` style="--date-color:var(--ds-sys-color-customs-custom-${i});--date-on:var(--ds-sys-color-customs-on-custom-${i})"`;
+  const { state: e = "default", key: t = "", day: n = "Day1", week: o = "TUE", date: s = "10/06", color: i = 5, weather: r = null, title: d = "正在倒數", value: a = "38 天", count: c = null, today: l = null, todayLabel: k = "今天" } = C, h = ["ds-date", `ds-date--${e}`], L = ` style="--date-color:var(--ds-sys-color-customs-custom-${i});--date-on:var(--ds-sys-color-customs-on-custom-${i})"`;
   if (e === "status") {
-    const u = d instanceof Date ? d : /* @__PURE__ */ new Date(), w = C.week ? o : y8[u.getDay()], M = C.date ? s : `${u.getMonth() + 1}/${u.getDate()}`, g = c == null && /^\s*(\d+)\s*天\s*$/.exec(String(a || "")), Z = c ?? (g ? +g[1] : null), F = Z != null ? `<span class="ds-date__count">${b8}<span class="ds-date__count-text"><span>倒數</span><span class="ds-date__count-n">${v(Z)}</span><span>天</span></span></span>` : l ? `<span class="ds-date__count"><span class="ds-date__count-text"><span>${v(l)}</span></span></span>` : "";
+    const u = l instanceof Date ? l : /* @__PURE__ */ new Date(), w = C.week ? o : y8[u.getDay()], M = C.date ? s : `${u.getMonth() + 1}/${u.getDate()}`, g = c == null && /^\s*(\d+)\s*天\s*$/.exec(String(a || "")), Z = c ?? (g ? +g[1] : null), F = Z != null ? `<span class="ds-date__count">${b8}<span class="ds-date__count-text"><span>倒數</span><span class="ds-date__count-n">${v(Z)}</span><span>天</span></span></span>` : d ? `<span class="ds-date__count"><span class="ds-date__count-text"><span>${v(d)}</span></span></span>` : "";
     return `<div class="${h.join(" ")} ds-wiggle-border"${L}>
 <span class="ds-date__head"><span>${v(k)}</span><b aria-hidden="true">‧</b><span>${v(w)}</span><span class="ds-date__rule ds-wiggle-line ds-wiggle--outline-300" aria-hidden="true"></span></span>
 <span class="ds-date__big"><span class="ds-date__mark" data-pen="status-${v(M)}">${V({ color: "primary" })}<span>${v(M)}</span></span></span>
@@ -2087,29 +2087,29 @@ function $6(C, e = !0) {
   C.scrollTo({ left: n, behavior: e ? "smooth" : "auto" });
 }
 const m = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]), x8 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.51 3.87 15.73 2.1 5.84 12l9.9 9.9 1.77-1.77L9.38 12l8.13-8.13Z"/></svg>', $8 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.23 20.23 8 22l10-10L8 2 6.23 3.77 14.46 12l-8.23 8.23Z"/></svg>', Q8 = '<svg class="ds-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>';
-function Q6({ photos: C = [], at: e = 0, title: t = "", credit: n = "", creditURL: o = "" } = {}) {
-  const s = C.filter((a) => a && a.src), i = s[e] || s[0] || { src: "" }, r = s.length > 1 ? `<div class="ds-photo__slot">
+function Q6({ photos: C = [], at: e = 0, title: t = "", credit: n = "", creditURL: o = "", fit: s = "cover" } = {}) {
+  const i = C.filter((c) => c && c.src), r = i[e] || i[0] || { src: "" }, d = i.length > 1 ? `<div class="ds-photo__slot">
 <button type="button" class="ds-photo__nav" data-step="-1" aria-label="上一張"${e <= 0 ? " disabled" : ""}>${x8}</button>
-<div class="ds-photo__thumbs">${s.map((a, c) => `<button type="button" class="ds-photo__thumb${c === e ? " is-on" : ""}" data-index="${c}" aria-label="第 ${c + 1} 張"${c === e ? ' aria-current="true"' : ""}><img src="${m(a.thumb || a.src)}" alt="" loading="lazy"></button>`).join("")}</div>
-<button type="button" class="ds-photo__nav" data-step="1" aria-label="下一張"${e >= s.length - 1 ? " disabled" : ""}>${$8}</button>
-</div>` : "", l = n ? o ? `<a class="ds-photo__credit" href="${m(o)}" target="_blank" rel="noopener">${m(n)}</a>` : `<span class="ds-photo__credit">${m(n)}</span>` : "";
-  return `<div class="ds-photo" role="dialog" aria-modal="true" aria-label="${m(t || "照片")}">
+<div class="ds-photo__thumbs">${i.map((c, l) => `<button type="button" class="ds-photo__thumb${l === e ? " is-on" : ""}" data-index="${l}" aria-label="第 ${l + 1} 張"${l === e ? ' aria-current="true"' : ""}><img src="${m(c.thumb || c.src)}" alt="" loading="lazy"></button>`).join("")}</div>
+<button type="button" class="ds-photo__nav" data-step="1" aria-label="下一張"${e >= i.length - 1 ? " disabled" : ""}>${$8}</button>
+</div>` : "", a = n ? o ? `<a class="ds-photo__credit" href="${m(o)}" target="_blank" rel="noopener">${m(n)}</a>` : `<span class="ds-photo__credit">${m(n)}</span>` : "";
+  return `<div class="ds-photo${s === "contain" ? " ds-photo--contain" : ""}" role="dialog" aria-modal="true" aria-label="${m(t || "照片")}">
 <div class="ds-photo__content">
-<img class="ds-photo__big" src="${m(i.src)}" alt="${m(t)}">
+<img class="ds-photo__big" src="${m(r.src)}" alt="${m(t)}">
 ${t ? `<h2 class="ds-photo__title">${m(t)}</h2>` : ""}
-${r}
-<div class="ds-photo__info">${l}${y({ label: "關閉", variant: "icon", size: "sm", icon: Q8 }).replace("<button ", '<button data-close="1" ')}</div>
+${d}
+<div class="ds-photo__info">${a}${y({ label: "關閉", variant: "icon", size: "sm", icon: Q8 }).replace("<button ", '<button data-close="1" ')}</div>
 </div>
 </div>`;
 }
 function B6(C, { count: e = 0 } = {}) {
   const t = C.querySelector(".ds-photo");
   if (!t || t.dataset.wired) return;
-  t.dataset.wired = "1", t.addEventListener("click", (d) => {
-    if (d.target.closest("[data-close]") || d.target === t) return t.dispatchEvent(new CustomEvent("ds-photo-close", { bubbles: !0 }));
-    const k = d.target.closest(".ds-photo__thumb");
+  t.dataset.wired = "1", t.addEventListener("click", (l) => {
+    if (l.target.closest("[data-close]") || l.target === t) return t.dispatchEvent(new CustomEvent("ds-photo-close", { bubbles: !0 }));
+    const k = l.target.closest(".ds-photo__thumb");
     if (k) return t.dispatchEvent(new CustomEvent("ds-photo-at", { bubbles: !0, detail: { index: +k.dataset.index } }));
-    const h = d.target.closest(".ds-photo__nav");
+    const h = l.target.closest(".ds-photo__nav");
     if (h && !h.disabled) {
       const L = t.querySelector(".ds-photo__thumb.is-on"), p = (L ? +L.dataset.index : 0) + +h.dataset.step;
       t.dispatchEvent(new CustomEvent("ds-photo-at", { bubbles: !0, detail: { index: Math.max(0, Math.min((e || 99) - 1, p)) } }));
@@ -2117,22 +2117,22 @@ function B6(C, { count: e = 0 } = {}) {
   });
   const n = t.querySelector(".ds-photo__big");
   if (!n || e < 2) return;
-  let o = null, s = 0, i = 0, r = 0, l = null;
+  let o = null, s = 0, i = 0, r = 0, d = null;
   const a = () => {
-    const d = t.querySelector(".ds-photo__thumb.is-on");
-    return d ? +d.dataset.index : 0;
+    const l = t.querySelector(".ds-photo__thumb.is-on");
+    return l ? +l.dataset.index : 0;
   };
-  n.addEventListener("pointerdown", (d) => {
-    o = d.clientX, s = d.clientY, i = performance.now(), r = 0, l = null, n.style.transition = "none";
-  }), n.addEventListener("pointermove", (d) => {
-    if (o === null || (r = d.clientX - o, l === null && (Math.abs(r) > 8 || Math.abs(d.clientY - s) > 8) && (l = Math.abs(r) > Math.abs(d.clientY - s)), !l)) return;
+  n.addEventListener("pointerdown", (l) => {
+    o = l.clientX, s = l.clientY, i = performance.now(), r = 0, d = null, n.style.transition = "none";
+  }), n.addEventListener("pointermove", (l) => {
+    if (o === null || (r = l.clientX - o, d === null && (Math.abs(r) > 8 || Math.abs(l.clientY - s) > 8) && (d = Math.abs(r) > Math.abs(l.clientY - s)), !d)) return;
     const k = a(), h = k === 0 && r > 0 || k >= e - 1 && r < 0;
     n.style.transform = `translateX(${h ? r / 3 : r}px)`;
   });
   const c = () => {
     if (o === null) return;
     o = null;
-    const d = a(), k = Math.abs(r) / Math.max(1, performance.now() - i) > 0.5, h = l && (Math.abs(r) > 48 || k && Math.abs(r) > 16) ? r < 0 ? 1 : -1 : 0, L = d + h;
+    const l = a(), k = Math.abs(r) / Math.max(1, performance.now() - i) > 0.5, h = d && (Math.abs(r) > 48 || k && Math.abs(r) > 16) ? r < 0 ? 1 : -1 : 0, L = l + h;
     h && L >= 0 && L < e ? t.dispatchEvent(new CustomEvent("ds-photo-at", { bubbles: !0, detail: { index: L, dir: h } })) : (n.style.transition = "transform .25s ease", n.style.transform = "");
   };
   n.addEventListener("pointerup", c), n.addEventListener("pointercancel", c);
@@ -2173,10 +2173,10 @@ function q6({
   icon: s = "",
   iconStyle: i = "outlined",
   photos: r = [],
-  photoButton: l = "+照片",
+  photoButton: d = "+照片",
   maxPhotos: a = 3,
   cancel: c = "取消",
-  submit: d = "送出許願",
+  submit: l = "送出許願",
   trailingIcon: k = !0,
   state: h
 } = {}) {
@@ -2184,7 +2184,7 @@ function q6({
   t && p.push("is-filled"), h === "focused" && p.push("is-focused", "is-demo-focus");
   const u = h === "focused" ? `<span class="ds-text-area__caret" aria-hidden="true"><span>${O(t)}</span></span>` : "";
   r = r.slice(0, a);
-  const w = l || r.length ? `<div class="ds-text-area__add" data-max="${a}">${l ? C1({ label: l, color: "secondary", size: "md", disabled: r.length >= a }).replace('class="ds-marker', 'class="ds-text-area__photo-btn ds-marker') + '<input class="ds-text-area__file" type="file" accept="image/*" multiple hidden>' : ""}<div class="ds-text-area__photos">${r.map((g) => S5({ src: g })).join("")}</div></div>` : "", M = c || d ? `<div class="ds-text-area__actions">${c ? y({ label: c, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-text-area__cancel ds-btn') : ""}${d ? C1({ label: d, size: "lg" }).replace('class="ds-marker', 'class="ds-text-area__submit ds-marker') : ""}</div>` : "";
+  const w = d || r.length ? `<div class="ds-text-area__add" data-max="${a}">${d ? C1({ label: d, color: "secondary", size: "md", disabled: r.length >= a }).replace('class="ds-marker', 'class="ds-text-area__photo-btn ds-marker') + '<input class="ds-text-area__file" type="file" accept="image/*" multiple hidden>' : ""}<div class="ds-text-area__photos">${r.map((g) => S5({ src: g })).join("")}</div></div>` : "", M = c || l ? `<div class="ds-text-area__actions">${c ? y({ label: c, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'class="ds-text-area__cancel ds-btn') : ""}${l ? C1({ label: l, size: "lg" }).replace('class="ds-marker', 'class="ds-text-area__submit ds-marker') : ""}</div>` : "";
   return `<div class="${p.join(" ")}">${C ? `<label class="ds-text-area__label" for="${L}">${O(C)}</label>` : ""}<div class="ds-text-area__field">${s ? `<span class="ds-text-area__avatar ds-text-area__avatar--icon">${V8(s, i)}</span>` : n ? `<span class="ds-text-area__avatar">${x1({ src: n, alt: o })}</span>` : ""}<div class="ds-text-area__content"><textarea class="ds-text-area__input" id="${L}" rows="1" enterkeyhint="enter" placeholder="${O(e)}"${C ? "" : ` aria-label="${O(e)}"`}>${O(t)}</textarea>${u}${k ? `<button type="button" class="ds-text-area__clear" aria-label="清除">${S8}</button>` : ""}${w}</div><div class="ds-text-area__line ds-text-area__line--rest ds-wiggle-line" aria-hidden="true"></div><div class="ds-text-area__line ds-text-area__line--focus ds-wiggle-line" aria-hidden="true"></div></div>${M}</div>`;
 }
 function T6(C = document) {
@@ -2194,20 +2194,20 @@ function T6(C = document) {
     e.dataset.wired = "1";
     const t = e.querySelector(".ds-text-area__input"), n = e.querySelector(".ds-text-area__photos"), o = e.querySelector(".ds-text-area__file"), s = [];
     let i = n ? n.children.length : 0;
-    const r = +(((k = e.querySelector(".ds-text-area__add")) == null ? void 0 : k.dataset.max) || 3), l = e.querySelector(".ds-text-area__photo-btn"), a = () => {
-      l && (l.disabled = n.children.length >= r);
+    const r = +(((k = e.querySelector(".ds-text-area__add")) == null ? void 0 : k.dataset.max) || 3), d = e.querySelector(".ds-text-area__photo-btn"), a = () => {
+      d && (d.disabled = n.children.length >= r);
     }, c = () => {
       t.style.height = "auto", t.style.height = t.scrollHeight + "px";
-    }, d = () => {
+    }, l = () => {
       e.classList.toggle("is-filled", !!t.value), c();
     };
     e.querySelector(".ds-text-area__field").addEventListener("click", (u) => {
       u.target.closest("button, input, .ds-photo-thumb") || u.target === t || t.focus();
     }), t.addEventListener("focus", () => {
       e.classList.remove("is-demo-focus"), e.classList.add("is-focused");
-    }), t.addEventListener("blur", () => e.classList.remove("is-focused")), t.addEventListener("input", d), (h = e.querySelector(".ds-text-area__clear")) == null || h.addEventListener("click", () => {
-      t.value = "", t.focus(), d();
-    }), l == null || l.addEventListener("click", () => o == null ? void 0 : o.click()), o == null || o.addEventListener("change", () => {
+    }), t.addEventListener("blur", () => e.classList.remove("is-focused")), t.addEventListener("input", l), (h = e.querySelector(".ds-text-area__clear")) == null || h.addEventListener("click", () => {
+      t.value = "", t.focus(), l();
+    }), d == null || d.addEventListener("click", () => o == null ? void 0 : o.click()), o == null || o.addEventListener("change", () => {
       const u = [...o.files].slice(0, Math.max(0, r - n.children.length));
       u.forEach((w) => {
         s.push(w), n.insertAdjacentHTML("beforeend", S5({ src: URL.createObjectURL(w), alt: w.name }));
@@ -2217,7 +2217,7 @@ function T6(C = document) {
       if (!w) return;
       const M = w.closest(".ds-photo-thumb"), g = [...n.children].indexOf(M), Z = M.querySelector("img");
       Z.src.startsWith("blob:") && URL.revokeObjectURL(Z.src), M.remove(), g >= i ? s.splice(g - i, 1) : i--, a(), e.dispatchEvent(new CustomEvent("ds-photo-delete", { bubbles: !0, detail: { index: g } }));
-    }), (L = e.querySelector(".ds-text-area__cancel")) == null || L.addEventListener("click", () => e.dispatchEvent(new CustomEvent("ds-text-area-cancel", { bubbles: !0 }))), (p = e.querySelector(".ds-text-area__submit")) == null || p.addEventListener("click", () => e.dispatchEvent(new CustomEvent("ds-text-area-submit", { bubbles: !0, detail: { value: t.value, files: [...s] } }))), requestAnimationFrame(d);
+    }), (L = e.querySelector(".ds-text-area__cancel")) == null || L.addEventListener("click", () => e.dispatchEvent(new CustomEvent("ds-text-area-cancel", { bubbles: !0 }))), (p = e.querySelector(".ds-text-area__submit")) == null || p.addEventListener("click", () => e.dispatchEvent(new CustomEvent("ds-text-area-submit", { bubbles: !0, detail: { value: t.value, files: [...s] } }))), requestAnimationFrame(l);
   }), D(C);
 }
 function R6({ content: C = "", label: e = "行程", bare: t = !1 } = {}) {
@@ -2232,35 +2232,35 @@ function O6(C, { snaps: e = [186, 450, 707], at: t = 1, scroller: n = "" } = {})
   const o = () => (typeof e == "function" ? e() : e).slice().sort((L, p) => L - p);
   let s = t, i = 0;
   const r = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function l() {
+  function d() {
     const L = o(), p = n ? C.querySelector(n) : null, u = !!p && i >= L[L.length - 1] - 1 && p.scrollHeight > p.clientHeight + 1 && getComputedStyle(p).overflowY !== "visible";
     C.style.touchAction = u ? "pan-x pan-y" : "pan-x";
   }
   const a = (L, p) => {
     const u = o(), w = u[u.length - 1];
-    i = Math.max(u[0], Math.min(w, L)), C.style.height = w + "px", C.classList.toggle("is-animating", !!p && !r()), C.style.transform = `translateY(${w - i}px)`, C.classList.toggle("is-max", i >= w - 1), C.style.setProperty("--sheet-shown", i + "px"), l(), C.dispatchEvent(new CustomEvent("ds-sheet-move", { bubbles: !0, detail: { shown: i } }));
+    i = Math.max(u[0], Math.min(w, L)), C.style.height = w + "px", C.classList.toggle("is-animating", !!p && !r()), C.style.transform = `translateY(${w - i}px)`, C.classList.toggle("is-max", i >= w - 1), C.style.setProperty("--sheet-shown", i + "px"), d(), C.dispatchEvent(new CustomEvent("ds-sheet-move", { bubbles: !0, detail: { shown: i } }));
   }, c = (L, p = !0) => {
     const u = o();
-    s = Math.max(0, Math.min(u.length - 1, L)), a(u[s], p), C.dispatchEvent(new CustomEvent("ds-sheet-snap", { bubbles: !0, detail: { index: s, height: u[s] } })), l();
+    s = Math.max(0, Math.min(u.length - 1, L)), a(u[s], p), C.dispatchEvent(new CustomEvent("ds-sheet-snap", { bubbles: !0, detail: { index: s, height: u[s] } })), d();
   };
-  let d = null;
+  let l = null;
   C.addEventListener("pointerdown", (L) => {
-    L.button === 0 && (L.target.closest("input, textarea, select, [contenteditable]") || (d = { x: L.clientX, y: L.clientY, h: i, t: performance.now(), lock: "", id: L.pointerId, sc: n ? L.target.closest(n) : null }));
+    L.button === 0 && (L.target.closest("input, textarea, select, [contenteditable]") || (l = { x: L.clientX, y: L.clientY, h: i, t: performance.now(), lock: "", id: L.pointerId, sc: n ? L.target.closest(n) : null }));
   }), C.addEventListener("pointermove", (L) => {
-    if (!d || L.pointerId !== d.id) return;
-    const p = L.clientX - d.x, u = L.clientY - d.y;
-    if (!d.lock) {
+    if (!l || L.pointerId !== l.id) return;
+    const p = L.clientX - l.x, u = L.clientY - l.y;
+    if (!l.lock) {
       if (Math.abs(p) < 6 && Math.abs(u) < 6) return;
-      d.lock = Math.abs(u) > Math.abs(p) ? "y" : "x";
+      l.lock = Math.abs(u) > Math.abs(p) ? "y" : "x";
       const w = o();
-      d.lock === "y" && d.sc && i >= w[w.length - 1] - 1 && (u < 0 || d.sc.scrollTop > 0) && (d.lock = "scroll"), d.lock === "y" && C.setPointerCapture(L.pointerId);
+      l.lock === "y" && l.sc && i >= w[w.length - 1] - 1 && (u < 0 || l.sc.scrollTop > 0) && (l.lock = "scroll"), l.lock === "y" && C.setPointerCapture(L.pointerId);
     }
-    d.lock === "y" && (L.preventDefault(), a(d.h - u, !1));
+    l.lock === "y" && (L.preventDefault(), a(l.h - u, !1));
   });
   const k = (L) => {
-    if (!d || L.pointerId !== d.id) return;
-    const p = d;
-    if (d = null, p.lock !== "y") return;
+    if (!l || L.pointerId !== l.id) return;
+    const p = l;
+    if (l = null, p.lock !== "y") return;
     const u = o(), w = (p.h - i) / Math.max(1, performance.now() - p.t);
     let M = u.reduce((g, Z, F) => Math.abs(Z - i) < Math.abs(u[g] - i) ? F : g, 0);
     w > 0.5 ? M = Math.max(0, u.filter((g) => g < p.h - 1).length - 1) : w < -0.5 && (M = Math.min(u.length - 1, u.findIndex((g) => g > p.h + 1))), M < 0 && (M = u.length - 1), c(M);
@@ -2269,10 +2269,10 @@ function O6(C, { snaps: e = [186, 450, 707], at: t = 1, scroller: n = "" } = {})
 }
 const B = (C) => String(C).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]), $2 = (C, e) => C.replace("<svg", `<svg class="${e}" aria-hidden="true"`);
 function I6({ title: C = "東京 PA PA 造 Happy Birithday", meta: e = ["東京", "2026/10/28-11/05", "8 Days", "5☻"], ended: t = !1, switchable: n = !0, expanded: o = !1, peopleLabel: s = "看成員名單", avatar: i = null, peopleIcon: r = "invite" } = {}) {
-  const l = (t ? "回味中 - " : "") + C, a = n ? `<button type="button" class="ds-trip-header__title" aria-haspopup="menu" aria-expanded="${o}"><span class="ds-trip-header__name">${B(l)}</span>${$2(q, "ds-trip-header__caret")}</button>` : `<div class="ds-trip-header__title" role="heading" aria-level="1"><span class="ds-trip-header__name">${B(l)}</span></div>`, c = e.filter((p) => p !== "" && p != null).map((p) => `<span>${B(p)}</span>`).join('<span class="ds-trip-header__dot" aria-hidden="true">‧</span>'), d = s ? `<button type="button" class="ds-trip-header__people" aria-label="${B(s)}">${$2(r === "members" ? t2 : e2, "ds-trip-header__people-icon")}</button>` : "", k = `<div class="ds-trip-header__titlebox">${a}<div class="ds-divider ds-divider--primary ds-wiggle-line" aria-hidden="true"></div></div>`, h = i ? i.src ? x1({ src: i.src, alt: "", size: "lg" }) : `<span class="ds-trip-header__face" style="--face:${B(i.color || "var(--ds-sys-color-secondary)")}" aria-hidden="true">${B(String(i.name || "?").slice(0, 1))}</span>` : "";
+  const d = (t ? "回味中 - " : "") + C, a = n ? `<button type="button" class="ds-trip-header__title" aria-haspopup="menu" aria-expanded="${o}"><span class="ds-trip-header__name">${B(d)}</span>${$2(q, "ds-trip-header__caret")}</button>` : `<div class="ds-trip-header__title" role="heading" aria-level="1"><span class="ds-trip-header__name">${B(d)}</span></div>`, c = e.filter((p) => p !== "" && p != null).map((p) => `<span>${B(p)}</span>`).join('<span class="ds-trip-header__dot" aria-hidden="true">‧</span>'), l = s ? `<button type="button" class="ds-trip-header__people" aria-label="${B(s)}">${$2(r === "members" ? t2 : e2, "ds-trip-header__people-icon")}</button>` : "", k = `<div class="ds-trip-header__titlebox">${a}<div class="ds-divider ds-divider--primary ds-wiggle-line" aria-hidden="true"></div></div>`, h = i ? i.src ? x1({ src: i.src, alt: "", size: "lg" }) : `<span class="ds-trip-header__face" style="--face:${B(i.color || "var(--ds-sys-color-secondary)")}" aria-hidden="true">${B(String(i.name || "?").slice(0, 1))}</span>` : "";
   return `<header class="ds-trip-header ds-pattern">
 <div class="ds-trip-header__main">
-<div class="ds-trip-header__row">${i ? `<div class="ds-trip-header__who">${h}${k}</div>` : k}${d}</div>
+<div class="ds-trip-header__row">${i ? `<div class="ds-trip-header__who">${h}${k}</div>` : k}${l}</div>
 <p class="ds-trip-header__meta">${c}</p>
 </div>
 </header>`;
@@ -2334,13 +2334,13 @@ function z6({
   trailingIcon: s = !0,
   supporting: i = !0,
   supportingText: r = "Supporting text",
-  button: l = "強力搜",
+  button: d = "強力搜",
   state: a
 } = {}) {
-  const c = `ds-text-field-${++U8}`, d = ["ds-text-field"];
-  t && d.push("is-filled"), a === "focused" && d.push("is-focused", "is-demo-focus");
+  const c = `ds-text-field-${++U8}`, l = ["ds-text-field"];
+  t && l.push("is-filled"), a === "focused" && l.push("is-focused", "is-demo-focus");
   const k = a === "focused" ? `<span class="ds-text-field__caret" aria-hidden="true"><span>${H(t)}</span></span>` : "";
-  return `<div class="${d.join(" ")}">${n ? `<label class="ds-text-field__label" for="${c}">${H(C)}</label>` : ""}<div class="ds-text-field__field">${o ? `<span class="ds-text-field__icon">${I8}</span>` : ""}<span class="ds-text-field__content"><span class="ds-text-field__box"><input class="ds-text-field__input" id="${c}" type="text" enterkeyhint="done" value="${H(t)}" placeholder="${H(e)}"${n ? "" : ` aria-label="${H(C)}"`}>${k}</span>${s ? `<button type="button" class="ds-text-field__clear" aria-label="清除">${P8}</button>` : ""}</span><div class="ds-text-field__line ds-text-field__line--rest ds-wiggle-line" aria-hidden="true"></div><div class="ds-text-field__line ds-text-field__line--focus ds-wiggle-line" aria-hidden="true"></div></div>${i ? `<div class="ds-text-field__support">${N8}<span class="ds-text-field__support-text">${H(r)}</span>${l ? C1({ label: l, size: "sm" }).replace('class="ds-marker', 'class="ds-text-field__btn ds-marker') : ""}</div>` : ""}</div>`;
+  return `<div class="${l.join(" ")}">${n ? `<label class="ds-text-field__label" for="${c}">${H(C)}</label>` : ""}<div class="ds-text-field__field">${o ? `<span class="ds-text-field__icon">${I8}</span>` : ""}<span class="ds-text-field__content"><span class="ds-text-field__box"><input class="ds-text-field__input" id="${c}" type="text" enterkeyhint="done" value="${H(t)}" placeholder="${H(e)}"${n ? "" : ` aria-label="${H(C)}"`}>${k}</span>${s ? `<button type="button" class="ds-text-field__clear" aria-label="清除">${P8}</button>` : ""}</span><div class="ds-text-field__line ds-text-field__line--rest ds-wiggle-line" aria-hidden="true"></div><div class="ds-text-field__line ds-text-field__line--focus ds-wiggle-line" aria-hidden="true"></div></div>${i ? `<div class="ds-text-field__support">${N8}<span class="ds-text-field__support-text">${H(r)}</span>${d ? C1({ label: d, size: "sm" }).replace('class="ds-marker', 'class="ds-text-field__btn ds-marker') : ""}</div>` : ""}</div>`;
 }
 function W6(C = document) {
   C.querySelectorAll(".ds-text-field").forEach((e) => {
@@ -2402,10 +2402,10 @@ function K6({
   drawn: i = !0,
   label: r = ""
 } = {}) {
-  const l = `ds-dialog-${++e6}`, a = n || o ? `<div class="ds-dialog__actions">${n ? y({ label: n, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'data-dialog="cancel" class="ds-btn') : ""}${o ? C1({ label: o, size: "lg" }).replace('class="ds-marker', 'data-dialog="confirm" class="ds-marker') : ""}</div>` : "";
-  return `<div class="ds-dialog${(t ? " ds-dialog--closable" : "") + (e ? " ds-dialog--has-desc" : "") + (a ? " ds-dialog--has-actions" : "")}" role="dialog" aria-modal="true" aria-labelledby="${l}-title"${e ? ` aria-describedby="${l}-desc"` : ""}${r ? ` aria-label="${X(r)}"` : ""}>
+  const d = `ds-dialog-${++e6}`, a = n || o ? `<div class="ds-dialog__actions">${n ? y({ label: n, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'data-dialog="cancel" class="ds-btn') : ""}${o ? C1({ label: o, size: "lg" }).replace('class="ds-marker', 'data-dialog="confirm" class="ds-marker') : ""}</div>` : "";
+  return `<div class="ds-dialog${(t ? " ds-dialog--closable" : "") + (e ? " ds-dialog--has-desc" : "") + (a ? " ds-dialog--has-actions" : "")}" role="dialog" aria-modal="true" aria-labelledby="${d}-title"${e ? ` aria-describedby="${d}-desc"` : ""}${r ? ` aria-label="${X(r)}"` : ""}>
 <div class="ds-dialog__body ds-pattern ds-pattern--bright ds-wiggle-border"><div class="ds-dialog__inner">
-<div class="ds-dialog__header"><div class="ds-dialog__title-row"><div class="ds-dialog__title" role="heading" aria-level="2" id="${l}-title">${V({ drawn: i, color: "primary" })}<span class="ds-dialog__title-text">${X(C)}</span></div>${t ? y({ label: "關閉", color: "secondary", variant: "icon-outlined", size: "xs", icon: C6 }).replace('class="ds-btn', 'data-dialog="close" class="ds-dialog__close ds-btn') : ""}</div>${e ? `<div class="ds-dialog__desc-wrap"><p class="ds-dialog__desc" id="${l}-desc">${X(e)}</p></div>` : ""}</div>
+<div class="ds-dialog__header"><div class="ds-dialog__title-row"><div class="ds-dialog__title" role="heading" aria-level="2" id="${d}-title">${V({ drawn: i, color: "primary" })}<span class="ds-dialog__title-text">${X(C)}</span></div>${t ? y({ label: "關閉", color: "secondary", variant: "icon-outlined", size: "xs", icon: C6 }).replace('class="ds-btn', 'data-dialog="close" class="ds-dialog__close ds-btn') : ""}</div>${e ? `<div class="ds-dialog__desc-wrap"><p class="ds-dialog__desc" id="${d}-desc">${X(e)}</p></div>` : ""}</div>
 <div class="ds-dialog__scroll">${s ? `<div class="ds-dialog__content">${s}</div>` : ""}</div>
 ${a}
 </div></div></div>`;
@@ -2464,14 +2464,14 @@ function e9({
   leadingIcon: s = !1,
   trailingIcon: i = !1,
   error: r = !1,
-  disabled: l = !1,
+  disabled: d = !1,
   name: a = "",
   state: c
 } = {}) {
-  const d = `ds-field-${++r6}`, k = ["ds-field"];
-  C && k.push("ds-field--area"), n && k.push("is-filled"), r && k.push("is-error"), l && k.push("is-disabled"), c === "hover" && k.push("is-hover"), c === "focused" && k.push("is-focused");
-  const h = s ? `<span class="ds-field__icon ds-field__leading">${j1(typeof s == "string" ? s : o6)}</span>` : "", L = i ? `<button type="button" class="ds-field__icon ds-field__trailing ds-field__clear" aria-label="清除"${l ? " disabled" : ""}>${j1(typeof i == "string" ? i : s6)}</button>` : "", p = `class="ds-field__input" id="${d}"${a ? ` name="${b(a)}"` : ""} placeholder="${b(t)}"${l ? " disabled" : ""}${r ? ' aria-invalid="true"' : ""}${o ? ` aria-describedby="${d}-sup"` : ""}${e ? "" : ` aria-label="${b(t)}"`}`, u = C ? `<textarea ${p}>${b(n)}</textarea>` : `<input type="text" ${p} value="${b(n)}">`;
-  return `<div class="${k.join(" ")}"><div class="ds-field__box">${h}<div class="ds-field__content">${e ? `<label class="ds-field__rest" for="${d}">${b(e)}</label>` : ""}${u}</div>${L}<span class="ds-field__icon ds-field__error-icon">${j1(i6)}</span>${e ? `<span class="ds-field__float" aria-hidden="true">${b(e)}</span>` : ""}<span class="ds-field__outline" aria-hidden="true"></span></div>${o ? `<div class="ds-field__support" id="${d}-sup">${b(o)}</div>` : ""}</div>`;
+  const l = `ds-field-${++r6}`, k = ["ds-field"];
+  C && k.push("ds-field--area"), n && k.push("is-filled"), r && k.push("is-error"), d && k.push("is-disabled"), c === "hover" && k.push("is-hover"), c === "focused" && k.push("is-focused");
+  const h = s ? `<span class="ds-field__icon ds-field__leading">${j1(typeof s == "string" ? s : o6)}</span>` : "", L = i ? `<button type="button" class="ds-field__icon ds-field__trailing ds-field__clear" aria-label="清除"${d ? " disabled" : ""}>${j1(typeof i == "string" ? i : s6)}</button>` : "", p = `class="ds-field__input" id="${l}"${a ? ` name="${b(a)}"` : ""} placeholder="${b(t)}"${d ? " disabled" : ""}${r ? ' aria-invalid="true"' : ""}${o ? ` aria-describedby="${l}-sup"` : ""}${e ? "" : ` aria-label="${b(t)}"`}`, u = C ? `<textarea ${p}>${b(n)}</textarea>` : `<input type="text" ${p} value="${b(n)}">`;
+  return `<div class="${k.join(" ")}"><div class="ds-field__box">${h}<div class="ds-field__content">${e ? `<label class="ds-field__rest" for="${l}">${b(e)}</label>` : ""}${u}</div>${L}<span class="ds-field__icon ds-field__error-icon">${j1(i6)}</span>${e ? `<span class="ds-field__float" aria-hidden="true">${b(e)}</span>` : ""}<span class="ds-field__outline" aria-hidden="true"></span></div>${o ? `<div class="ds-field__support" id="${l}-sup">${b(o)}</div>` : ""}</div>`;
 }
 function t9(C = document) {
   var e;
