@@ -11664,8 +11664,9 @@
     const n = batch.items.length, count = {};
     batch.items.forEach(it => { const k = KIND_NAME[it.kind]; count[k] = (count[k] || 0) + 1; });
     const kinds = Object.keys(count);
+    /* 12-10 Lulu:只講讀到幾筆、看一下再存(怎麼換筆、按哪顆,下面那兩排看得出來);各張表自己那句通用的也不講,只留要特別講的 */
     return "AI 讀到 " + n + " 筆" + (kinds.length > 1 ? "(" + kinds.map(k => k + " " + count[k]).join("、") + ")" : "") +
-      ",點下面的編號換著看、改,全部好了按「存檔」。" + batch.skipped.join("");
+      ",看一下再存。" + batch.skipped.join("");
   }
   function paintBatch() {
     const it = batch.items[batch.at], K = BATCH[it.kind], n = batch.items.length;
@@ -11693,7 +11694,8 @@
     stackOf(K.form).st.classList.add("batching");
     el(K.ov).dataset.keep = "1";
     const note = el(K.note);
-    note.textContent = batchSay() + (note.textContent ? " " + note.textContent : "");
+    const own = note.textContent.trim();
+    note.textContent = batchSay() + (own ? " " + own : "");
     note.hidden = false;
     K.err(it.err || "");
     /* 確認卡在一批裡只換行程/許願:換成交通、記帳要開別的表,一批裡不做 */
@@ -12052,7 +12054,9 @@
     el("xe-cur").value = r.currency === "TWD" || (trip && trip.currency === "TWD") ? "TWD" : (r.currency || "JPY");
     fillExpPeople("", seated && seated.length ? seated : IDS.slice());
     el("xe-note").value = r.note || "";
-    el("xe-ai").textContent = itemSay(pos, total, "筆") + "AI 讀到的都填好了," +
+    /* 一批的時候上面已經講了「AI 讀到 N 筆,看一下再存。」(12-10 Lulu):通用的那句不講;
+       誰分攤只勾了交通那筆有座位的人(不是全員)要講,不然看起來像勾漏了 */
+    el("xe-ai").textContent = batch ? (seated && seated.length ? "誰分攤先勾了交通那筆有座位的人。" : "") : itemSay(pos, total, "筆") + "AI 讀到的都填好了," +
       (seated && seated.length ? "誰分攤先勾了交通那筆有座位的人," : "") + "看一下誰付的、誰分攤再存。";
     el("xe-ai").hidden = false;
     el("xe-skip").hidden = true;
@@ -12105,7 +12109,9 @@
     (r.seats || []).forEach(x => { const i = el("fl-seat-" + x.member); if (i && x.seat) i.value = x.seat; });
     const n = (r.seats || []).filter(x => el("fl-seat-" + x.member)).length;
     const which = "";
+    /* 一批的時候上面已經講了「AI 讀到 N 筆,看一下再存。」(12-10 Lulu):通用的那句不講,只留要特別講的 */
     el("fl-ai").textContent = which + (!total ? "AI 看得出是交通,但讀不到細節,請自己填。" :
+      batch ? (f ? "這一段已經有了,AI 讀到的改進來了。" : "") :
       (f ? "這一段已經有了,AI 讀到的改進來了" : "AI 讀到的都填好了") + (n ? "(含 " + n + " 個座位)" : "") + ",看一下再存。") +
       (r.others ? " 票上還有 " + r.others + " 位乘客還沒加入這一團,他們加入之後再來填。" : "") +
       (aiSay && pos <= 1 ? " " + aiSay : "");
