@@ -37,9 +37,12 @@
   background: var(--ds-sys-color-surf-container-low);
 }
 /* fit: "contain"（收據、票券）：整張照片完整顯示、不裁成正方形（12-08 Lulu「收據完整顯示不要裁」）。
-   高度最多到畫面扣掉下面的名稱、縮圖、關閉鈕；空出來的地方透出背景，不墊底色 */
+   高度最多到畫面扣掉下面的名稱、縮圖、關閉鈕；空出來的地方透出背景，不墊底色。
+   寬度跟著照片縮（width:auto），框和照片一樣大，radius/3xl 圓角才會落在照片的四個角上 */
 .ds-photo--contain .ds-photo__big {
   aspect-ratio: auto;
+  width: auto;
+  max-width: 100%;
   height: auto;
   max-height: calc(100vh - 360px);
   object-fit: contain;
