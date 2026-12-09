@@ -1704,6 +1704,35 @@
        新外框畫好、或確定要給入口卡／舊版面時才拿掉 m-boot(bootDone);最晚 8 秒一定拿掉,免得卡成一片空白 */
     body.m-boot .wrap, body.m-boot #map-sheet{visibility:hidden !important;}
     body.m-boot #m-bg{display:block;}
+    /* 載入中的動畫(12-09 Lulu「叫 gemini 畫一支筆在畫一條由左到右長長的線條」):Gemini 畫的,筆用 icon_pen_outlined,
+       線照螢光筆(.ds-pen-marker)的粗細和顏色。只在 m-boot(還在載入團)時出現;晚 .3 秒才淡入,載得快就不會閃一下 */
+    /* 整頁要換(換團、回我的團、開新團、加入團)也出現(12-09 Lulu「背景 blur,因為不能讓點擊」):m-busy。
+       一出現就擋住點擊(還沒淡入也擋);背景糊掉,樣式照 .overlay */
+    #m-loader{display:none;}
+    body.m-boot #m-loader, body.m-busy #m-loader{display:grid; place-items:center; position:fixed; inset:0; z-index:100;
+      background:color-mix(in srgb, var(--paper) 60%, transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+      opacity:0; animation:mLoadIn .25s ease .3s forwards;}
+    /* 12-09 Lulu:「像線香一圈一圈往外擴」→「用 pen line 畫,圈跟圈之間距 24」→「筆要跟著線抖動」→
+       「圈數就一直畫到東西載進來,碰到螢幕邊就開始在螢幕上亂畫,畫滿螢幕重來」。
+       用 canvas 畫(scribbleLoader):每一格只多畫一小段,不重畫整條線,線越長也不會越慢。
+       線照筆畫線(.ds-pen-line:primary、border/md);筆是 icon_pen_outlined,外層跟著筆尖移動,裡面那層以筆尖為軸小幅擺動 */
+    @keyframes mLoadIn{to{opacity:1;}}
+    /* 筆跟著滑鼠畫,指標藏起來,筆就是指標(12-09 Lulu「在動筆的時候滑鼠指標會消失」) */
+    #m-loader{touch-action:none; cursor:none;}
+    #m-loader .m-scrib{position:absolute; left:0; top:0; transition:opacity .4s ease;}
+    /* 筆 36px(12-09 Lulu「筆再放大一點」:24 → 36);筆尖在 (5.25, 30.75) */
+    #m-loader .m-scrib-pen{position:absolute; left:0; top:0; width:36px; height:36px; will-change:transform;}
+    #m-loader .m-scrib-pen svg{display:block; width:36px; height:36px; transform-origin:5.25px 30.75px;
+      animation:mLoadShake .24s ease-in-out infinite alternate;}
+    /* 12-09 Lulu「頁面最上方寫 Loading... 後面…會動」:三個點一個接一個跳起來。字型、大小照對話框標題(.signin h2) */
+    #m-loader .m-load-say{position:absolute; left:0; right:0; top:calc(env(safe-area-inset-top, 0px) + 28px); z-index:1; margin:0; text-align:center;
+      font-family:var(--font-sign); font-size:19px; letter-spacing:.03em; color:var(--ds-sys-color-text-100); pointer-events:none;}
+    #m-loader .m-load-say i{display:inline-block; font-style:normal; animation:mLoadDot 1.2s ease-in-out infinite;}
+    #m-loader .m-load-say i:nth-child(2){animation-delay:.15s;}
+    #m-loader .m-load-say i:nth-child(3){animation-delay:.3s;}
+    @keyframes mLoadDot{0%,60%,100%{translate:0 0; opacity:.35;} 30%{translate:0 -4px; opacity:1;}}
+    @keyframes mLoadShake{0%{rotate:-5deg; translate:0 .6px;} 50%{rotate:3deg; translate:0 -.5px;} 100%{rotate:-2deg; translate:0 .4px;}}
+    @media (prefers-reduced-motion: reduce){ #m-loader .m-scrib-pen svg, #m-loader .m-load-say i{animation:none;} #m-loader .m-load-say i{opacity:1;} }
     /* 交通、花費、我是整頁捲動:iPhone 捲到底再往上推會整頁回彈,固定的頂列和底部導覽會被一起拉上去、下面露出一條白(Lulu 12-01 錄影)。
        新外框裡整頁不回彈;裡面自己會捲的區塊照舊 */
     html:has(body.member-ui), body.member-ui{overscroll-behavior:none;}
@@ -2369,6 +2398,9 @@
 <!-- 一般團員的新外框(介面改版,2026-11-20)。內容由 renderMemberShell() 用 ds/components.js 畫 -->
 <!-- 交通、我頁整頁的格子底(跟頂列、行程面板同一種 surface pattern;Lulu 11-23) -->
 <div id="m-bg" class="ds-app ds-pattern" aria-hidden="true"></div>
+<div id="m-loader" role="status" aria-label="載入中"><p class="m-load-say" aria-hidden="true">Loading<i>.</i><i>.</i><i>.</i></p><canvas class="m-scrib" aria-hidden="true"></canvas>
+  <div class="m-scrib-pen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.1761 2.70312L17.1898 2.7041C18.0691 2.78404 18.8974 3.33905 19.5062 3.90625C20.0605 4.42278 20.5647 5.0722 20.8929 5.73242L21.0228 6.01562L21.0394 6.05859C21.5291 7.40556 20.6912 8.72319 19.6068 9.80762C16.6679 12.8796 13.6287 15.9182 10.4906 18.9229C10.4369 18.9741 10.3775 19.0194 10.3138 19.0576C8.68422 20.0353 6.06572 20.8643 4.55698 21.2666L4.55601 21.2656C4.01232 21.4208 3.46831 21.2245 3.14976 20.7998C2.85978 20.413 2.8123 19.9223 2.94663 19.502H2.94468C3.43023 17.9482 4.16628 15.5119 5.14194 13.8857L5.20054 13.7988C5.22161 13.7708 5.244 13.7434 5.26792 13.7178C8.06012 10.7261 10.8202 7.6679 13.5462 4.54297L13.5697 4.5166C14.5721 3.4473 15.7005 2.69976 16.9291 2.69434L17.1761 2.70312ZM6.2689 16.0791C5.93473 16.8364 5.63235 17.6866 5.36069 18.5117L5.69273 18.8438C6.52249 18.5751 7.40602 18.2503 8.17905 17.9033C7.61014 17.2278 6.9746 16.6196 6.2689 16.0791ZM13.5121 7.6084C11.481 9.90785 9.4313 12.1706 7.36362 14.3975C8.28703 15.0895 9.11352 15.8806 9.84116 16.7705C12.1043 14.5891 14.3149 12.3909 16.472 10.1748C15.4787 9.18756 14.4916 8.33352 13.5121 7.6084ZM17.015 4.69727C16.6079 4.66956 15.959 4.89555 15.0414 5.87012C14.9734 5.94799 14.9043 6.02475 14.8363 6.10254C15.8507 6.8643 16.8597 7.74209 17.8617 8.73633C17.9666 8.62699 18.0724 8.5186 18.1771 8.40918L18.1927 8.39355C19.2088 7.37746 19.2023 6.89295 19.1615 6.75488C18.9717 6.31648 18.5986 5.79376 18.1429 5.36914C17.6563 4.9158 17.2372 4.72036 17.015 4.69727Z" fill-rule="evenodd" clip-rule="evenodd" fill="var(--ds-sys-color-text-100)"/></svg></div>
+</div>
 <div id="m-shell" class="ds-app" hidden>
   <div id="m-head"></div>
   <div id="m-menu" hidden></div>
@@ -8209,6 +8241,101 @@
     mHeadRO.observe(el("m-head"));
   }
   function bootDone() { document.body.classList.remove("m-boot"); }
+  /* 整頁要換:先蓋上載入動畫(背景糊掉、點不到),再換頁。按上一頁回來(頁面從快取拿出來)時拿掉 */
+  function goPage(url, replace) {
+    document.body.classList.add("m-busy");
+    scribbleLoader.start();
+    if (replace) location.replace(url); else location.href = url;
+  }
+  addEventListener("pageshow", () => document.body.classList.remove("m-busy"));
+  /* 載入中的筆(12-09 Lulu):
+     - 沒人動滑鼠／手指:從畫面中間畫螺旋(每圈往外 24px),一直畫到載完(m-boot / m-busy 拿掉);碰到螢幕邊就淡掉、從中間重來
+     - 「只要使用者動滑鼠就可以跟著滑鼠畫,不然就畫圈」:滑鼠／手指一動,筆就跟過去畫;停 0.7 秒沒動,就在筆停的地方開始畫新的螺旋
+     - 「太工整的線了」:螺旋不用規律的 sin 起伏,改用每次重來都不一樣的隨機起伏(半徑 ±9px、一圈變化 4 次左右;細碎手抖 ±3px;圓心飄 ±14px)
+     - 「速度都一樣就好」:自己畫的時候固定 260px/秒
+     canvas 每一格只畫新的一小段(不重畫整條),載完就停掉 requestAnimationFrame。系統要求減少動態時:只畫一個 2.5 圈的螺旋、不動 */
+  const scribbleLoader = (() => {
+    const box = el("m-loader"), cv = box.querySelector(".m-scrib"), pen = box.querySelector(".m-scrib-pen");
+    const ctx = cv.getContext("2d");
+    const GAP = 24, EDGE = 10, SPEED = 260, IDLE = 700;
+    let raf = 0, last = 0, W = 0, H = 0, mode = "coil", a = 0, x = 0, y = 0, cx = 0, cy = 0, fading = false;
+    let mx = 0, my = 0, movedAt = -1e9, NZ = [];
+    const showing = () => document.body.classList.contains("m-boot") || document.body.classList.contains("m-busy");
+    const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const noise = (t, k) => {
+      const v = t + k * 97.3, i = Math.floor(v), f = v - i, g = f * f * (3 - 2 * f);
+      const p = NZ[((i % 256) + 256) % 256], q = NZ[(((i + 1) % 256) + 256) % 256];
+      return p + (q - p) * g;
+    };
+    const coilAt = t => {
+      const grow = Math.min(1, t / 4);
+      const r = 2 + GAP / (2 * Math.PI) * t + (9 * noise(t * .7, 1) + 3 * noise(t * 4.5, 2)) * grow;
+      const ox = 14 * noise(t * .15, 3) * grow, oy = 14 * noise(t * .15, 4) * grow;
+      return [cx + ox + r * Math.cos(t), cy + oy + r * Math.sin(t)];
+    };
+    /* 從 (px, py) 開始畫一個新的螺旋 */
+    function newCoil(px, py) {
+      NZ = Array.from({ length: 256 }, () => Math.random() * 2 - 1);
+      cx = px; cy = py; a = 0; mode = "coil";
+    }
+    function reset() {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      W = innerWidth; H = innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + "px"; cv.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const cs = getComputedStyle(document.documentElement);
+      ctx.strokeStyle = cs.getPropertyValue("--ds-sys-color-primary").trim() || "#CB7551";
+      ctx.lineWidth = parseFloat(cs.getPropertyValue("--ds-sys-border-md")) || 2;
+      ctx.lineCap = ctx.lineJoin = "round";
+      newCoil(W / 2, H / 2);
+      [x, y] = coilAt(0);
+      cv.style.opacity = 1; fading = false;
+      placePen();
+    }
+    const placePen = () => { pen.style.transform = "translate(" + (x - 5.25).toFixed(1) + "px," + (y - 30.75).toFixed(1) + "px)"; };
+    function step(dt, now) {
+      const ox = x, oy = y;
+      if (now - movedAt < IDLE) {
+        /* 跟著滑鼠／手指:每一格往游標靠近一段(有一點點跟不上,像手在追) */
+        mode = "hand";
+        const k = Math.min(1, dt * 16);
+        x += (mx - x) * k; y += (my - y) * k;
+      } else {
+        if (mode === "hand") newCoil(x, y);
+        /* 走 SPEED*dt 這麼長的弧:角度 = 弧長 ÷ 半徑(中心附近半徑太小,最少當 8 算,免得一步轉太多) */
+        a += SPEED * dt / Math.max(8, 2 + GAP / (2 * Math.PI) * a);
+        [x, y] = coilAt(a);
+        if (x < EDGE || y < EDGE || x > W - EDGE || y > H - EDGE) {
+          fading = true; cv.style.opacity = 0;
+          setTimeout(() => { if (raf) reset(); }, 450);
+          return;
+        }
+      }
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(x, y); ctx.stroke();
+    }
+    function tick(now) {
+      if (!showing()) { raf = 0; return; }
+      /* 掉格(手機忙、分頁在背景)時一次補畫好幾小段,速度不會變慢;最多補 .25 秒 */
+      let left = Math.min(.25, (now - last) / 1000); last = now;
+      while (left > 1e-4 && !fading) { const h = Math.min(left, 1 / 60); step(h, now); left -= h; }
+      placePen();
+      raf = requestAnimationFrame(tick);
+    }
+    function start() {
+      if (raf || !showing()) return;
+      reset();
+      if (still()) { for (let n = 0; n < 2000 && a < 5 * Math.PI; n++) [x, y] = coilAt(a += .05), n && ctx.lineTo(x, y), n || (ctx.beginPath(), ctx.moveTo(x, y)); ctx.stroke(); placePen(); return; }
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+    box.addEventListener("pointermove", ev => { mx = ev.clientX; my = ev.clientY; movedAt = performance.now(); });
+    box.addEventListener("pointerdown", ev => { mx = ev.clientX; my = ev.clientY; movedAt = performance.now(); });
+    addEventListener("resize", () => { if (raf) reset(); });
+    return { start };
+  })();
+  scribbleLoader.start();
   setTimeout(bootDone, 8000);
   function renderMemberShell() {
     const on = memberUI();
@@ -9034,7 +9161,7 @@
     el("m-head").addEventListener("ds-header-title", toggleTripMenu);
     el("m-menu").addEventListener("ds-menu-select", e => {
       const code = e.detail.key;
-      if (code && code !== TRIP) location.href = "?t=" + encodeURIComponent(code);
+      if (code && code !== TRIP) goPage("?t=" + encodeURIComponent(code));
       else { el("m-menu").hidden = true; renderMemberShell(); }
     });
     document.addEventListener("click", e => {
@@ -12623,7 +12750,7 @@
         const now = trips.filter(t => !t.hidden && !t.closed && t.start && t.end && t.start <= today && today <= t.end);
         if (now.length === 1) {
           c.innerHTML = '<h2 id="home-title">' + esc(now[0].name) + "</h2><p>打開中…</p>";
-          location.replace("?t=" + encodeURIComponent(now[0].code));
+          goPage("?t=" + encodeURIComponent(now[0].code), true);
           return;
         }
         if (now.length > 1) {
@@ -12685,7 +12812,7 @@
             name: el("h-name").value.trim(), start: el("h-start").value, end: el("h-end").value,
             myName: el("h-me").value.trim(),
           }) });
-          location.href = "?t=" + encodeURIComponent(out.code) + "&new=1";
+          goPage("?t=" + encodeURIComponent(out.code) + "&new=1");
         } catch (e) {
           homeErr(e.message);
           btn.disabled = false; btn.textContent = "建立,開始排行程";
@@ -12702,12 +12829,12 @@
         '<div class="err" id="home-err" hidden></div>' +
         '<div class="ops"><button type="submit" class="btn btn-main" id="h-go">加入</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" id="h-back">回我的團</button></div></form>';
-      el("h-back").addEventListener("click", () => { location.href = HOME_URL; });
+      el("h-back").addEventListener("click", () => { goPage(HOME_URL); });
       /* 先看一眼:帶著邀請碼進來的話,先告訴他是哪一團、誰邀請的 */
       const peek = async code => {
         try {
           const r = await api("?resource=join&t=" + encodeURIComponent(TRIP) + "&code=" + encodeURIComponent(code));
-          if (r.joined) { location.href = "?t=" + encodeURIComponent(TRIP); return; }
+          if (r.joined) { goPage("?t=" + encodeURIComponent(TRIP)); return; }
           el("home-title").textContent = "加入「" + r.trip.name + "」";
           el("h-join-hint").textContent = r.host + " 邀請你加入。填一下你在這團叫什麼就好。";
         } catch (e) { homeErr(e.message); }
@@ -12722,7 +12849,7 @@
           await api("?resource=join", { method: "POST", body: JSON.stringify({
             trip: TRIP, invite: el("h-code").value.trim().toLowerCase(), name: el("h-me").value.trim(),
           }) });
-          location.href = "?t=" + encodeURIComponent(TRIP) + "&joined=1";
+          goPage("?t=" + encodeURIComponent(TRIP) + "&joined=1");
         } catch (e) {
           homeErr(e.message);
           btn.disabled = false; btn.textContent = "加入";
