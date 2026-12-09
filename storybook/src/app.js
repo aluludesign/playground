@@ -30,6 +30,7 @@ export { scrimButtonHTML } from "./components/scrim-button.js";
 export { segmentedHTML, segmentedSheetHTML, segmentedItemHTML, wireSegmented } from "./components/segmented.js";
 export { textFieldHTML, wireTextField } from "./components/text-field.js";
 export { progressBarHTML, progressItemHTML, progressColor } from "./components/progress-bar.js";
+export { revealPens } from "./pen-reveal.js";
 export { categoryBadgeHTML, CATEGORIES } from "./components/category-badge.js";
 export { dialogHTML, sectionTitleHTML, dialogSectionHTML, wireDialog, openDialog, closeDialog } from "./components/dialog.js";
 export { fieldHTML, wireField } from "./components/field.js";

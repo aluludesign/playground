@@ -52,8 +52,9 @@ return (async function () {
     /* 1. 交通 + 花費 = 一批(2026-10-12 起:上面編號「1 交通」「2 花費」換著看,最後一起存) */
     var up0 = w.__photoUploads || 0, fl0 = calls(/resource=flights/, "POST").length, ex0 = calls(/resource=expenses/, "POST").length;
     await ask(TICKET, true);
-    var tabs = form => qa("#" + form + " .batch-tabs:not([hidden]) .rm-chip").map(c => c.textContent.trim());
-    var tab = async (form, i) => { qa("#" + form + " .batch-tabs input")[i].click(); await wait(150); };
+    var tabBox = form => { var st = d.querySelector("#" + form).closest(".stack"), bar = st && st.querySelector(":scope > .batch-bar"); return bar && !bar.hidden ? bar.querySelector(".batch-tabs") : null; };   /* 12-09 起編號在整疊下面那一塊 */
+    var tabs = form => { var t = tabBox(form); return t ? Array.prototype.map.call(t.querySelectorAll(".rm-chip"), c => c.textContent.trim()) : []; };
+    var tab = async (form, i) => { tabBox(form).querySelectorAll("input")[i].click(); await wait(150); };
     out.第一張 = { 交通開了: !q("#flight-overlay").hidden, 計數: nOf("flight-form"), 後面: ghosts("flight-form"), 座位: (q("#fl-seat-chang_chiayu") || {}).value, 班次: q("#fl-no").value, 說: txt("#fl-ai"), 編號: tabs("flight-form") };
     ok("先開「加一段交通」:1 / 2、後面疊一張、座位 5車 2C 填好、編號「1 交通」「2 花費」",
       out.第一張.交通開了 && out.第一張.計數 === "1 / 2" && out.第一張.後面[0] && !out.第一張.後面[1] && out.第一張.座位 === "5車 2C" &&

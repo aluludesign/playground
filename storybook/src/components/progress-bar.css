@@ -25,3 +25,29 @@
 .ds-progress__edge--r { width: 5.76px; margin-left: -0.76px; }
 .ds-progress__edge .shade { fill: var(--ds-sys-color-opacity-opacity-primary-150); }
 .ds-progress__body { flex: 1 1 0; min-width: 0; background: currentColor; }
+
+/* 畫出來：像一支馬克筆由左往右畫過去（12-10 Lulu「用馬克筆畫的長條圖，進到頁面時由左往右畫」）。
+ * 跟筆畫線 pen line 同一招：clip-path 先從右邊收起來，.is-drawn 再推回整條；上下多留 2px，毛邊不會被切。
+ * 裁的是裡面那層 __ink，不是 .ds-progress 本身：revealPens 用 IntersectionObserver 量外層捲進畫面多少，被裁掉的元素量起來是 0、永遠不會畫 */
+.ds-progress--pen {
+  --pen-line-duration: 0.7s;
+  --pen-line-delay: 0s;
+}
+.ds-progress__ink {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+.ds-progress--pen .ds-progress__ink {
+  clip-path: inset(-2px 100% -2px 0);
+}
+.ds-progress--pen.is-drawn .ds-progress__ink {
+  clip-path: inset(-2px 0 -2px 0);
+  transition: clip-path var(--pen-line-duration) cubic-bezier(0.45, 0, 0.25, 1) var(--pen-line-delay);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-progress--pen.is-drawn .ds-progress__ink {
+    transition: none;
+  }
+}

@@ -42,11 +42,12 @@ return (async function () {
   /* 再選兩張(加起來 4 張)→ 系統相簿限制不了張數,回到 App 挑:勾滿 3 張其他的變灰,取消勾一張才能改勾別的(2026-10-12,Lulu) */
   await give([C, D]);
   var tiles = () => qa("#pk-grid [data-pk]");
-  out.挑 = { 開著: !q("#pick-overlay").hidden, 張數: tiles().length, 勾: tiles().map(b => b.checked), 灰: tiles().map(b => b.disabled), 說: txt("#pk-say"), 縮圖還是: thumbs() };
-  ok("加起來 4 張 → 跳出挑選:4 張、前 3 張勾著、第 4 張變灰、講「已勾 3 / 3」", out.挑.開著 && out.挑.張數 === 4 && out.挑.勾.join() === "true,true,true,false" &&
-    out.挑.灰.join() === "false,false,false,true" && /已勾 3 \/ 3/.test(out.挑.說) && out.挑.縮圖還是 === 2, out.挑);
+  out.挑 = { 開著: !q("#pick-overlay").hidden, 張數: tiles().length, 勾: tiles().map(b => b.checked), 灰: tiles().map(b => b.disabled), 沒有那句: !q("#pk-say"), 縮圖還是: thumbs() };
+  /* 標題底下「選了 N 張…已勾 3 / 3」那句拿掉了(12-10 Lulu) */
+  ok("加起來 4 張 → 跳出挑選:4 張、前 3 張勾著、第 4 張變灰、標題底下沒有「已勾 3 / 3」那句", out.挑.開著 && out.挑.張數 === 4 && out.挑.勾.join() === "true,true,true,false" &&
+    out.挑.灰.join() === "false,false,false,true" && out.挑.沒有那句 && out.挑.縮圖還是 === 2, out.挑);
   tiles()[1].click(); await wait(50);
-  ok("取消勾第 2 張 → 第 4 張可以勾了", !tiles()[3].disabled && /已勾 2 \/ 3/.test(txt("#pk-say")), txt("#pk-say"));
+  ok("取消勾第 2 張 → 第 4 張可以勾了", !tiles()[3].disabled, tiles().map(b => b.disabled));
   tiles()[3].click(); await wait(50);
   ok("勾第 4 張 → 又滿 3 張,第 2 張變灰", tiles()[1].disabled && tiles()[3].checked, tiles().map(b => b.disabled));
   q("#pick-form").requestSubmit(); await wait(80);
@@ -124,7 +125,7 @@ return (async function () {
     Object.assign({}, base, { title: "HANDS 收據", amount: 3256, currency: "JPY", date: "2026-10-05", category: "購物", photos: [1] })] }] });
   q("#ai-text").value = "收據和車票"; q("#ai-form").requestSubmit();
   for (var m = 0; m < 60 && q("#flight-overlay").hidden; m++) await wait(100);
-  out.混合 = { 交通開了: !q("#flight-overlay").hidden, 編號: qa("#flight-form .batch-tabs:not([hidden]) .rm-chip").map(c => c.textContent.trim()) };
+  out.混合 = { 交通開了: !q("#flight-overlay").hidden, 編號: qa("#flight-overlay .batch-bar:not([hidden]) .batch-tabs .rm-chip").map(c => c.textContent.trim()) };
   ok("收據＋車票 → 一批 3 張:1 交通、2 花費、3 花費", out.混合.交通開了 && out.混合.編號.length === 3 && /交通/.test(out.混合.編號[0]) && /花費/.test(out.混合.編號[2]), out.混合);
   q("#flight-overlay [data-batch-save]").click();
   for (var m2 = 0; m2 < 60 && calls(/resource=expenses/, "POST").length - ex2 < 2; m2++) await wait(100);
@@ -147,7 +148,7 @@ return (async function () {
         Object.assign({}, base, { title: "渋谷本店", amount: 21035, currency: "JPY", date: "2026-10-05", category: "購物", photos: [2] })] }] });
   q("#ai-text").value = ""; q("#ai-form").requestSubmit();
   for (var m3 = 0; m3 < 60 && q("#flight-overlay").hidden; m3++) await wait(100);
-  out.四張 = qa("#flight-form .batch-tabs:not([hidden]) .rm-chip").map(c => c.textContent.trim());
+  out.四張 = qa("#flight-overlay .batch-bar:not([hidden]) .batch-tabs .rm-chip").map(c => c.textContent.trim());
   ok("Klook＋收據＋車票 → 一批 4 張:交通、許願、花費、花費", out.四張.length === 4 && /交通/.test(out.四張[0]) && /許願/.test(out.四張[1]) && /花費/.test(out.四張[3]), out.四張);
   q("#flight-overlay [data-batch-save]").click();
   for (var m4 = 0; m4 < 80 && calls(/resource=expenses/, "POST").length - ex3 < 2; m4++) await wait(100);
