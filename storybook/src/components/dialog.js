@@ -16,6 +16,7 @@ let uid = 0;
  * 對話框（Figma「dialogue」）
  * title：標題；description：標題下的說明（Show descriptions：給 "" 就不顯示）
  * close：右上角關閉鈕（Show close button）
+ * confirmColor：送出那顆馬克筆的顏色（"primary"｜"error"：刪除、不能復原的動作用紅色）
  * cancel／confirm：下面兩顆按鈕的字（Show actions：兩個都給 "" 就整排不顯示；只給一個就只有那一顆）
  * content：中間的內容（HTML 字串，自由替換，例如 textAreaHTML()、sectionTitleHTML()＋fieldHTML()）
  * drawn：標題的螢光筆一開始就畫好（false＝打開時再由左往右畫出來）
@@ -26,13 +27,14 @@ export function dialogHTML({
   close = true,
   cancel = "取消",
   confirm = "送出許願",
+  confirmColor = "primary",
   content = "",
   drawn = true,
   label = "",
 } = {}) {
   const id = `ds-dialog-${++uid}`;
   const actions = cancel || confirm
-    ? `<div class="ds-dialog__actions">${cancel ? buttonHTML({ label: cancel, color: "secondary", variant: "text", size: "md", leadingIcon: false }).replace('class="ds-btn', 'data-dialog="cancel" class="ds-btn') : ""}${confirm ? markerButtonHTML({ label: confirm, size: "lg" }).replace('class="ds-marker', 'data-dialog="confirm" class="ds-marker') : ""}</div>`
+    ? `<div class="ds-dialog__actions">${cancel ? buttonHTML({ label: cancel, color: "secondary", variant: "text", size: "md", leadingIcon: false }).replace('class="ds-btn', 'data-dialog="cancel" class="ds-btn') : ""}${confirm ? markerButtonHTML({ label: confirm, color: confirmColor, size: "lg" }).replace('class="ds-marker', 'data-dialog="confirm" class="ds-marker') : ""}</div>`
     : "";
   const mods = (close ? " ds-dialog--closable" : "") + (description ? " ds-dialog--has-desc" : "") + (actions ? " ds-dialog--has-actions" : "");
   return `<div class="ds-dialog${mods}" role="dialog" aria-modal="true" aria-labelledby="${id}-title"${description ? ` aria-describedby="${id}-desc"` : ""}${label ? ` aria-label="${esc(label)}"` : ""}>
@@ -82,6 +84,18 @@ export function wireDialog(root = document) {
       };
       scroll.addEventListener("scroll", fade, { passive: true });
       new ResizeObserver(fade).observe(wrap.firstElementChild);
+    }
+    // 內容超出對話框高度（中間那段出現捲軸）→ 下面那排按鈕加陰影（Figma 162768:53950 actions：Elevation/surface/medium）；
+    // 沒超出就不加（12-10 Lulu）。框的大小、內容變了都重算一次
+    if (scroll && d.querySelector(".ds-dialog__actions")) {
+      const ro = new ResizeObserver(() => check());
+      const watch = () => [scroll, ...scroll.children].forEach((n) => ro.observe(n));
+      const check = () => d.classList.toggle("ds-dialog--overflow", scroll.scrollHeight > scroll.clientHeight + 1);
+      watch();
+      new MutationObserver(() => { watch(); check(); }).observe(scroll, { childList: true, subtree: true });
+      // 保險：一捲動就再算一次（分頁在背景時瀏覽器可能先不量大小）
+      scroll.addEventListener("scroll", check, { passive: true });
+      check();
     }
   });
   wireWiggle(root);

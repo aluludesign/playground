@@ -7,6 +7,7 @@
  *           右上角關閉鈕（Button：Icon Outlined、Secondary、xs、cross），貼著標題那列的右邊、往上 8
  *   內容：自由替換（Figma「containt replaced」）
  *   按鈕：靠右，取消（Button Text、Secondary、md）＋送出（馬克筆按鈕 lg），間距 comp/dialog/actions-gap
+ *          內容超出、出現捲軸時，這排加陰影 Elevation/surface/medium（沒超出就沒有）
  *
  * 外框的抖動線由 wiggle.js 畫（.ds-wiggle-border），底紋由 pattern.css 畫（.ds-pattern）。
  */
@@ -147,6 +148,14 @@
   align-items: flex-start;
   justify-content: flex-end;
   gap: var(--ds-comp-dialog-actions-gap);
+}
+/* 內容超出、中間出現捲軸時（wireDialog 加 .ds-dialog--overflow），按鈕那排浮在內容上面：陰影 Elevation/surface/medium
+ * （Figma 162768:53950 的 actions）。只留往上那一段（clip-path 切掉左右和下面），不會跑到對話框外面 */
+.ds-dialog--overflow .ds-dialog__actions {
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--ds-elevation-surface-medium);
+  clip-path: inset(-48px 0 0 0);
 }
 
 /* ---------- 打開／關起來（openDialog／closeDialog） ---------- */

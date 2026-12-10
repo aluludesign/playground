@@ -2405,16 +2405,17 @@ function t9({
   close: t = !0,
   cancel: n = "取消",
   confirm: o = "送出許願",
-  content: i = "",
-  drawn: s = !0,
-  label: r = ""
+  confirmColor: i = "primary",
+  content: s = "",
+  drawn: r = !0,
+  label: d = ""
 } = {}) {
-  const d = `ds-dialog-${++s6}`, a = n || o ? `<div class="ds-dialog__actions">${n ? y({ label: n, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'data-dialog="cancel" class="ds-btn') : ""}${o ? C1({ label: o, size: "lg" }).replace('class="ds-marker', 'data-dialog="confirm" class="ds-marker') : ""}</div>` : "";
-  return `<div class="ds-dialog${(t ? " ds-dialog--closable" : "") + (e ? " ds-dialog--has-desc" : "") + (a ? " ds-dialog--has-actions" : "")}" role="dialog" aria-modal="true" aria-labelledby="${d}-title"${e ? ` aria-describedby="${d}-desc"` : ""}${r ? ` aria-label="${X(r)}"` : ""}>
+  const a = `ds-dialog-${++s6}`, c = n || o ? `<div class="ds-dialog__actions">${n ? y({ label: n, color: "secondary", variant: "text", size: "md", leadingIcon: !1 }).replace('class="ds-btn', 'data-dialog="cancel" class="ds-btn') : ""}${o ? C1({ label: o, color: i, size: "lg" }).replace('class="ds-marker', 'data-dialog="confirm" class="ds-marker') : ""}</div>` : "";
+  return `<div class="ds-dialog${(t ? " ds-dialog--closable" : "") + (e ? " ds-dialog--has-desc" : "") + (c ? " ds-dialog--has-actions" : "")}" role="dialog" aria-modal="true" aria-labelledby="${a}-title"${e ? ` aria-describedby="${a}-desc"` : ""}${d ? ` aria-label="${X(d)}"` : ""}>
 <div class="ds-dialog__body ds-pattern ds-pattern--bright ds-wiggle-border"><div class="ds-dialog__inner">
-<div class="ds-dialog__header"><div class="ds-dialog__title-row"><div class="ds-dialog__title" role="heading" aria-level="2" id="${d}-title">${V({ drawn: s, color: "primary" })}<span class="ds-dialog__title-text">${X(C)}</span></div>${t ? y({ label: "關閉", color: "secondary", variant: "icon-outlined", size: "xs", icon: i6 }).replace('class="ds-btn', 'data-dialog="close" class="ds-dialog__close ds-btn') : ""}</div>${e ? `<div class="ds-dialog__desc-wrap"><p class="ds-dialog__desc" id="${d}-desc">${X(e)}</p></div>` : ""}</div>
-<div class="ds-dialog__scroll">${i ? `<div class="ds-dialog__content">${i}</div>` : ""}</div>
-${a}
+<div class="ds-dialog__header"><div class="ds-dialog__title-row"><div class="ds-dialog__title" role="heading" aria-level="2" id="${a}-title">${V({ drawn: r, color: "primary" })}<span class="ds-dialog__title-text">${X(C)}</span></div>${t ? y({ label: "關閉", color: "secondary", variant: "icon-outlined", size: "xs", icon: i6 }).replace('class="ds-btn', 'data-dialog="close" class="ds-dialog__close ds-btn') : ""}</div>${e ? `<div class="ds-dialog__desc-wrap"><p class="ds-dialog__desc" id="${a}-desc">${X(e)}</p></div>` : ""}</div>
+<div class="ds-dialog__scroll">${s ? `<div class="ds-dialog__content">${s}</div>` : ""}</div>
+${c}
 </div></div></div>`;
 }
 function r6({ text: C = "淺草寺", icon: e = !1, level: t = 3 } = {}) {
@@ -2440,6 +2441,12 @@ function l6(C = document) {
         o.style.height = s - r + "px", o.style.setProperty("--dialog-desc-collapse", (r / s).toFixed(3));
       };
       n.addEventListener("scroll", i, { passive: !0 }), new ResizeObserver(i).observe(o.firstElementChild);
+    }
+    if (n && t.querySelector(".ds-dialog__actions")) {
+      const i = new ResizeObserver(() => r()), s = () => [n, ...n.children].forEach((d) => i.observe(d)), r = () => t.classList.toggle("ds-dialog--overflow", n.scrollHeight > n.clientHeight + 1);
+      s(), new MutationObserver(() => {
+        s(), r();
+      }).observe(n, { childList: !0, subtree: !0 }), n.addEventListener("scroll", r, { passive: !0 }), r();
     }
   }), D(C);
 }

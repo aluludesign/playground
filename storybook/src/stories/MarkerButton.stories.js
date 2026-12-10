@@ -6,7 +6,7 @@ const USAGE = `import { markerButtonHTML } from "./components/marker-button.js";
 
 el.innerHTML = markerButtonHTML({
   label: "送出許願",
-  color: "primary",   // "primary" | "secondary"
+  color: "primary",   // "primary" | "secondary" | "error"（刪除、不能復原的動作）
   size: "lg",         // "lg" | "md" | "sm"
   trailingIcon: false, // 後面加往下的三角形
   disabled: false,     // disabled 一律灰色
@@ -38,6 +38,14 @@ ${row("hover", { color: "secondary", state: "hover" })}
 ${row("focus", { color: "secondary", state: "focus" })}
 </tbody></table></section>
 
+<section class="tk"><h2>error</h2>
+<p class="note">刪除、不能復原的動作用紅色。</p>
+<table><thead><tr><th>state</th><th>lg</th><th>md</th><th>sm</th></tr></thead><tbody>
+${row("default", { color: "error", label: "刪除" })}
+${row("hover", { color: "error", label: "刪除", state: "hover" })}
+${row("focus", { color: "error", label: "刪除", state: "focus" })}
+</tbody></table></section>
+
 <section class="tk"><h2>disable（shared）</h2>
 <p class="note">disabled 時不分顏色，一律是灰色（<code>on disable</code>）。</p>
 <table><thead><tr><th>state</th><th>lg</th><th>md</th><th>sm</th></tr></thead><tbody>
@@ -52,10 +60,10 @@ ${row("只有 icon", { trailingIcon: true, showLabel: false })}
 
 <section class="tk"><h2>Token</h2>
 <table><thead><tr><th>用在</th><th>token</th></tr></thead><tbody>
-<tr><td class="al">顏色</td><td><code class="var">--ds-sys-color-primary</code>／<code class="var">--ds-sys-color-secondary</code>／disabled <code class="var">--ds-sys-color-on-disable</code></td></tr>
+<tr><td class="al">顏色</td><td><code class="var">--ds-sys-color-primary</code>／<code class="var">--ds-sys-color-secondary</code>／<code class="var">--ds-sys-color-error</code>／disabled <code class="var">--ds-sys-color-on-disable</code></td></tr>
 <tr><td class="al">右端深色筆跡</td><td><code class="var">--ds-sys-color-opacity-opacity-primary-150</code>（disabled 用 on disable）</td></tr>
 <tr><td class="al">每一塊的透明度</td><td><code class="var">--ds-comp-btn-marker-opacity</code></td></tr>
-<tr><td class="al">字</td><td><code class="var">--ds-sys-color-on-primary</code>・lg Body/lg/extra-bold・md label/lg/regular・sm label/sm/regular</td></tr>
+<tr><td class="al">字</td><td><code class="var">--ds-sys-color-on-primary</code>（error 用 <code class="var">--ds-sys-color-on-error</code>）・lg Body/lg/extra-bold・md label/lg/regular・sm label/sm/regular</td></tr>
 <tr><td class="al">hover</td><td>字疊 <code class="var">--ds-sys-color-opacity-opacity-primary-50</code></td></tr>
 <tr><td class="al">內距</td><td>lg <code class="var">--ds-sys-spacing-sm</code>／<code class="var">--ds-sys-spacing-xs</code>・md <code class="var">--ds-sys-spacing-2xs</code>／<code class="var">--ds-sys-spacing-xs</code>・sm <code class="var">--ds-sys-spacing-2xs</code></td></tr>
 <tr><td class="al">icon</td><td><code class="var">--ds-comp-btn-marker-icon</code>，和字間距 <code class="var">--ds-sys-spacing-md</code></td></tr>

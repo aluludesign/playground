@@ -13,6 +13,7 @@ const layer = openDialog(dialogHTML({
   close: true,               // Show close button
   cancel: "取消",            // Show actions：cancel、confirm 都給 "" 就整排不顯示
   confirm: "送出",
+  confirmColor: "primary",   // 刪除、不能復原的動作用 "error"（紅色馬克筆）
   content: dialogSectionHTML({ title: "淺草寺", content: fieldHTML({ label: "項目" }) }),
 }));
 wireField(layer);
@@ -52,6 +53,7 @@ export const 全部 = {
 <tr><td class="nm">沒有說明</td><td class="dg-cell">${dialogHTML({ title: "淺草寺", content: WISH() })}</td></tr>
 <tr><td class="nm">沒有關閉鈕</td><td class="dg-cell">${dialogHTML({ title: "淺草寺", description: "desicriptions", close: false, content: WISH() })}</td></tr>
 <tr><td class="nm">內容很長<br>（這裡限高 420，捲捲看）</td><td class="dg-cell">${dialogHTML({ title: "淺草寺", description: "不選地點也能許願，願望地圖上不會出現地點指標。", confirm: "送出", content: SECTIONS() }).replace('class="ds-dialog', 'style="--dialog-max-height:420px" class="ds-dialog')}</td></tr>
+<tr><td class="nm">刪除、不能復原<br>（confirmColor: "error"）</td><td class="dg-cell">${dialogHTML({ title: "刪除這個願望?", description: "「淺草寺」會從許願清單刪掉,刪掉後沒辦法復原。", confirm: "刪除", confirmColor: "error" })}</td></tr>
 <tr><td class="nm">沒有按鈕</td><td class="dg-cell">${dialogHTML({ title: "淺草寺", description: "desicriptions", cancel: "", confirm: "", content: WISH() })}</td></tr>
 </tbody></table></section>
 
