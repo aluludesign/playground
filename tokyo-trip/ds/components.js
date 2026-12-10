@@ -2442,8 +2442,14 @@ function l6(C = document) {
       };
       n.addEventListener("scroll", i, { passive: !0 }), new ResizeObserver(i).observe(o.firstElementChild);
     }
+    if (n) {
+      const i = () => t.classList.toggle("ds-dialog--scrolled", n.scrollTop > 0);
+      n.addEventListener("scroll", i, { passive: !0 }), i();
+    }
     if (n && t.querySelector(".ds-dialog__actions")) {
-      const i = new ResizeObserver(() => r()), s = () => [n, ...n.children].forEach((d) => i.observe(d)), r = () => t.classList.toggle("ds-dialog--overflow", n.scrollHeight > n.clientHeight + 1);
+      const i = new ResizeObserver(() => r()), s = () => [n, ...n.children].forEach((d) => i.observe(d)), r = () => {
+        t.classList.toggle("ds-dialog--overflow", n.scrollHeight > n.clientHeight + 1), t.classList.toggle("ds-dialog--at-end", n.scrollTop + n.clientHeight >= n.scrollHeight - 1);
+      };
       s(), new MutationObserver(() => {
         s(), r();
       }).observe(n, { childList: !0, subtree: !0 }), n.addEventListener("scroll", r, { passive: !0 }), r();
