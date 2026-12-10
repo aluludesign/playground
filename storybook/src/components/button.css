@@ -3,7 +3,7 @@
  * 全部照 Figma「Button」（node 160985:2196），尺寸、間距、圓角、顏色都吃 token。
  *   Color：Primary / Secondary / Tertiary / Error / White
  *   Style：Filled / Outlined / Text / Icon Filled / Icon Outlined
- *   Size ：md / sm / xs
+ *   Size ：md / sm / xs，另外補 lg（Figma 沒有；12-10 Lulu 要許願牆「選要加進行程」那顆用 lg）
  *   State：Enabled / Hovered / Focused / Pressed / Disabled
  *
  * 結構：
@@ -14,7 +14,7 @@
  *   </button>
  *   顏色：ds-btn--secondary / --tertiary / --error / --white（不加就是 Primary）
  *   樣式：ds-btn--outlined / --text / --icon / --icon-outlined / --icon-plain（不加就是 Filled）
- *   尺寸：ds-btn--sm / --xs（不加就是 md）
+ *   尺寸：ds-btn--lg / --sm / --xs（不加就是 md）
  *
  * 圖層：
  *   ::before = 底色＋外框線＋State layer（同色疊 8%／10%，用漸層疊在底色上）
@@ -147,6 +147,22 @@
 }
 
 /* ---------- 尺寸 ---------- */
+/* lg：Figma 的 Button 只有 md／sm／xs。照 Dynamic Iris lg 的跳法往上一級：
+ * 上下 padding md→xl、文字 label/md→label/lg、行高 18→20；左右照 md 的「上下的兩倍」。
+ * 高度 = 12 + 20 + 12 = 44。圓角吃 token 裡已經有的 btn/normal/lg/radius、btn/icon/lg/radius。 */
+.ds-btn--lg {
+  --btn-pad-y: var(--ds-sys-spacing-xl);
+  --btn-pad-x: var(--ds-sys-spacing-4xl);
+  --btn-icon-pad: var(--ds-sys-spacing-xl);
+  --btn-radius: var(--ds-comp-btn-normal-lg-radius);
+  --btn-icon-radius: var(--ds-comp-btn-icon-lg-radius);
+  --btn-height: calc(var(--btn-pad-y) * 2 + var(--btn-line-height));
+  --btn-font-size: var(--ds-sys-font-size-label-lg);
+  --btn-line-height: 20px; /* 跟 Iris lg 一樣 */
+  --btn-grow-y: calc(var(--ds-sys-spacing-2xl) - var(--ds-sys-spacing-xl));
+  --btn-grow-x: calc(var(--ds-sys-spacing-5xl) - var(--ds-sys-spacing-4xl));
+  --btn-icon-grow: calc(var(--ds-sys-spacing-2xl) - var(--ds-sys-spacing-xl));
+}
 .ds-btn--sm {
   --btn-pad-y: var(--ds-sys-spacing-sm);
   --btn-pad-x: var(--ds-sys-spacing-xl);

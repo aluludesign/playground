@@ -8082,7 +8082,8 @@
     /* 自訂的那種:一個人一段,名字和金額不拆開換行 */
     const whoShared = custom ? ps.map(p => '<span class="nw">' + esc(nameOf(p) + " " + inCur(e.currency, sh[p])) + "</span>").join("、")
       : esc(ps.length === IDS.length ? "全員均分" : ps.map(nameOf).join("、") + " 均分");
-    const payer = e.payerId ? esc(nameOf(e.payerId)) + " 付" : '<span style="color:var(--warn)">未指定付款人</span>';
+    /* 沒指定付款人用紅字(12-10 Lulu:原本的 --warn 在卡片上看起來跟一般字差不多) */
+    const payer = e.payerId ? esc(nameOf(e.payerId)) + " 付" : '<span style="color:var(--neg)">未指定付款人</span>';
     const v = toTWD(e);
     /* 還沒送出的:講清楚它還在手機上;送不出去的講原因。按鈕只給「取消這筆」(和再送一次)——
        改的話要等它送到 Notion,不然會改到一筆 Notion 還沒有的東西 */

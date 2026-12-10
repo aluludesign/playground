@@ -17,7 +17,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
  * 產生 Button 的 HTML（對應 Figma「Button」的屬性）。
  * color:   "primary" | "secondary" | "tertiary" | "error" | "white"
  * variant: "filled" | "outlined" | "text" | "icon" | "icon-outlined" | "icon-plain"（只有 icon、沒有圓圈和底；12-08 Lulu）
- * size:    "md" | "sm" | "xs"
+ * size:    "lg" | "md" | "sm" | "xs"（lg 是 Figma 沒有、另外補的，12-10）
  * state:   只給文件頁固定顯示用（"hover" | "focus" | "pressed"）
  * icon / trailingIconSvg：換 icon 時傳 svg 字串（記得加 class="ds-btn__icon"）
  */
