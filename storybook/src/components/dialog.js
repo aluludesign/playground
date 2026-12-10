@@ -87,10 +87,20 @@ export function wireDialog(root = document) {
     }
     // 內容超出對話框高度（中間那段出現捲軸）→ 下面那排按鈕加陰影（Figma 162768:53950 actions：Elevation/surface/medium）；
     // 沒超出就不加（12-10 Lulu）。框的大小、內容變了都重算一次
+    // 往上捲了：上面伸出去那段藏起來（見 dialog.css --dialog-shadow-room）
+    if (scroll) {
+      const top = () => d.classList.toggle("ds-dialog--scrolled", scroll.scrollTop > 0);
+      scroll.addEventListener("scroll", top, { passive: true });
+      top();
+    }
     if (scroll && d.querySelector(".ds-dialog__actions")) {
       const ro = new ResizeObserver(() => check());
       const watch = () => [scroll, ...scroll.children].forEach((n) => ro.observe(n));
-      const check = () => d.classList.toggle("ds-dialog--overflow", scroll.scrollHeight > scroll.clientHeight + 1);
+      const check = () => {
+        d.classList.toggle("ds-dialog--overflow", scroll.scrollHeight > scroll.clientHeight + 1);
+        // 捲到底了：下面伸出去那段不用藏（最後一個東西的陰影畫得出來）
+        d.classList.toggle("ds-dialog--at-end", scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1);
+      };
       watch();
       new MutationObserver(() => { watch(); check(); }).observe(scroll, { childList: true, subtree: true });
       // 保險：一捲動就再算一次（分頁在背景時瀏覽器可能先不量大小）

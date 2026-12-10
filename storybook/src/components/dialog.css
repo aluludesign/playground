@@ -49,6 +49,9 @@
  * 說明在原地淡出：往上捲內容時，說明一邊變淡、一邊把自己的高度讓出來給內容（從下往上收，上緣不動） */
 .ds-dialog__header {
   flex: none;
+  /* 捲動區往上伸進來一段（見下面 --dialog-shadow-room），標題區疊在它上面，點得到關閉鈕 */
+  position: relative;
+  z-index: 1;
   padding: var(--ds-comp-dialog-padding) var(--ds-comp-dialog-padding) 0;
 }
 /* 沒有說明時，標題下面一樣留 header-gap：捲動內容被切在標題下 8，不會貼著標題 */
@@ -58,24 +61,45 @@
 
 /* 中：內容，內容太長時只有這一段捲動；和標題區隔 comp/dialog/gap */
 .ds-dialog__scroll {
+  /* 不切內容的陰影（12-10 Lulu「不要切陰影」）：捲動框會把裡面東西的陰影切在框邊。
+   * 所以框往上（有按鈕時也往下）多伸 shadow-room（24，Elevation/surface/medium 往外暈開的範圍），再用同樣的內距推回來：
+   * 內容位置不變，陰影有地方畫。捲動中才用遮罩把伸出去那段藏起來，內容照舊切在原本的邊上 */
+  --dialog-shadow-room: var(--ds-sys-spacing-4xl);
+  margin-top: calc(-1 * var(--dialog-shadow-room));
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   /* 上：有說明＝說明和內容的間距；沒有＝標題和內容的間距（標題區下面已經有 header-gap）
    * 下：有按鈕＝內容和按鈕的間距；沒有＝外框內距 */
-  padding: calc(var(--ds-comp-dialog-gap) - var(--ds-comp-dialog-header-gap)) var(--ds-comp-dialog-padding) var(--ds-comp-dialog-padding);
+  padding: calc(var(--ds-comp-dialog-gap) - var(--ds-comp-dialog-header-gap) + var(--dialog-shadow-room)) var(--ds-comp-dialog-padding) var(--ds-comp-dialog-padding);
   overflow-y: auto;
   /* 順順地滑：捲到頭／底不彈跳（iPhone 的橡皮筋效果關掉），也不會帶動後面的頁面 */
   overscroll-behavior: none;
 }
 .ds-dialog--has-desc .ds-dialog__scroll {
-  padding-top: var(--ds-comp-dialog-gap);
+  padding-top: calc(var(--ds-comp-dialog-gap) + var(--dialog-shadow-room));
+}
+/* 往上捲了：伸出去那段（標題區底下）藏起來，內容切在原本的位置 */
+.ds-dialog--scrolled .ds-dialog__scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--dialog-shadow-room), #000 var(--dialog-shadow-room));
+  mask-image: linear-gradient(to bottom, transparent var(--dialog-shadow-room), #000 var(--dialog-shadow-room));
 }
 /* 有按鈕時，內容和按鈕的間距 comp/dialog/gap 放在按鈕那排的上面（.ds-dialog__actions padding-top），不放在捲動區裡：
  * 捲動時內容被切在按鈕上面 16，不會貼著按鈕（12-10 Lulu「這裡面的 top padding 16」）；沒捲動時一樣是 16 */
+/* 12-10 Lulu：內容最後和下面按鈕那排隔 24（Figma 內容區 padding 24），不要貼著按鈕。
+ * 下面一樣多伸 shadow-room 給陰影；還沒捲到底時，伸出去那段（按鈕那排後面）藏起來 */
 .ds-dialog--has-actions .ds-dialog__scroll {
-  padding-bottom: 0;
+  margin-bottom: calc(-1 * var(--dialog-shadow-room));
+  padding-bottom: calc(var(--ds-sys-spacing-4xl) + var(--dialog-shadow-room));
+}
+.ds-dialog--has-actions.ds-dialog--overflow:not(.ds-dialog--at-end) .ds-dialog__scroll {
+  -webkit-mask-image: linear-gradient(to top, transparent var(--dialog-shadow-room), #000 var(--dialog-shadow-room));
+  mask-image: linear-gradient(to top, transparent var(--dialog-shadow-room), #000 var(--dialog-shadow-room));
+}
+.ds-dialog--has-actions.ds-dialog--overflow.ds-dialog--scrolled:not(.ds-dialog--at-end) .ds-dialog__scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--dialog-shadow-room), #000 var(--dialog-shadow-room), #000 calc(100% - var(--dialog-shadow-room)), transparent calc(100% - var(--dialog-shadow-room)));
+  mask-image: linear-gradient(to bottom, transparent var(--dialog-shadow-room), #000 var(--dialog-shadow-room), #000 calc(100% - var(--dialog-shadow-room)), transparent calc(100% - var(--dialog-shadow-room)));
 }
 
 /* 說明：在標題下 header-gap 的位置。捲動時 wireDialog 會把 --dialog-desc-collapse（0–1）調上去，高度從下往上收 */
@@ -143,6 +167,9 @@
 
 .ds-dialog__actions {
   flex: none;
+  /* 捲動區往下伸到這排後面，這排疊在上面，按鈕點得到 */
+  position: relative;
+  z-index: 1;
   padding: var(--ds-comp-dialog-gap) var(--ds-comp-dialog-padding) var(--ds-comp-dialog-padding);
   display: flex;
   align-items: flex-start;
@@ -150,12 +177,9 @@
   gap: var(--ds-comp-dialog-actions-gap);
 }
 /* 內容超出、中間出現捲軸時（wireDialog 加 .ds-dialog--overflow），按鈕那排浮在內容上面：陰影 Elevation/surface/medium
- * （Figma 162768:53950 的 actions）。只留往上那一段（clip-path 切掉左右和下面），不會跑到對話框外面 */
+ * （Figma 162768:53950 的 actions）。陰影不切 */
 .ds-dialog--overflow .ds-dialog__actions {
-  position: relative;
-  z-index: 1;
   box-shadow: var(--ds-elevation-surface-medium);
-  clip-path: inset(-48px 0 0 0);
 }
 
 /* ---------- 打開／關起來（openDialog／closeDialog） ---------- */

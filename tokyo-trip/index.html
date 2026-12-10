@@ -2897,6 +2897,8 @@
         <label class="rm-chip"><input type="radio" name="xe-split" id="xe-split-diff" value="diff">各自設定</label>
       </div></div>
     <div class="grid2" id="xe-split-each" hidden></div>
+    <!-- 12-10 Lulu:總金額有小數點才出現。自動平分要不要分到小數點;預設勾。不勾就每格整數、最後一格補零頭 -->
+    <div class="who" id="xe-split-dec-row" hidden><label class="rm-chip"><input type="checkbox" id="xe-split-dec" checked>小數點也平分</label></div>
     <p class="st-hint" id="xe-split-note" hidden></p>
     <div class="fld"><label class="rm-label" for="xe-note">備註</label><input class="rm-input" type="text" id="xe-note" placeholder="可留白"></div>
     <div class="err" id="xe-err" hidden></div>
@@ -10969,45 +10971,63 @@
     const sp = split || {}, custom = participants.some(p => sp[p] !== undefined);
     el("xe-split-same").checked = !custom; el("xe-split-diff").checked = custom;
     el("xe-split-each").innerHTML = MEMBERS.map(m => '<div class="fld" data-split-row="' + esc(m.id) + '"><label class="rm-label" for="xe-sp-' + esc(m.id) + '">' + esc(nameOf(m.id)) + "</label>" +
-      '<input class="rm-input" type="number" inputmode="decimal" min="0" step="any" id="xe-sp-' + esc(m.id) + '" data-split-amt="' + esc(m.id) + '" value="' +
-      (custom && sp[m.id] !== undefined && participants.includes(m.id) ? sp[m.id] : "") + '"></div>').join("");
+      '<input class="rm-input" type="number" inputmode="decimal" min="0" step="any" id="xe-sp-' + esc(m.id) + '" data-split-amt="' + esc(m.id) + '"' +
+      (custom && sp[m.id] !== undefined && participants.includes(m.id) ? ' data-typed="1" value="' + sp[m.id] + '"' : ' value=""') + "></div>").join("");
     syncExpSplit();
   }
   /* 「各自設定」的格子:只露勾了的人;淡字是「不填會分到多少」;下面一句講剩多少給幾個人平分 */
   const expWho = () => Array.prototype.map.call(el("xe-who").querySelectorAll("input:checked"), i => i.value);
-  function expSplitInput() {
+  /* typedOnly:只算使用者自己打的格子(自動填的不算),用來重新分剩下的錢 */
+  function expSplitInput(typedOnly) {
     const out = {};
     if (!el("xe-split-diff").checked) return out;
-    expWho().forEach(p => { const i = el("xe-sp-" + p), v = i && i.value.trim(); if (v !== "" && v != null && isFinite(v)) out[p] = Math.max(0, +v); });
+    expWho().forEach(p => { const i = el("xe-sp-" + p), v = i && i.value.trim();
+      if (typedOnly && !(i && i.dataset.typed)) return;
+      if (v !== "" && v != null && isFinite(v)) out[p] = Math.max(0, +v); });
     return out;
   }
+  /* 12-10 Lulu:填了第一個人 → 剩下的人自動平分、直接填進格子;再填第二個人 → 剩下的再平分,以此類推。
+     自己打過的格子(data-typed)不動;清空就變回自動。自動的那幾格取整數、最後一格吃掉零頭,加起來剛好等於這筆 */
   function syncExpSplit() {
     const diff = el("xe-split-diff").checked, ps = expWho(), cur = el("xe-cur").value;
-    const amount = Math.abs(parseFloat(el("xe-amount").value) || 0), sp = expSplitInput();
+    const amount = Math.abs(parseFloat(el("xe-amount").value) || 0), sp = expSplitInput(true);
     el("xe-split-each").hidden = !diff;
     document.querySelectorAll("[data-split-row]").forEach(r => { r.hidden = !ps.includes(r.dataset.splitRow); });
-    const sh = shareMap(amount, ps, sp);
-    /* 「不填會分多少」寫在標籤上 —— 設計系統的輸入框空著的時候標籤就躺在格子裡,淡字(placeholder)根本看不到 */
-    ps.forEach(p => {
-      const i = el("xe-sp-" + p), lb = i && i.closest(".fld").querySelector("label");
-      if (!i) return;
-      i.placeholder = sh[p] !== undefined ? String(Math.round(sh[p] * 100) / 100) : "";
-      if (lb) lb.textContent = nameOf(p) + (i.value.trim() === "" && sh[p] !== undefined ? " · 平分 " + inCur(cur, sh[p]) : "");
+    /* 這個勾只在總金額有小數點時出現(12-10 Lulu);總額是整數 → 每格整數,最後一格補零頭 */
+    const hasDec = Math.round(amount * 100) % 100 !== 0;
+    const autos = ps.filter(p => !(p in sp) && el("xe-sp-" + p)), dec = hasDec && el("xe-split-dec").checked;
+    el("xe-split-dec-row").hidden = !diff || !hasDec;
+    const left = Math.max(0, amount - Object.keys(sp).reduce((t, k) => t + sp[k], 0));
+    let given = 0;
+    autos.forEach((p, n) => {
+      const i = el("xe-sp-" + p);
+      /* 勾「小數點也平分」:每格分到小數第 2 位;不勾:每格整數。兩種都是最後一格補零頭,加起來剛好等於這筆 */
+      const each = dec ? Math.floor(left / autos.length * 100) / 100 : Math.floor(left / autos.length);
+      const v = n < autos.length - 1 ? each : Math.round((left - given) * 100) / 100;
+      given += v;
+      i.value = diff && amount ? String(v) : "";
+      i.placeholder = "";
     });
+    ps.forEach(p => { const i = el("xe-sp-" + p), lb = i && i.closest(".fld").querySelector("label"); if (lb) lb.textContent = nameOf(p); });
     const note = el("xe-split-note");
     if (!diff || !ps.length) { note.hidden = true; return; }
     const set = Object.keys(sp), sum = set.reduce((t, k) => t + sp[k], 0), rest = ps.length - set.length;
-    note.textContent = !set.length ? "沒填的人平分;一格都不填就是全部平分。"
+    note.textContent = !set.length ? "先填一個人,剩下的人會自動平分。"
       : sum > amount + 1 ? "設的金額加起來 " + inCur(cur, sum) + ",比這筆 " + inCur(cur, amount) + " 還多。"
-      : rest ? "剩下 " + inCur(cur, amount - sum) + " 給沒填的 " + rest + " 人平分,每人 " + inCur(cur, (amount - sum) / rest) + "。"
+      : rest ? ""
       : Math.abs(sum - amount) > 1 ? "每個人都填了,加起來 " + inCur(cur, sum) + ",跟這筆 " + inCur(cur, amount) + " 不一樣。"
       : "每個人都填了,加起來剛好 " + inCur(cur, amount) + "。";
-    note.hidden = false;
+    note.hidden = !note.textContent;
   }
-  ["xe-split-same", "xe-split-diff", "xe-cur"].forEach(id => el(id).addEventListener("change", syncExpSplit));
+  ["xe-split-same", "xe-split-diff", "xe-split-dec", "xe-cur"].forEach(id => el(id).addEventListener("change", syncExpSplit));
   el("xe-amount").addEventListener("input", syncExpSplit);
   el("xe-who").addEventListener("change", syncExpSplit);
-  el("xe-split-each").addEventListener("input", syncExpSplit);
+  /* 打了字的格子記成「自己填的」,清空就變回自動 */
+  el("xe-split-each").addEventListener("input", ev => {
+    const i = ev.target.closest && ev.target.closest("[data-split-amt]");
+    if (i) { if (i.value.trim() === "") delete i.dataset.typed; else i.dataset.typed = "1"; }
+    syncExpSplit();
+  });
   /* 存之前跟伺服器同一套規則:超過總額、或每個人都填了卻對不上,就講出來不存 */
   function expSplitErr(amount, ps, sp, cur) {
     const set = Object.keys(sp), sum = set.reduce((t, k) => t + sp[k], 0);
@@ -11052,7 +11072,7 @@
     if (!el("xe-date").value) return "要有日期。";
     const ps = expWho();
     if (!ps.length) return "至少要選一個人分攤。";
-    return expSplitErr(Math.abs(parseFloat(el("xe-amount").value) || 0), ps, expSplitInput(), el("xe-cur").value);
+    return expSplitErr(Math.abs(parseFloat(el("xe-amount").value) || 0), ps, expSplitInput(true), el("xe-cur").value);
   }
   /* 新的一筆:照表單記下來。photoNums:AI 說來自第幾張圖(手動記的是 null)。回 { title, lost } */
   async function expSaveNew(photoNums) {
@@ -11061,7 +11081,7 @@
     addExpense({
       id: uid(), date: el("xe-date").value, title, category: el("xe-cat").value,
       amount: Math.abs(parseFloat(el("xe-amount").value) || 0), currency: el("xe-cur").value,
-      payerId: el("xe-payer").value || null, participants: expWho(), split: expSplitInput(), note: el("xe-note").value.trim(),
+      payerId: el("xe-payer").value || null, participants: expWho(), split: expSplitInput(true), note: el("xe-note").value.trim(),
       photoIds, createdAt: new Date().toISOString(),
     });
     lastExpDate = el("xe-date").value;   /* 連記好幾筆通常是同一天 */
@@ -11088,7 +11108,7 @@
       currency: el("xe-cur").value,
       payerId: el("xe-payer").value || null,
       participants: expWho(),
-      split: expSplitInput(),
+      split: expSplitInput(true),
       note: el("xe-note").value.trim(),
     };
     closeExpEdit();
