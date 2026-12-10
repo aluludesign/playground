@@ -12849,7 +12849,8 @@
       return;
     }
     if (kind === "trips") {
-      c.innerHTML = '<h2 id="home-title">我的團</h2><p>讀取中…</p>';
+      /* 讀取中改成一支筆用草寫寫 loading(12-10 Lulu),跟其他區塊的載入中一樣 */
+      c.innerHTML = '<h2 id="home-title">我的團</h2>' + penLoadHTML("我的團讀取中");
       let trips = [];
       try { const b = await api("?resource=trips"); trips = b.trips || []; isAdmin = !!b.admin; }
       catch (e) {
@@ -12985,7 +12986,7 @@
     /* **最高權限:所有的團**(2026-10-02,Lulu)—— 隱藏(資料都在,成員看到「這一團暫時關閉了」)、
        取消隱藏、刪除(整團丟進 Notion 垃圾桶,30 天內可以在 Notion 救回來;要打團名確認) */
     if (kind === "admin") {
-      c.innerHTML = '<h2 id="home-title">管理所有團</h2><p>讀取中…</p>';
+      c.innerHTML = '<h2 id="home-title">管理所有團</h2>' + penLoadHTML("管理所有團讀取中");
       let all = [];
       try { all = (await api("?resource=admin")).trips || []; }
       catch (e) { c.innerHTML = '<h2 id="home-title">管理所有團</h2><div class="err">' + esc(e.message) + "</div>"; return; }
