@@ -3,7 +3,7 @@
  *   像用馬克筆塗出來的一條色塊：左右兩端是不規則的收筆，右端再疊一層較深的筆跡。
  *   每一塊（左收筆、中間、右收筆、深色筆跡）各自是 comp/btn/marker/opacity（88%）的透明度，疊在一起的地方會比較深。
  *
- *   color：primary（橘）／secondary（棕）；disabled 一律灰（on disable，Figma 的 shared）
+ *   color：primary（橘）／secondary（棕）／error（紅：刪除、不能復原的動作，12-10 Lulu）；disabled 一律灰（on disable，Figma 的 shared）
  *   size ：lg  內距 sm／xs、Body/lg/extra-bold（20/22、源泉圓體 B）
  *          md  內距 2xs／xs、label/lg/regular（16/20）
  *          sm  內距 2xs、label/sm/regular（12）
@@ -30,6 +30,11 @@
 
 .ds-marker--secondary {
   --marker-color: var(--ds-sys-color-secondary);
+}
+/* 紅色：刪除、不能復原的動作（Figma color=error）。右端深色筆跡跟 secondary 一樣沿用 opacity primary 150 */
+.ds-marker--error {
+  --marker-color: var(--ds-sys-color-error);
+  --marker-text: var(--ds-sys-color-on-error);
 }
 .ds-marker:disabled,
 .ds-marker.is-disabled {

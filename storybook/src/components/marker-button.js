@@ -14,7 +14,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 /**
  * 馬克筆按鈕（Figma shared comps「btn」）
- * color:  "primary" | "secondary"（disabled 時一律是灰色，Figma 的 shared）
+ * color:  "primary" | "secondary" | "error"（error＝刪除、不能復原的動作；disabled 時一律是灰色，Figma 的 shared）
  * size:   "lg" | "md" | "sm"
  * showLabel / trailingIcon：對應 Figma 的 Show label、Show Trailing icon（往下的三角形）
  * state:  只給文件頁固定顯示用（"hover" | "focus"）

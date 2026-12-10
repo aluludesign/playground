@@ -1228,8 +1228,9 @@
   .overlay{position:fixed; inset:0; z-index:60; display:flex; justify-content:center; padding:20px;
       overflow-y:auto; overscroll-behavior:contain;
       background:color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter:blur(6px);}
-    /* 刪除前的確認會疊在交通那張對話框上面,要比它高一層(Esc 也是先關最上面那張) */
-    #confirm-overlay{z-index:61;}
+    /* 刪除前的確認會疊在交通那張對話框上面,要比它高一層(Esc 也是先關最上面那張)。
+       12-10:首頁「管理所有團」也會叫它(刪整團),首頁那層是 80,所以拉到 90(還在整頁載入 100 下面) */
+    #confirm-overlay{z-index:90;}
     #pick-overlay{z-index:61;}
     .pk-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;}
     .pk-tile{position:relative; display:block; aspect-ratio:1; border-radius:var(--ds-sys-radius-sm); overflow:hidden; border:var(--ds-sys-border-xs) solid var(--line); cursor:pointer; background:var(--surface);}
@@ -1730,7 +1731,7 @@
     #m-loader .m-scrib{position:absolute; left:0; top:0; transition:opacity .4s ease;}
     /* 筆 36px(12-09 Lulu「筆再放大一點」:24 → 36);筆尖在 (5.25, 30.75) */
     #m-loader .m-scrib-pen{position:absolute; left:0; top:0; width:36px; height:36px; will-change:transform;}
-    #m-loader .m-scrib-pen svg{display:block; width:36px; height:36px; transform-origin:5.25px 30.75px;
+    #m-loader .m-scrib-pen svg{display:block; width:36px; height:36px; fill:var(--ds-sys-color-text-100); transform-origin:5.25px 30.75px;
       animation:mLoadShake .24s ease-in-out infinite alternate;}
     /* 12-09 Lulu「頁面最上方寫 Loading... 後面…會動」:三個點一個接一個跳起來。字型、大小照對話框標題(.signin h2) */
     #m-loader .m-load-say{position:absolute; left:0; right:0; top:calc(env(safe-area-inset-top, 0px) + 28px); z-index:1; margin:0; text-align:center;
@@ -1741,6 +1742,23 @@
     @keyframes mLoadDot{0%,60%,100%{translate:0 0; opacity:.35;} 30%{translate:0 -4px; opacity:1;}}
     @keyframes mLoadShake{0%{rotate:-5deg; translate:0 .6px;} 50%{rotate:3deg; translate:0 -.5px;} 100%{rotate:-2deg; translate:0 .4px;}}
     @media (prefers-reduced-motion: reduce){ #m-loader .m-scrib-pen svg, #m-loader .m-load-say i{animation:none;} #m-loader .m-load-say i{opacity:1;} }
+    /* 區塊裡的載入中(12-10 Lulu「讀取中… 改成一樣一支筆在畫線的動畫」):整頁那支筆的小版本。
+       一支 24px 的 icon_pen_outlined 用草寫寫出 loading,畫完淡掉再重畫。
+       線和筆用同一條路徑、同樣的等速,筆尖一直貼在線頭(線用 pathLength＋dashoffset,筆用 offset-path,兩個都照路徑長度走) */
+    .m-pen-load{position:relative; display:block; width:140px; height:48px; margin-top:8px;}
+    .m-pen-load .m-pl-line{position:absolute; left:0; top:0; width:140px; height:48px; overflow:visible; fill:none;
+      stroke:var(--ds-sys-color-primary); stroke-width:var(--ds-sys-border-xs); stroke-linecap:round; stroke-linejoin:round;
+      stroke-dasharray:1 2; animation:mPlDraw 3.2s linear infinite;}
+    .m-pen-load .m-pl-pen{position:absolute; left:0; top:0; width:24px; height:24px; offset-anchor:3.5px 20.5px; offset-rotate:0deg;
+      animation:mPlPen 3.2s linear infinite;}
+    .m-pen-load .m-pl-pen svg{display:block; width:24px; height:24px; fill:var(--ds-sys-color-text-100);
+      transform-origin:3.5px 20.5px; animation:mLoadShake .24s ease-in-out infinite alternate;}
+    .m-pen-load .m-pl-dot{fill:var(--ds-sys-color-primary); stroke:none; opacity:0; animation:mPlDot 3.2s linear infinite;}
+    @keyframes mPlDot{0%,74%{opacity:0;} 76%{opacity:1;} 92%,100%{opacity:0;}}
+    @keyframes mPlDraw{0%{stroke-dashoffset:1; opacity:1;} 75%{stroke-dashoffset:0; opacity:1;} 92%,100%{stroke-dashoffset:0; opacity:0;}}
+    @keyframes mPlPen{0%{offset-distance:0%;} 75%,100%{offset-distance:100%;}}
+    @media (prefers-reduced-motion: reduce){ .m-pen-load .m-pl-line, .m-pen-load .m-pl-dot, .m-pen-load .m-pl-pen, .m-pen-load .m-pl-pen svg{animation:none;}
+      .m-pen-load .m-pl-line{stroke-dashoffset:0;} .m-pen-load .m-pl-dot{opacity:1;} .m-pen-load .m-pl-pen{offset-distance:100%;} }
     /* 交通、花費、我是整頁捲動:iPhone 捲到底再往上推會整頁回彈,固定的頂列和底部導覽會被一起拉上去、下面露出一條白(Lulu 12-01 錄影)。
        新外框裡整頁不回彈;裡面自己會捲的區塊照舊 */
     html:has(body.member-ui), body.member-ui{overscroll-behavior:none;}
@@ -2061,6 +2079,8 @@
     /* 寬螢幕不要整排拉滿(12-08 Lulu「桌機版不要拉那麼長」):搜尋框、熱門地點那張、直接許願、景點卡、Google 清單最寬 480,靠左,
        右邊留給地圖。手機(比 480＋左右 16 窄)照舊左右貼齊。left/right 都有設時 max-width 會讓它靠左、右邊不管 */
     #m-ss-frame, #m-ss-sheet, #m-ss-direct, #m-ss-card, body.m-ws #ss-q-out.m-show-uikit{max-width:480px;}
+    /* 12-10 Lulu:寬螢幕改成放在畫面正中間(左右 margin auto,left/right/max-width 都有設時會置中);手機照舊左右貼齊 */
+    #m-ss-frame, #m-ss-sheet, #m-ss-direct, #m-ss-card, body.m-ws #ss-q-out.m-show-uikit{margin-left:auto; margin-right:auto;}
     /* Figma:打字時那張接在搜尋框下面(搜尋框底 +16),往下到底 */
     #m-ss-sheet{position:absolute; left:var(--ds-sys-spacing-2xl); right:var(--ds-sys-spacing-2xl); top:var(--m-ss-under,160px); bottom:var(--ds-sys-spacing-2xl); overflow:visible; display:flex; flex-direction:column; pointer-events:none;}
     /* 不能在外框 overflow:auto —— 會把整塊的陰影切掉(Lulu 11-23)。外框只定範圍,卡片照內容高、最高到外框底,超出的在內容區裡捲 */
@@ -2392,6 +2412,8 @@
   <symbol id="i-route" viewBox="0 0 512 512"><path d="M512 96c0 50.2-59.1 125.1-84.6 155c-3.8 4.4-9.4 6.1-14.5 5L320 256c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c53 0 96 43 96 96s-43 96-96 96l-276.4 0c8.7-9.9 19.3-22.6 30-36.8c6.3-8.4 12.8-17.6 19-27.2L416 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0c-53 0-96-43-96-96s43-96 96-96l39.8 0c-21-31.5-39.8-67.7-39.8-96c0-53 43-96 96-96s96 43 96 96zM117.1 489.1c-3.8 4.3-7.2 8.1-10.1 11.3l-1.8 2-.2-.2c-6 4.6-14.6 4-20-1.8C59.8 473 0 402.5 0 352c0-53 43-96 96-96s96 43 96 96c0 30-21.1 67-43.5 97.9c-10.7 14.7-21.7 28-30.8 38.5l-.6 .7zM128 352a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM416 128a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/></symbol>
   <symbol id="i-receipt" viewBox="0 0 384 512"><path d="M14 2.2C22.5-1.7 32.5-.3 39.6 5.8L80 40.4 120.4 5.8c9-7.7 22.3-7.7 31.2 0L192 40.4 232.4 5.8c9-7.7 22.3-7.7 31.2 0L304 40.4 344.4 5.8c7.1-6.1 17.1-7.5 25.6-3.6s14 12.4 14 21.8l0 464c0 9.4-5.5 17.9-14 21.8s-18.5 2.5-25.6-3.6L304 471.6l-40.4 34.6c-9 7.7-22.3 7.7-31.2 0L192 471.6l-40.4 34.6c-9 7.7-22.3 7.7-31.2 0L80 471.6 39.6 506.2c-7.1 6.1-17.1 7.5-25.6 3.6S0 497.4 0 488L0 24C0 14.6 5.5 6.1 14 2.2zM96 144c-8.8 0-16 7.2-16 16s7.2 16 16 16l192 0c8.8 0 16-7.2 16-16s-7.2-16-16-16L96 144zM80 352c0 8.8 7.2 16 16 16l192 0c8.8 0 16-7.2 16-16s-7.2-16-16-16L96 336c-8.8 0-16 7.2-16 16zM96 240c-8.8 0-16 7.2-16 16s7.2 16 16 16l192 0c8.8 0 16-7.2 16-16s-7.2-16-16-16L96 240z"/></symbol>
   <symbol id="i-scale-balanced" viewBox="0 0 640 512"><path d="M384 32l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L398.4 96c-5.2 25.8-22.9 47.1-46.4 57.3L352 448l160 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-192 0-192 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l160 0 0-294.7c-23.5-10.3-41.2-31.6-46.4-57.3L128 96c-17.7 0-32-14.3-32-32s14.3-32 32-32l128 0c14.6-19.4 37.8-32 64-32s49.4 12.6 64 32zm55.6 288l144.9 0L512 195.8 439.6 320zM512 416c-62.9 0-115.2-34-126-78.9c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1C627.2 382 574.9 416 512 416zM126.8 195.8L54.4 320l144.9 0L126.8 195.8zM.9 337.1c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1C242 382 189.7 416 126.8 416S11.7 382 .9 337.1z"/></symbol>
+  <!-- icon_pen_outlined(設計系統):載入中的筆共用(整頁的 #m-loader、區塊的 .m-pen-load) -->
+  <symbol id="i-pen-ol" viewBox="0 0 24 24"><path d="M17.1761 2.70312L17.1898 2.7041C18.0691 2.78404 18.8974 3.33905 19.5062 3.90625C20.0605 4.42278 20.5647 5.0722 20.8929 5.73242L21.0228 6.01562L21.0394 6.05859C21.5291 7.40556 20.6912 8.72319 19.6068 9.80762C16.6679 12.8796 13.6287 15.9182 10.4906 18.9229C10.4369 18.9741 10.3775 19.0194 10.3138 19.0576C8.68422 20.0353 6.06572 20.8643 4.55698 21.2666L4.55601 21.2656C4.01232 21.4208 3.46831 21.2245 3.14976 20.7998C2.85978 20.413 2.8123 19.9223 2.94663 19.502H2.94468C3.43023 17.9482 4.16628 15.5119 5.14194 13.8857L5.20054 13.7988C5.22161 13.7708 5.244 13.7434 5.26792 13.7178C8.06012 10.7261 10.8202 7.6679 13.5462 4.54297L13.5697 4.5166C14.5721 3.4473 15.7005 2.69976 16.9291 2.69434L17.1761 2.70312ZM6.2689 16.0791C5.93473 16.8364 5.63235 17.6866 5.36069 18.5117L5.69273 18.8438C6.52249 18.5751 7.40602 18.2503 8.17905 17.9033C7.61014 17.2278 6.9746 16.6196 6.2689 16.0791ZM13.5121 7.6084C11.481 9.90785 9.4313 12.1706 7.36362 14.3975C8.28703 15.0895 9.11352 15.8806 9.84116 16.7705C12.1043 14.5891 14.3149 12.3909 16.472 10.1748C15.4787 9.18756 14.4916 8.33352 13.5121 7.6084ZM17.015 4.69727C16.6079 4.66956 15.959 4.89555 15.0414 5.87012C14.9734 5.94799 14.9043 6.02475 14.8363 6.10254C15.8507 6.8643 16.8597 7.74209 17.8617 8.73633C17.9666 8.62699 18.0724 8.5186 18.1771 8.40918L18.1927 8.39355C19.2088 7.37746 19.2023 6.89295 19.1615 6.75488C18.9717 6.31648 18.5986 5.79376 18.1429 5.36914C17.6563 4.9158 17.2372 4.72036 17.015 4.69727Z" fill-rule="evenodd" clip-rule="evenodd"/></symbol>
   <symbol id="i-pen" viewBox="0 0 512 512"><path d="M362.7 19.3L314.3 67.7 444.3 197.7l48.4-48.4c25-25 25-65.5 0-90.5L453.3 19.3c-25-25-65.5-25-90.5 0zm-71 71L58.6 323.5c-10.4 10.4-18 23.3-22.2 37.4L1 481.2C-1.5 489.7 .8 498.8 7 505s15.3 8.5 23.7 6.1l120.3-35.4c14.1-4.2 27-11.8 37.4-22.2L421.7 220.3 291.7 90.3z"/></symbol>
   <symbol id="i-xmark" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></symbol>
 <symbol id="i-star" viewBox="0 0 576 512"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"/></symbol>
@@ -2412,7 +2434,7 @@
 <!-- 交通、我頁整頁的格子底(跟頂列、行程面板同一種 surface pattern;Lulu 11-23) -->
 <div id="m-bg" class="ds-app ds-pattern" aria-hidden="true"></div>
 <div id="m-loader" class="ds-app ds-pattern" role="status" aria-label="載入中"><p class="m-load-say" aria-hidden="true">Loading<i>.</i><i>.</i><i>.</i></p><canvas class="m-scrib" aria-hidden="true"></canvas>
-  <div class="m-scrib-pen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.1761 2.70312L17.1898 2.7041C18.0691 2.78404 18.8974 3.33905 19.5062 3.90625C20.0605 4.42278 20.5647 5.0722 20.8929 5.73242L21.0228 6.01562L21.0394 6.05859C21.5291 7.40556 20.6912 8.72319 19.6068 9.80762C16.6679 12.8796 13.6287 15.9182 10.4906 18.9229C10.4369 18.9741 10.3775 19.0194 10.3138 19.0576C8.68422 20.0353 6.06572 20.8643 4.55698 21.2666L4.55601 21.2656C4.01232 21.4208 3.46831 21.2245 3.14976 20.7998C2.85978 20.413 2.8123 19.9223 2.94663 19.502H2.94468C3.43023 17.9482 4.16628 15.5119 5.14194 13.8857L5.20054 13.7988C5.22161 13.7708 5.244 13.7434 5.26792 13.7178C8.06012 10.7261 10.8202 7.6679 13.5462 4.54297L13.5697 4.5166C14.5721 3.4473 15.7005 2.69976 16.9291 2.69434L17.1761 2.70312ZM6.2689 16.0791C5.93473 16.8364 5.63235 17.6866 5.36069 18.5117L5.69273 18.8438C6.52249 18.5751 7.40602 18.2503 8.17905 17.9033C7.61014 17.2278 6.9746 16.6196 6.2689 16.0791ZM13.5121 7.6084C11.481 9.90785 9.4313 12.1706 7.36362 14.3975C8.28703 15.0895 9.11352 15.8806 9.84116 16.7705C12.1043 14.5891 14.3149 12.3909 16.472 10.1748C15.4787 9.18756 14.4916 8.33352 13.5121 7.6084ZM17.015 4.69727C16.6079 4.66956 15.959 4.89555 15.0414 5.87012C14.9734 5.94799 14.9043 6.02475 14.8363 6.10254C15.8507 6.8643 16.8597 7.74209 17.8617 8.73633C17.9666 8.62699 18.0724 8.5186 18.1771 8.40918L18.1927 8.39355C19.2088 7.37746 19.2023 6.89295 19.1615 6.75488C18.9717 6.31648 18.5986 5.79376 18.1429 5.36914C17.6563 4.9158 17.2372 4.72036 17.015 4.69727Z" fill-rule="evenodd" clip-rule="evenodd" fill="var(--ds-sys-color-text-100)"/></svg></div>
+  <div class="m-scrib-pen" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pen-ol"></use></svg></div>
 </div>
 <div id="m-shell" class="ds-app" hidden>
   <div id="m-head"></div>
@@ -2788,6 +2810,8 @@
     <h2 id="cf-title"></h2>
     <p id="cf-body" style="white-space:pre-line"></p>
     <div id="cf-list" class="cf-list" hidden></div>
+    <!-- 要打字確認的(刪整團:打一次團名)才出現;打對了「刪除」才按得下去 -->
+    <div class="fld" id="cf-f-type" hidden><label class="rm-label" for="cf-type" id="cf-type-label">團名</label><input class="rm-input" type="text" id="cf-type" autocomplete="off"></div>
     <div class="ops">
       <button type="submit" class="btn btn-main btn-error" id="cf-ok">刪除</button>
       <button type="button" class="btn btn-ghost btn-sm" id="cf-cancel">取消</button>
@@ -9293,6 +9317,8 @@
     ];
     if (rows.some(r => r.value)) rows.push({ label: "資料來源", value: "OpenStreetMap" });
     const q = p ? p.la + "," + p.lo : (x.place || x.title || "");
+    /* 右下的刪除(12-10 Lulu「這個也是改成純 icon 紅色」):設計系統的卡片放的是黑底圓圈的按鈕,
+       換成跟花費、交通每一筆一樣的純 icon 按鈕(icon-plain、error 紅)。外面那層 .ds-acard__delete 留著,點擊照原本的接法 */
     return DS.attractionCardHTML({
       /* 地點那一行:有地點資訊就寫「國家，縣市 ‧ 種類」;沒有就寫地點欄(跟名稱一樣就不重複) */
       photos: stopPhotos(x), title: x.title || "",
@@ -9305,7 +9331,8 @@
       likes: mDetail && mDetail.kind === "wish" ? { key: x.id, count: (x.votes || []).length, hearts: mHearts((x.votes || []).length),
         givers: (x.votes || []).slice(0, 3).map(mFace), mine: (x.votes || []).indexOf(myName()) > -1,
         animate: (x.votes || []).length > 0 && mHeartAnimating(x.id), label: "喜歡" } : null,
-    });
+    }).replace(/(<div class="ds-acard__delete">)<button[\s\S]*?<\/button>/, (_, open) => open +
+      DS.buttonHTML({ label: "刪除這個願望", color: "error", variant: "icon-plain", size: "md", icon: DS.ICON_TRASH }).replace("<button ", '<button title="刪除這個願望" '));
   }
   function mPaintDetail(_, keepScroll) {
     const list = mDetailList();
@@ -10074,8 +10101,19 @@
     const hit = x => [x.n].concat(x.a || []).some(v => fold(v).indexOf(t) >= 0);
     return all.filter(hit).concat(all.filter(x => !hit(x))).slice(0, 20);
   }
+  /* 區塊裡的載入中:一支筆畫一條歪線(CSS 見 .m-pen-load)。報讀軟體念 label */
+  /* 草寫的 loading(12-10 Lulu「畫的線改成寫 loading 這幾個字,草寫」):一筆寫到底;i 的點另外畫,整個字寫完才出現(放在同一條路徑裡會一開始就冒出一個小點) */
+  const PEN_LOAD_D = "M4 30 C12 22 20 10 18 5 C16 1 10 4 10 12 C10 20 12 28 16 30 C19 31 22 26 24 22 C26 19 28 17 30 17 C26 17 23 22 24 26 C25 30 31 31 33 27 C35 23 34 18 30 17 C32 17 34 18 37 18 C40 18 44 17 49 18 C44 15 39 20 40 26 C41 31 47 30 49 25 L50 17 C49 23 49 29 52 30 C55 31 57 28 59 25 C61 20 64 18 68 19 C63 16 58 21 59 26 C60 31 66 30 68 25 C69 18 70 10 71 4 C71 12 70 24 72 29 C74 31 77 28 78 24 C79 21 80 19 80 18 C80 24 80 29 83 30 C86 30 87 24 88 19 C88 24 88 28 88 30 C89 22 92 17 95 18 C98 19 98 27 99 29 C100 31 103 30 105 27 C107 24 108 21 110 20 C111 18 113 17 116 18 C111 15 106 21 107 26 C108 31 114 30 116 25 C117 20 117 30 116 38 C115 44 108 45 108 41 C108 37 115 33 124 30 C128 28 131 27 134 26";
+  /* 外面那塊常常整個重畫(例:熱門地點那張打字、地圖動時都會重畫),每次重畫動畫都會從頭開始、筆永遠停在起點。
+     所以動畫的起點對齊同一個時鐘(負的 animation-delay):重畫了也接著畫,不會跳回去 */
+  function penLoadHTML(label) {
+    const lag = "animation-delay:" + (-(performance.now() % 3200) / 1000).toFixed(3) + "s";
+    return '<div class="m-pen-load" role="status" aria-label="' + esc(label || "讀取中") + '">'
+      + '<svg class="m-pl-line" viewBox="0 0 140 48" aria-hidden="true" style="' + lag + '"><path pathLength="1" d="' + PEN_LOAD_D + '"/><circle class="m-pl-dot" cx="80.5" cy="11.5" r="0.9" style="' + lag + '"/></svg>'
+      + '<span class="m-pl-pen" aria-hidden="true" style="' + lag + '; offset-path:path(\'' + PEN_LOAD_D + '\')"><svg viewBox="0 0 24 24"><use href="#i-pen-ol"></use></svg></span></div>';
+  }
   function mRecsHTML(list) {
-    if (!list.length) return '<p class="m-ss-say">' + (mRecs.busy ? "讀取中…" : "推薦暫時載不出來，可以直接打字搜尋。") + "</p>";
+    if (!list.length) return mRecs.busy ? penLoadHTML("推薦讀取中") : '<p class="m-ss-say">推薦暫時載不出來，可以直接打字搜尋。</p>';
     return '<div class="m-ss-list">' + list.map((x, i) => DS.searchItemHTML({
       /* 跟熱門地點的地點一樣:「日本，愛知縣 · 城」 */
       photo: isCommons(x.ph) ? commonsImg(x.ph, 96) : "", icon: "place", name: x.n, info: [[x.c, x.s].filter(Boolean).join("，"), x.k || "景點"].filter(Boolean),
@@ -10805,8 +10843,17 @@
      按取消、點外面、按 Esc 都是「不刪」。一打開焦點放在整張卡上:按 Enter 不會誤刪,
      也不會在「取消」外面畫一圈焦點框(放在按鈕上的話會畫,很醜)。 */
   let confirmDone = null;
-  function askConfirm(title, body, ok, no) {
+  /* danger:預設 true(刪東西、不能復原 → 紅色馬克筆);改日期這種還救得回來的傳 false(一般主色)
+     mustType:要先打一次這串字(刪整團打團名),打對了按鈕才按得下去;回傳 true 時打的字一定等於它 */
+  let cfMustType = "";
+  function askConfirm(title, body, ok, no, danger = true, mustType = "") {
     if (confirmDone) confirmDone(false);
+    el("cf-ok").classList.toggle("btn-error", danger !== false);
+    cfMustType = String(mustType || "").trim();
+    el("cf-f-type").hidden = !cfMustType;
+    el("cf-type").value = "";
+    el("cf-type").placeholder = cfMustType;
+    el("cf-ok").disabled = !!cfMustType;
     el("cf-title").textContent = title;
     /* body 可以是字串,或 { text, groups:[{ head, items:[{ name, from, to }], more }] }(改日期提醒用) */
     const o = typeof body === "string" ? { text: body } : (body || {});
@@ -10840,7 +10887,8 @@
     const done = confirmDone; confirmDone = null;
     if (done) done(yes);
   }
-  el("confirm-form").addEventListener("submit", ev => { ev.preventDefault(); endConfirm(true); });
+  el("cf-type").addEventListener("input", () => { el("cf-ok").disabled = el("cf-type").value.trim() !== cfMustType; });
+  el("confirm-form").addEventListener("submit", ev => { ev.preventDefault(); if (cfMustType && el("cf-type").value.trim() !== cfMustType) return; endConfirm(true); });
   el("cf-cancel").addEventListener("click", () => endConfirm(false));
 
   el("route").addEventListener("click", ev => {
@@ -12932,8 +12980,11 @@
         const action = b.dataset.adm, code = b.dataset.code;
         let confirmName = "";
         if (action === "delete") {
-          confirmName = prompt("刪除「" + b.dataset.name + "」:整團(成員、行程、許願、花費、交通)都丟進 Notion 垃圾桶。\n確定的話,打一次團名:") || "";
-          if (!confirmName) return;
+          /* 12-10 Lulu:改用 App 自己的確認框(紅色馬克筆「刪除」),不用瀏覽器的 prompt */
+          const ok = await askConfirm("刪除整團?", "「" + b.dataset.name + "」整團(成員、行程、許願、花費、交通)都會丟進 Notion 垃圾桶,30 天內可以在 Notion 救回來。\n確定的話,打一次團名。",
+            "刪除", "取消", true, b.dataset.name);
+          if (!ok) return;
+          confirmName = b.dataset.name;
         }
         b.disabled = true;
         try {
@@ -13235,7 +13286,7 @@
             items: dr.slice(0, 5).map(t => ({ name: t })),
             more: dr.length > 5 ? "還有 " + (dr.length - 5) + " 項" : "" });
           const yes = await askConfirm(dr.length ? "改日期會把 " + dr.length + " 項行程退回許願區" : "改日期會搬動 " + mv.length + " 項行程",
-            { groups }, "改日期");
+            { groups }, "改日期", undefined, false);
           if (!yes) { btn.disabled = false; return; }
           r = await api("?resource=team", { method: "PATCH", body: JSON.stringify({ ...body, confirmDrop: true }) });
         }
@@ -13828,9 +13879,12 @@
       if (!orig || !ds) return;
       orig.classList.add("m-dlg-moved");
       const lab = ds.querySelector(labelSel) || ds;
-      const sync = () => { lab.textContent = orig.textContent.trim(); ds.hidden = orig.hidden; ds.disabled = !!orig.disabled; };
+      /* 原本的按鈕有 btn-error(刪除、不能復原)→ 紅色馬克筆(12-10 Lulu「刪除或不可復原的動作按鈕用紅色的馬克筆按鈕」);
+         askConfirm 會依用途換這個 class,所以也跟著 class 變 */
+      const sync = () => { lab.textContent = orig.textContent.trim(); ds.hidden = orig.hidden; ds.disabled = !!orig.disabled;
+        if (ds.classList.contains("ds-marker")) { const red = orig.classList.contains("btn-error"); ds.classList.toggle("ds-marker--error", red); ds.classList.toggle("ds-marker--primary", !red); } };
       sync();
-      new MutationObserver(sync).observe(orig, { attributes: true, attributeFilter: ["hidden", "disabled"], childList: true, characterData: true, subtree: true });
+      new MutationObserver(sync).observe(orig, { attributes: true, attributeFilter: ["hidden", "disabled", "class"], childList: true, characterData: true, subtree: true });
     };
     proxy(primary, dlg.querySelector("[data-dialog=confirm]"), ".ds-marker__label");
     proxy(cancel, dlg.querySelector("[data-dialog=cancel]"), ".ds-btn__label");
